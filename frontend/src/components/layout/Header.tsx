@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { ChevronDown, Heart, Menu, User } from 'lucide-react';
 import { Container } from './Container';
 import { Logo } from './Logo';
@@ -25,8 +25,49 @@ const NAV_LINKS = [
   { href: '/journal', label: 'Industry News' },
 ];
 
-export function Header() {
+function DesktopNavLinks({ active }: { active: boolean }) {
   const pathname = usePathname();
+  return (
+    <nav aria-label="Primary navigation" className="ml-auto hidden items-center gap-5 lg:flex">
+      {NAV_LINKS.map((item) => {
+        const isCurrent =
+          active && (pathname === item.href || pathname.startsWith(`${item.href}/`));
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            className={cn(
+              'text-[13px] font-bold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink',
+              isCurrent
+                ? 'text-gold-text underline underline-offset-4'
+                : 'text-ink hover:text-gold-text'
+            )}
+          >
+            {item.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+function DesktopNavFallback() {
+  return (
+    <nav aria-label="Primary navigation" className="ml-auto hidden items-center gap-5 lg:flex">
+      {NAV_LINKS.map((item) => (
+        <Link
+          key={item.href}
+          href={item.href}
+          className="text-[13px] font-bold text-ink transition-colors duration-150 hover:text-gold-text"
+        >
+          {item.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+export function Header() {
   const router = useRouter();
   const { user, status, openLogin, logout } = useAuth();
   const requireAuth = useRequireAuth();
@@ -67,25 +108,9 @@ export function Header() {
       <Container className="flex h-[68px] items-center gap-4 lg:gap-6">
         <Logo variant="light" />
 
-        <nav aria-label="Primary navigation" className="ml-auto hidden items-center gap-5 lg:flex">
-          {NAV_LINKS.map((item) => {
-            const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  'text-[13px] font-bold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink',
-                  active
-                    ? 'text-gold-text underline underline-offset-4'
-                    : 'text-ink hover:text-gold-text'
-                )}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
+        <Suspense fallback={<DesktopNavFallback />}>
+          <DesktopNavLinks active />
+        </Suspense>
 
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
           <Link

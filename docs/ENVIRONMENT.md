@@ -15,6 +15,7 @@
 | `NEXT_PUBLIC_API_URL` | no | no | Default http://localhost:4000/api |
 | `NEXT_PUBLIC_SUPABASE_URL` | for auth | no | Project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | for auth | no | Safe in browser only if RLS is enabled on all tables |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | no | no | Digits-only WhatsApp number (with country code) for support links |
 
 Anything prefixed `NEXT_PUBLIC_` is bundled into browser code, so never put a secret there.
 
