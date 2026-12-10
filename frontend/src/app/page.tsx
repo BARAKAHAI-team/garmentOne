@@ -1,15 +1,25 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import {
+  ArrowRight,
+  Calculator,
+  FileSpreadsheet,
+  Layers,
+  Scissors,
+  ShoppingBag,
+} from 'lucide-react';
 import { Container, Section } from '@/components/layout/Container';
+import { Badge } from '@/components/ui/Badge';
 import { buttonClasses } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
-import { ProductImage } from '@/components/ui/ProductImage';
-import { HeroPatternDrawing } from '@/components/features/home/HeroPatternDrawing';
-import { PatternCard } from '@/components/features/pattern/PatternCard';
+import { FeatureTile } from '@/components/ui/FeatureTile';
+import { SectionHeading } from '@/components/ui/SectionHeading';
+import { HeroAtelierGraphic } from '@/components/graphics/HeroAtelierGraphic';
+import { HomePatternShowcase } from '@/components/features/home/HomePatternShowcase';
 import { ProductCard } from '@/components/features/shop/ProductCard';
 import { PostCard } from '@/components/features/journal/PostCard';
 import { FabricCalculator } from '@/components/features/calculator/FabricCalculator';
 import { MarketRatesTable } from '@/components/features/journal/MarketRatesTable';
+import { Reveal, StaggerGrid, StaggerItem } from '@/components/motion/MotionPrimitives';
 import {
   getMarketRates,
   getPatternCategories,
@@ -26,26 +36,34 @@ export const metadata: Metadata = {
 
 const PLATFORM_AREAS = [
   {
+    icon: <Scissors className="h-5 w-5" strokeWidth={1.7} aria-hidden="true" />,
+    meta: '01 / FILES',
     title: 'Patterns & Digital Kits',
-    description: 'Download graded patterns, vector design files and Excel measurement templates.',
+    description: 'Download graded A0/A4 blocks, AI/CDR vectors and Excel measurement specs.',
     linkLabel: 'Explore downloads',
     href: '/patterns',
   },
   {
+    icon: <Calculator className="h-5 w-5" strokeWidth={1.7} aria-hidden="true" />,
+    meta: '02 / COSTING',
     title: 'Fabric Calculator',
-    description: 'Estimate woven and knitted fabric consumption and fabric cost per garment.',
+    description: 'Calculate woven meterage or knitted weight and per-garment fabric cost.',
     linkLabel: 'Open calculator',
     href: '/calculator',
   },
   {
+    icon: <FileSpreadsheet className="h-5 w-5" strokeWidth={1.7} aria-hidden="true" />,
+    meta: '03 / BESPOKE',
     title: 'Custom Job Orders',
-    description: 'Upload tech packs, sketches and size charts to request pattern or grading work.',
+    description: 'Upload tech packs, sketches and size charts for pattern making or grading.',
     linkLabel: 'Start an enquiry',
     href: '/jobs/new',
   },
   {
+    icon: <ShoppingBag className="h-5 w-5" strokeWidth={1.7} aria-hidden="true" />,
+    meta: '04 / APPAREL',
     title: 'Clothing Store',
-    description: 'Order finished garments and studio workwear with size charts and variant stock.',
+    description: 'Order studio workwear, combed jersey tees and woven essentials.',
     linkLabel: 'Shop collection',
     href: '/shop',
   },
@@ -53,25 +71,31 @@ const PLATFORM_AREAS = [
 
 const JOB_STEPS = [
   {
-    step: '1',
-    title: 'Submit requirements and files',
-    detail: 'Share garment type, fabric GSM, size range and attach sketches or tech packs.',
+    step: '01',
+    title: 'Upload brief & reference files',
+    detail: 'Attach tech packs, sample photos, fabric GSM and target size range.',
   },
   {
-    step: '2',
-    title: 'Receive a Job ID',
-    detail: 'Every enquiry gets a reference number so your team can track status updates.',
+    step: '02',
+    title: 'Instant Job ID issued',
+    detail: 'Receive a tracking reference (GO-YYYY-XXXXXX) linked to your account.',
   },
   {
-    step: '3',
-    title: 'Technical review',
-    detail: 'Our pattern masters review construction, tolerances and grading rules with you.',
+    step: '03',
+    title: 'Pattern master review',
+    detail: 'Our drafting team confirms seam allowances, shrinkage and grade rules.',
   },
   {
-    step: '4',
-    title: 'Confirm scope and timeline',
-    detail: 'Approve the quotation and turnaround before drafting or sampling begins.',
+    step: '04',
+    title: 'Approve scope & delivery',
+    detail: 'Finalise quotation and receive production-ready CAD or plotted sheets.',
   },
+];
+
+const HERO_SPECS = [
+  'Graded A0 & A4 PDF · AI · CDR · XLSX',
+  'Optional 90 GSM Brown-Sheet Print',
+  'Woven & Knit Costing Engine',
 ];
 
 export default async function HomePage() {
@@ -83,265 +107,230 @@ export default async function HomePage() {
     getMarketRates(),
   ]);
 
-  const featuredPatterns = allPatterns.slice(0, 4);
   const featuredProducts = allProducts.slice(0, 3);
   const latestPosts = allPosts.slice(0, 3);
 
   return (
     <>
-      {/* 1. Hero */}
-      <section className="bg-ink py-[44px] text-on-dark md:py-[72px]">
-        <Container>
+      {/* 1. Atelier Hero */}
+      <section className="relative overflow-hidden bg-ink bg-drafting-grid-dark py-[48px] text-on-dark md:py-[76px]">
+        {/* Subtle warm ambient highlight behind the drafting board */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-24 top-1/2 h-[420px] w-[420px] -translate-y-1/2 rounded-[6px] bg-radial from-gold/15 via-gold/5 to-transparent blur-2xl"
+        />
+
+        <Container className="relative">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <h1 className="text-[clamp(38px,5vw,66px)] font-black leading-[1.04] tracking-[-0.04em] text-on-dark">
+            <div className="lg:col-span-6">
+              <div className="inline-flex items-center gap-2 rounded-[4px] border border-on-dark-line bg-ink-soft px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.12em] text-gold">
+                <Layers className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                Garment Production Atelier
+              </div>
+
+              <h1 className="mt-5 text-[clamp(38px,5vw,62px)] font-black leading-[1.03] tracking-[-0.04em] text-on-dark">
                 From <span className="text-gold">pattern</span> to production.
               </h1>
+
               <p className="mt-5 max-w-[540px] text-[16px] leading-[1.65] text-on-dark-muted">
-                Discover ready-to-use garment patterns, manage custom job orders, shop clothing essentials and calculate fabric consumption in one place.
+                Ready-to-cut garment blocks, woven and knit consumption planning, custom pattern grading enquiries and studio apparel — built in one calm workspace.
               </p>
+
               <div className="mt-7 flex flex-wrap gap-3">
-                <Link href="/patterns" className={buttonClasses({ variant: 'primary' })}>
-                  Explore Patterns
+                <Link href="/patterns" className={buttonClasses({ variant: 'primary', size: 'lg' })}>
+                  <span>Explore Patterns</span>
+                  <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 </Link>
-                <Link href="/jobs/new" className={buttonClasses({ variant: 'outline-dark' })}>
+                <Link href="/jobs/new" className={buttonClasses({ variant: 'outline-dark', size: 'lg' })}>
                   Submit a Job Order
                 </Link>
               </div>
-              <p className="mt-6 text-[13px] font-medium text-on-dark-subtle">
-                Built for designers, manufacturers, tailors and fashion entrepreneurs.
-              </p>
+
+              <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2 border-t border-on-dark-line pt-5 text-[12px] font-medium text-on-dark-subtle">
+                {HERO_SPECS.map((spec) => (
+                  <span key={spec} className="inline-flex items-center gap-2">
+                    <span className="h-1.5 w-1.5 rounded-[1px] bg-gold" aria-hidden="true" />
+                    {spec}
+                  </span>
+                ))}
+              </div>
             </div>
 
-            <div className="lg:col-span-5">
-              <HeroPatternDrawing />
+            <div className="lg:col-span-6">
+              <HeroAtelierGraphic />
             </div>
           </div>
         </Container>
       </section>
 
-      {/* 2. What you can do here (White) */}
+      {/* 2. Platform Toolkit */}
       <Section tone="white">
-        <div className="max-w-2xl">
-          <h2 className="text-[28px] font-black leading-[1.12] tracking-[-0.03em] text-ink md:text-[32px]">
-            Everything your garment business needs
-          </h2>
-          <p className="mt-3 text-[15px] text-muted">
-            A practical toolkit for apparel teams, from downloadable blocks to production enquiries.
-          </p>
-        </div>
+        <Reveal>
+          <SectionHeading
+            kicker="Studio Toolkit"
+            title="Everything your garment business needs"
+            description="Practical tools for designers, sample masters, merchandisers and apparel founders."
+          />
+        </Reveal>
 
-        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StaggerGrid className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {PLATFORM_AREAS.map((area) => (
-            <Link
-              key={area.href}
-              href={area.href}
-              className="group flex flex-col justify-between rounded-[6px] border border-line bg-white p-5 transition-colors duration-150 hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-            >
-              <div>
-                <h3 className="text-[18px] font-extrabold tracking-[-0.01em] text-ink">
-                  {area.title}
-                </h3>
-                <p className="mt-2 text-[14px] leading-relaxed text-muted">{area.description}</p>
-              </div>
-              <span className="mt-5 inline-block text-[13px] font-bold text-gold-text group-hover:underline underline-offset-4">
-                {area.linkLabel}
-              </span>
-            </Link>
+            <StaggerItem key={area.href}>
+              <FeatureTile
+                icon={area.icon}
+                meta={area.meta}
+                title={area.title}
+                description={area.description}
+                href={area.href}
+                linkLabel={area.linkLabel}
+              />
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerGrid>
       </Section>
 
-      {/* 3. Patterns by category + featured patterns (Cream) */}
+      {/* 3. Interactive Pattern Library Showcase */}
       <Section tone="cream">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <h2 className="text-[28px] font-black leading-[1.12] tracking-[-0.03em] text-ink md:text-[32px]">
-              Patterns by category
-            </h2>
-            <p className="mt-2 max-w-xl text-[15px] text-muted">
-              Browse graded blocks, vector templates and Excel spec sheets by garment line.
-            </p>
-          </div>
-          <Link
-            href="/patterns"
-            className="text-[14px] font-bold text-gold-text hover:underline underline-offset-4"
-          >
-            View all patterns
-          </Link>
-        </div>
+        <Reveal>
+          <SectionHeading
+            kicker="Pattern Library"
+            title="Production blocks by garment line"
+            description="Browse graded slopers, vector templates and Excel BOM sheets with instant digital access or brown-sheet courier prints."
+            actionLabel="View full catalog"
+            actionHref="/patterns"
+          />
+        </Reveal>
 
-        <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {categories.map((cat) => (
-            <Card key={cat.slug} interactive className="flex flex-col">
-              <Link
-                href={`/patterns/${cat.slug}`}
-                className="block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-              >
-                <ProductImage src={null} alt={cat.name} type={cat.illustration} />
-              </Link>
-              <div className="flex flex-1 flex-col p-4">
-                <h3 className="text-[17px] font-extrabold text-ink">
-                  <Link href={`/patterns/${cat.slug}`} className="hover:text-gold-text">
-                    {cat.name}
-                  </Link>
-                </h3>
-                <p className="mt-1.5 flex-1 text-[13px] text-muted">{cat.description}</p>
-                <Link
-                  href={`/patterns/${cat.slug}`}
-                  className="mt-4 text-[13px] font-bold text-gold-text hover:underline underline-offset-4"
-                >
-                  View patterns
-                </Link>
-              </div>
-            </Card>
-          ))}
-        </div>
-
-        <div className="mt-10">
-          <h3 className="text-[20px] font-extrabold tracking-[-0.02em] text-ink">
-            Featured patterns and templates
-          </h3>
-          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {featuredPatterns.map((pattern) => (
-              <PatternCard key={pattern.id} pattern={pattern} />
-            ))}
-          </div>
+        <div className="mt-8">
+          <HomePatternShowcase categories={categories} patterns={allPatterns} />
         </div>
       </Section>
 
-      {/* 4. Fabric calculator teaser (White) */}
+      {/* 4. Fabric Calculator Workbench */}
       <Section tone="white">
-        <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <h2 className="text-[28px] font-black leading-[1.12] tracking-[-0.03em] text-ink md:text-[32px]">
-              Fabric consumption calculator
-            </h2>
-            <p className="mt-2 max-w-xl text-[15px] text-muted">
-              Estimate woven meterage or knitted kilogram requirement and fabric cost per piece.
-            </p>
-          </div>
-          <Link
-            href="/calculator"
-            className="text-[14px] font-bold text-gold-text hover:underline underline-offset-4"
-          >
-            Full calculator
-          </Link>
-        </div>
+        <Reveal>
+          <SectionHeading
+            kicker="Consumption Planner"
+            title="Fabric consumption & costing calculator"
+            description="Adjust order quantity, per-piece consumption, cutting wastage and fabric rate to preview net vs wastage yardage live."
+            actionLabel="Open full calculator"
+            actionHref="/calculator"
+          />
+        </Reveal>
 
-        <FabricCalculator compact />
+        <Reveal delay={0.08} className="mt-8">
+          <FabricCalculator compact />
+        </Reveal>
       </Section>
 
-      {/* 5. Market rates (White with top divider, keeping cream non-stacked) */}
+      {/* 5. Cotton & Yarn Market Watch */}
       <section className="border-t border-line bg-white py-[44px] md:py-[64px]">
         <Container>
-          <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <h2 className="text-[28px] font-black leading-[1.12] tracking-[-0.03em] text-ink md:text-[32px]">
-                Cotton and yarn market rates
-              </h2>
-              <p className="mt-2 max-w-xl text-[15px] text-muted">
-                Reference spot rates for raw cotton, combed yarn counts and greige fabrics.
-              </p>
-            </div>
-            <Link
-              href="/journal"
-              className="text-[14px] font-bold text-gold-text hover:underline underline-offset-4"
-            >
-              Read market notes
-            </Link>
-          </div>
+          <Reveal>
+            <SectionHeading
+              kicker="Market Desk"
+              title="Cotton, yarn and greige spot rates"
+              description="Reference benchmarks for garment costing across Tirupur, Coimbatore and Bhiwandi."
+              actionLabel="Read market notes"
+              actionHref="/journal"
+            />
+          </Reveal>
 
-          <MarketRatesTable rates={rates} />
+          <Reveal delay={0.08} className="mt-7">
+            <MarketRatesTable rates={rates} />
+          </Reveal>
         </Container>
       </section>
 
-      {/* 6. Custom job orders (Cream) */}
+      {/* 6. Custom Job Atelier Banner */}
       <Section tone="cream">
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <h2 className="text-[28px] font-black leading-[1.12] tracking-[-0.03em] text-ink md:text-[32px]">
-              Custom job orders
-            </h2>
-            <p className="mt-3 text-[15px] leading-relaxed text-muted">
-              Share your garment brief along with sample photos, sketches, tech packs or size charts for pattern making, grading and consumption estimates.
-            </p>
-            <div className="mt-6">
-              <Link href="/jobs/new" className={buttonClasses({ variant: 'primary' })}>
-                Submit a job order
-              </Link>
+        <Reveal>
+          <div className="overflow-hidden rounded-[6px] border border-on-dark-line bg-ink bg-drafting-grid-dark p-6 text-on-dark shadow-[var(--shadow-card-hover)] md:p-10">
+            <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+              <div className="lg:col-span-5">
+                <Badge variant="ink" className="border-on-dark-line text-gold">
+                  Custom Pattern Room
+                </Badge>
+                <h2 className="mt-3 text-[28px] font-black leading-[1.12] tracking-[-0.03em] text-on-dark md:text-[34px]">
+                  Need bespoke drafting or size grading?
+                </h2>
+                <p className="mt-3 text-[15px] leading-relaxed text-on-dark-muted">
+                  Send your tech pack, sample measurements or reference photos. Every enquiry gets a tracked Job ID and direct review by our technical team.
+                </p>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <Link href="/jobs/new" className={buttonClasses({ variant: 'primary' })}>
+                    <span>Submit a job order</span>
+                    <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  </Link>
+                  <Link href="/account/jobs" className={buttonClasses({ variant: 'outline-dark' })}>
+                    Track existing job
+                  </Link>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-7">
+                {JOB_STEPS.map((item) => (
+                  <div
+                    key={item.step}
+                    className="rounded-[6px] border border-on-dark-line bg-ink-soft/90 p-4 transition-colors duration-150 hover:border-gold/60"
+                  >
+                    <span className="text-[11px] font-black tracking-[0.12em] text-gold">
+                      STEP {item.step}
+                    </span>
+                    <h3 className="mt-1.5 text-[15px] font-extrabold text-on-dark">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1 text-[13px] leading-relaxed text-on-dark-subtle">
+                      {item.detail}
+                    </p>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
-
-          <div className="rounded-[6px] border border-line bg-white p-6 lg:col-span-7">
-            <h3 className="text-[18px] font-extrabold text-ink">How custom jobs work</h3>
-            <ol className="mt-4 space-y-4">
-              {JOB_STEPS.map((item) => (
-                <li key={item.step} className="flex gap-4 border-b border-line pb-4 last:border-b-0 last:pb-0">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border border-ink text-[13px] font-extrabold text-ink">
-                    {item.step}
-                  </span>
-                  <div>
-                    <p className="text-[15px] font-bold text-ink">{item.title}</p>
-                    <p className="mt-0.5 text-[13px] text-muted">{item.detail}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
+        </Reveal>
       </Section>
 
-      {/* 7. From the shop (White) */}
+      {/* 7. From the Shop */}
       <Section tone="white">
-        <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <h2 className="text-[28px] font-black leading-[1.12] tracking-[-0.03em] text-ink md:text-[32px]">
-              From the shop
-            </h2>
-            <p className="mt-2 max-w-xl text-[15px] text-muted">
-              Combed cotton essentials, woven shirts, kurtas and studio workwear.
-            </p>
-          </div>
-          <Link
-            href="/shop"
-            className="text-[14px] font-bold text-gold-text hover:underline underline-offset-4"
-          >
-            View all products
-          </Link>
-        </div>
+        <Reveal>
+          <SectionHeading
+            kicker="Apparel Store"
+            title="Studio essentials & finished garments"
+            description="Combed ring-spun tees, Oxford shirting, cotton kurtas and cutting-room workwear."
+            actionLabel="View all products"
+            actionHref="/shop"
+          />
+        </Reveal>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <StaggerGrid className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {featuredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
+            <StaggerItem key={product.id}>
+              <ProductCard product={product} />
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerGrid>
       </Section>
 
-      {/* 8. Industry journal (Cream) */}
+      {/* 8. Industry Journal */}
       <Section tone="cream">
-        <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <h2 className="text-[28px] font-black leading-[1.12] tracking-[-0.03em] text-ink md:text-[32px]">
-              Industry journal
-            </h2>
-            <p className="mt-2 max-w-xl text-[15px] text-muted">
-              Sourcing notes, pattern-room checklists and marker planning guides.
-            </p>
-          </div>
-          <Link
-            href="/journal"
-            className="text-[14px] font-bold text-gold-text hover:underline underline-offset-4"
-          >
-            All articles
-          </Link>
-        </div>
+        <Reveal>
+          <SectionHeading
+            kicker="Trade Journal"
+            title="Pattern room & production insights"
+            description="Marker efficiency studies, shrinkage checklists and domestic fabric sourcing notes."
+            actionLabel="All articles"
+            actionHref="/journal"
+          />
+        </Reveal>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <StaggerGrid className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {latestPosts.map((post) => (
-            <PostCard key={post.id} post={post} />
+            <StaggerItem key={post.id}>
+              <PostCard post={post} />
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerGrid>
       </Section>
     </>
   );

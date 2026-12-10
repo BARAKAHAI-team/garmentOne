@@ -32,7 +32,9 @@ Client-side Next.js App Router UI for Garments One, currently backed by typed mo
 ## Component & Source Folders
 
 - `frontend/src/app/`: Route segments, `layout.tsx`, `globals.css` (Tailwind v4 `@theme` design tokens), `icon.svg`, `not-found.tsx`, `error.tsx`, `loading.tsx`.
-- `frontend/src/components/ui/`: Reusable primitives (`Button`, `Input`, `Textarea`, `Select`, `Card`, `ProductImage`, `Modal`, `Drawer`, `Tabs`, `Accordion`, `Skeleton`, `Breadcrumbs`, `QuantityStepper`, `Price`, `StatusText`, `Notice`, `StateViews`).
+- `frontend/src/components/ui/`: Reusable primitives (`Button`, `Badge`, `Input`, `Textarea`, `Select`, `Card`, `FeatureTile`, `SectionHeading`, `ProgressSteps`, `ProductImage`, `Modal`, `Drawer`, `Tabs`, `Accordion`, `Skeleton`, `Breadcrumbs`, `QuantityStepper`, `Price`, `StatusText`, `Notice`, `StateViews`) — re-exported via `src/components/ui/index.ts`.
+- `frontend/src/components/motion/`: Reusable Framer Motion wrappers (`Reveal`, `StaggerGrid`, `StaggerItem`, `HoverLift`, `AnimatedNumber`) — re-exported via `src/components/motion/index.ts`.
+- `frontend/src/components/graphics/`: Custom interactive atelier SVG illustrations (`HeroAtelierGraphic`).
 - `frontend/src/components/layout/`: Global shell (`Topbar`, `Header`, `MobileNav`, `Footer`, `Logo`, `Container`, `PolicyPageLayout`).
 - `frontend/src/components/features/`: Domain UI modules (`auth`, `home`, `pattern`, `shop`, `calculator`, `journal`, `bag`, `jobs`, `account`).
 - `frontend/src/context/`: Client state providers (`ToastProvider`, `AuthProvider`, `BagProvider`, `WishlistProvider`, `Providers`).

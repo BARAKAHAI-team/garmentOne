@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import { SlidersHorizontal } from 'lucide-react';
 import { ProductCard } from './ProductCard';
 import { Button } from '@/components/ui/Button';
@@ -184,13 +185,18 @@ export function ShopCatalogClient({ initialProducts }: { initialProducts: Produc
                 type="button"
                 onClick={() => updateParams({ category: cat.value })}
                 className={cn(
-                  'border-b-2 pb-3 text-[14px] font-bold transition-colors duration-150 -mb-[1px] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
-                  active
-                    ? 'border-ink text-ink'
-                    : 'border-transparent text-muted hover:text-ink'
+                  'relative pb-3 text-[14px] font-bold transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
+                  active ? 'text-ink' : 'text-muted hover:text-ink'
                 )}
               >
                 {cat.label}
+                {active && (
+                  <motion.span
+                    layoutId="shop-category-tab"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="absolute bottom-[-1px] left-0 right-0 h-[2px] bg-gold-deep"
+                  />
+                )}
               </button>
             );
           })}

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 import { PostCard } from './PostCard';
 import { ProductImage } from '@/components/ui/ProductImage';
 import { CardGridSkeleton } from '@/components/ui/Skeleton';
@@ -74,13 +75,18 @@ export function JournalCatalogClient({ initialPosts }: { initialPosts: Post[] })
                 type="button"
                 onClick={() => selectCategory(cat.value)}
                 className={cn(
-                  'border-b-2 pb-3 text-[14px] font-bold transition-colors duration-150 -mb-[1px] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
-                  active
-                    ? 'border-ink text-ink'
-                    : 'border-transparent text-muted hover:text-ink'
+                  'relative pb-3 text-[14px] font-bold transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
+                  active ? 'text-ink' : 'text-muted hover:text-ink'
                 )}
               >
                 {cat.label}
+                {active && (
+                  <motion.span
+                    layoutId="journal-category-tab"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="absolute bottom-[-1px] left-0 right-0 h-[2px] bg-gold-deep"
+                  />
+                )}
               </button>
             );
           })}

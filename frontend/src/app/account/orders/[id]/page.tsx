@@ -5,12 +5,12 @@ import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Copy, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { ProgressSteps } from '@/components/ui/ProgressSteps';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ErrorState } from '@/components/ui/StateViews';
 import { useToast } from '@/context/ToastProvider';
 import { getMyOrder } from '@/lib/data';
 import { formatDate, formatINR } from '@/lib/format';
-import { cn } from '@/lib/cn';
 import type { Order, OrderStatus } from '@/types';
 
 const STATUS_STEPS: OrderStatus[] = ['Placed', 'Packed', 'Shipped', 'Delivered'];
@@ -100,54 +100,10 @@ export default function AccountOrderDetailPage() {
         </div>
       </div>
 
-      {/* 4-step flat horizontal status line */}
-      <div className="rounded-[6px] border border-line bg-white p-6">
-        <h2 className="text-[15px] font-extrabold text-ink">Order progress</h2>
-        <div className="mt-5 grid grid-cols-4 gap-0">
-          {STATUS_STEPS.map((step, idx) => {
-            const completed = idx <= currentStepIdx;
-            const prevCompleted = idx > 0 && idx <= currentStepIdx;
-            const nextCompleted = idx < STATUS_STEPS.length - 1 && idx + 1 <= currentStepIdx;
-            return (
-              <div key={step} className="flex flex-col items-center text-center">
-                <div className="flex w-full items-center">
-                  <div
-                    className={cn(
-                      'h-[2px] flex-1',
-                      idx === 0 ? 'bg-transparent' : prevCompleted ? 'bg-ink' : 'bg-line'
-                    )}
-                  />
-                  <div
-                    className={cn(
-                      'h-3.5 w-3.5 shrink-0 border-2',
-                      completed ? 'border-ink bg-ink' : 'border-line bg-line'
-                    )}
-                    style={{ borderRadius: '2px' }}
-                    aria-hidden="true"
-                  />
-                  <div
-                    className={cn(
-                      'h-[2px] flex-1',
-                      idx === STATUS_STEPS.length - 1
-                        ? 'bg-transparent'
-                        : nextCompleted
-                          ? 'bg-ink'
-                          : 'bg-line'
-                    )}
-                  />
-                </div>
-                <span
-                  className={cn(
-                    'mt-2 text-[12px] sm:text-[13px]',
-                    completed ? 'font-bold text-ink' : 'font-medium text-muted'
-                  )}
-                >
-                  {step}
-                </span>
-              </div>
-            );
-          })}
-        </div>
+      {/* 4-step animated horizontal status tracker */}
+      <div className="rounded-[6px] border border-line bg-white p-6 shadow-[var(--shadow-card)]">
+        <h2 className="mb-5 text-[15px] font-extrabold text-ink">Order progress</h2>
+        <ProgressSteps steps={STATUS_STEPS} currentIndex={currentStepIdx} />
       </div>
 
       {/* Shipment tracking (when shipped) */}

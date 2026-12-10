@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { Heart } from 'lucide-react';
+import { Download, Heart, ShoppingBag } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
 import { ProductImage } from '@/components/ui/ProductImage';
 import { Button } from '@/components/ui/Button';
 import { Price } from '@/components/ui/Price';
@@ -75,20 +76,38 @@ export function PatternCard({ pattern }: { pattern: Pattern }) {
   };
 
   return (
-    <Card interactive className="flex h-full flex-col">
+    <Card interactive className="group flex h-full flex-col">
       <Link
         href={href}
         className="block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
       >
-        <ProductImage src={pattern.image} alt={pattern.title} type={pattern.illustration} />
+        <ProductImage
+          src={pattern.image}
+          alt={pattern.title}
+          type={pattern.illustration}
+          cornerLabel={
+            pattern.isFree
+              ? 'Free resource'
+              : pattern.hasPrintOption
+                ? 'Digital + Print'
+                : 'Digital kit'
+          }
+        />
       </Link>
 
       <div className="flex flex-1 flex-col p-4">
-        <p className="text-[12px] font-medium text-muted">
-          {pattern.categoryLabel} · {pattern.formats.join(', ')}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-[12px] font-bold text-muted">{pattern.categoryLabel}</span>
+          <div className="flex flex-wrap gap-1">
+            {pattern.formats.map((fmt) => (
+              <Badge key={fmt} variant="outline" className="px-1.5 py-0 text-[10px]">
+                {fmt}
+              </Badge>
+            ))}
+          </div>
+        </div>
 
-        <h3 className="mt-1 text-[17px] font-extrabold leading-snug text-ink">
+        <h3 className="mt-2 text-[17px] font-extrabold leading-snug text-ink">
           <Link
             href={href}
             className="transition-colors duration-150 hover:text-gold-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
@@ -108,18 +127,22 @@ export function PatternCard({ pattern }: { pattern: Pattern }) {
             <button
               type="button"
               onClick={handleWishlist}
-              aria-label={wishlisted ? `Remove ${pattern.title} from wishlist` : `Save ${pattern.title} to wishlist`}
+              aria-label={
+                wishlisted
+                  ? `Remove ${pattern.title} from wishlist`
+                  : `Save ${pattern.title} to wishlist`
+              }
               aria-pressed={wishlisted}
               className={cn(
-                'flex h-10 w-10 items-center justify-center rounded-[4px] border transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
+                'flex h-10 w-10 items-center justify-center rounded-[6px] border transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
                 wishlisted
-                  ? 'border-ink bg-cream text-ink'
+                  ? 'border-gold-deep bg-gold-tint text-gold-text'
                   : 'border-line bg-white text-muted hover:border-ink hover:text-ink'
               )}
             >
               <Heart
                 className="h-4 w-4"
-                strokeWidth={1.5}
+                strokeWidth={1.6}
                 fill={wishlisted ? 'currentColor' : 'none'}
                 aria-hidden="true"
               />
@@ -131,7 +154,17 @@ export function PatternCard({ pattern }: { pattern: Pattern }) {
               disabled={downloading}
               onClick={handlePrimaryAction}
             >
-              {pattern.isFree ? (downloading ? 'Preparing...' : 'Download') : 'Add to bag'}
+              {pattern.isFree ? (
+                <>
+                  <Download className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  {downloading ? 'Preparing...' : 'Download'}
+                </>
+              ) : (
+                <>
+                  <ShoppingBag className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  Add to bag
+                </>
+              )}
             </Button>
           </div>
         </div>

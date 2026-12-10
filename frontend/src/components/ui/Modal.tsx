@@ -25,17 +25,17 @@ export function Modal({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-overlay animate-g1-fade-in" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-overlay backdrop-blur-[2px] animate-g1-fade-in" />
         <Dialog.Content
-          aria-describedby={description ? undefined : undefined}
+          aria-describedby={undefined}
           className={cn(
-            'fixed left-1/2 top-1/2 z-50 w-[calc(100%-32px)] -translate-x-1/2 -translate-y-1/2 rounded-[6px] border border-line bg-white p-6 max-h-[90vh] overflow-y-auto animate-g1-panel-in focus:outline-none',
+            'fixed left-1/2 top-1/2 z-50 w-[calc(100%-32px)] -translate-x-1/2 -translate-y-1/2 rounded-[6px] border border-line bg-white p-6 shadow-[var(--shadow-modal)] max-h-[90vh] overflow-y-auto animate-g1-panel-in focus:outline-none',
             maxWidthClassName
           )}
         >
           <div className="flex items-start justify-between gap-4 border-b border-line pb-4">
             <div>
-              <Dialog.Title className="text-[18px] font-extrabold tracking-tight text-ink">
+              <Dialog.Title className="text-[19px] font-extrabold tracking-tight text-ink">
                 {title}
               </Dialog.Title>
               {description && (
@@ -46,7 +46,7 @@ export function Modal({
             </div>
             <Dialog.Close
               aria-label="Close modal"
-              className="flex h-11 w-11 -mr-2 -mt-2 shrink-0 items-center justify-center rounded-[4px] border border-transparent text-ink transition-colors duration-150 hover:border-line hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              className="flex h-10 w-10 -mr-1.5 -mt-1.5 shrink-0 items-center justify-center rounded-[4px] border border-transparent text-ink transition-colors duration-150 hover:border-line hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink cursor-pointer"
             >
               <X className="h-5 w-5" strokeWidth={1.5} />
             </Dialog.Close>
