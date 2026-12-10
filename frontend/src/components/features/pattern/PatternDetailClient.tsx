@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Heart } from 'lucide-react';
+import { Bookmark } from 'lucide-react';
 import { ProductImage } from '@/components/ui/ProductImage';
 import { Button } from '@/components/ui/Button';
 import { Price } from '@/components/ui/Price';
@@ -192,7 +192,7 @@ export function PatternDetailClient({ pattern }: { pattern: Pattern }) {
             onClick={handleWishlist}
             aria-pressed={wishlisted}
           >
-            <Heart
+            <Bookmark
               className="h-4 w-4"
               strokeWidth={1.5}
               fill={wishlisted ? 'currentColor' : 'none'}

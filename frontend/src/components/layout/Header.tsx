@@ -5,12 +5,22 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronDown, Heart, Menu, ShoppingBag, User } from 'lucide-react';
+import {
+  Bookmark,
+  ChevronDown,
+  FileText,
+  FolderDown,
+  LogOut,
+  Menu,
+  Package,
+  ShoppingBag,
+  User as UserIcon,
+} from 'lucide-react';
 import { Container } from './Container';
 import { Logo } from './Logo';
-import { buttonClasses } from '@/components/ui/Button';
 import { useAuth, useRequireAuth } from '@/context/AuthProvider';
 import { useBag } from '@/context/BagProvider';
+import { useWishlist } from '@/context/WishlistProvider';
 import { cn } from '@/lib/cn';
 
 const MobileNav = dynamic(
@@ -19,17 +29,20 @@ const MobileNav = dynamic(
 );
 
 const NAV_LINKS = [
-  { href: '/patterns', label: 'Patterns & Kits' },
+  { href: '/patterns', label: 'Patterns' },
   { href: '/calculator', label: 'Calculator' },
   { href: '/jobs/new', label: 'Custom Jobs' },
   { href: '/shop', label: 'Shop' },
-  { href: '/journal', label: 'Industry News' },
+  { href: '/journal', label: 'Journal' },
 ];
 
 function DesktopNavLinks({ active }: { active: boolean }) {
   const pathname = usePathname();
   return (
-    <nav aria-label="Primary navigation" className="ml-auto hidden items-center gap-6 lg:flex">
+    <nav
+      aria-label="Primary navigation"
+      className="hidden flex-1 items-center justify-center gap-1 lg:flex"
+    >
       {NAV_LINKS.map((item) => {
         const isCurrent =
           active && (pathname === item.href || pathname.startsWith(`${item.href}/`));
@@ -38,16 +51,16 @@ function DesktopNavLinks({ active }: { active: boolean }) {
             key={item.href}
             href={item.href}
             className={cn(
-              'relative py-2 text-[13px] font-bold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink',
-              isCurrent ? 'text-ink' : 'text-muted hover:text-ink'
+              'relative rounded-[6px] px-3.5 py-2 text-[14px] font-bold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
+              isCurrent ? 'text-ink' : 'text-muted hover:bg-cream hover:text-ink'
             )}
           >
             {item.label}
             {isCurrent && (
               <motion.span
-                layoutId="header-nav-underline"
+                layoutId="header-nav-pill"
                 transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                className="absolute bottom-0 left-0 right-0 h-[2px] bg-gold-deep"
+                className="absolute bottom-0.5 left-3.5 right-3.5 h-[2px] bg-gold-deep"
               />
             )}
           </Link>
@@ -59,12 +72,15 @@ function DesktopNavLinks({ active }: { active: boolean }) {
 
 function DesktopNavFallback() {
   return (
-    <nav aria-label="Primary navigation" className="ml-auto hidden items-center gap-6 lg:flex">
+    <nav
+      aria-label="Primary navigation"
+      className="hidden flex-1 items-center justify-center gap-1 lg:flex"
+    >
       {NAV_LINKS.map((item) => (
         <Link
           key={item.href}
           href={item.href}
-          className="py-2 text-[13px] font-bold text-muted transition-colors duration-150 hover:text-ink"
+          className="rounded-[6px] px-3.5 py-2 text-[14px] font-bold text-muted hover:bg-cream hover:text-ink"
         >
           {item.label}
         </Link>
@@ -73,11 +89,18 @@ function DesktopNavFallback() {
   );
 }
 
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0] ?? ''}${parts[1][0] ?? ''}`.toUpperCase();
+}
+
 export function Header() {
   const router = useRouter();
   const { user, status, openLogin, logout } = useAuth();
   const requireAuth = useRequireAuth();
-  const { itemCount, hydrated } = useBag();
+  const { itemCount, hydrated: bagHydrated } = useBag();
+  const { items: wishlistItems, hydrated: wishlistHydrated } = useWishlist();
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
@@ -109,49 +132,50 @@ export function Header() {
     requireAuth(() => router.push('/account/wishlist'));
   };
 
-  const count = hydrated ? itemCount : 0;
+  const bagCount = bagHydrated ? itemCount : 0;
+  const wishlistCount = wishlistHydrated ? wishlistItems.length : 0;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-white/92 backdrop-blur-md">
-      <Container className="flex h-[70px] items-center gap-4 lg:gap-6">
-        <Logo variant="light" />
+    <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur-md">
+      <Container className="flex h-[72px] items-center justify-between gap-4">
+        <div className="shrink-0">
+          <Logo variant="light" />
+        </div>
 
         <Suspense fallback={<DesktopNavFallback />}>
           <DesktopNavLinks active />
         </Suspense>
 
-        <div className="ml-auto flex items-center gap-2 lg:ml-0">
-          <Link
-            href="/jobs/new"
-            className={buttonClasses({
-              variant: 'secondary',
-              size: 'sm',
-              className: 'hidden sm:inline-flex',
-            })}
-          >
-            Get a Quote
-          </Link>
-
+        <div className="flex shrink-0 items-center gap-1.5">
           <button
             type="button"
             onClick={handleWishlistClick}
-            aria-label="Wishlist"
-            className="flex h-10 w-10 items-center justify-center rounded-[6px] border border-transparent text-ink transition-colors duration-150 hover:border-line hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink cursor-pointer"
+            aria-label={`Saved wishlist (${wishlistCount})`}
+            className="relative flex h-10 w-10 items-center justify-center rounded-[6px] text-ink transition-colors duration-150 hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink cursor-pointer"
           >
-            <Heart className="h-[18px] w-[18px]" strokeWidth={1.6} aria-hidden="true" />
+            <Bookmark className="h-[18px] w-[18px]" strokeWidth={1.7} aria-hidden="true" />
+            {wishlistCount > 0 && (
+              <span
+                aria-hidden="true"
+                className="absolute right-2 top-2 h-1.5 w-1.5 rounded-[1px] bg-gold-deep"
+              />
+            )}
           </button>
 
           <button
             type="button"
             onClick={handleBagClick}
-            className="inline-flex h-10 items-center gap-2 rounded-[6px] border border-input-border bg-white px-3 text-[13px] font-bold text-ink shadow-[var(--shadow-card)] transition-all duration-150 hover:border-ink hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink cursor-pointer whitespace-nowrap"
+            aria-label={`Shopping bag (${bagCount} items)`}
+            className="inline-flex h-10 items-center gap-2 rounded-[6px] px-3 text-[13px] font-bold text-ink transition-colors duration-150 hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink cursor-pointer whitespace-nowrap"
           >
-            <ShoppingBag className="h-4 w-4 text-ink" strokeWidth={1.6} aria-hidden="true" />
-            <span>Bag</span>
-            <span className="inline-flex min-w-[20px] items-center justify-center rounded-[4px] bg-gold px-1.5 py-0.5 text-[11px] font-black leading-none text-ink">
-              {count}
+            <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.7} aria-hidden="true" />
+            <span className="hidden sm:inline">Bag</span>
+            <span className="inline-flex min-w-[20px] items-center justify-center rounded-[4px] bg-cream-warm px-1.5 py-0.5 text-[11px] font-extrabold text-ink border border-line">
+              {bagCount}
             </span>
           </button>
+
+          <span className="mx-1.5 hidden h-5 w-px bg-line sm:block" aria-hidden="true" />
 
           {status === 'authenticated' && user ? (
             <div ref={menuRef} className="relative hidden sm:block">
@@ -160,16 +184,18 @@ export function Header() {
                 aria-expanded={accountMenuOpen}
                 aria-haspopup="menu"
                 onClick={() => setAccountMenuOpen((o) => !o)}
-                className="inline-flex h-10 items-center gap-1.5 rounded-[6px] border border-input-border bg-white px-3 text-[13px] font-bold text-ink shadow-[var(--shadow-card)] transition-colors duration-150 hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink cursor-pointer"
+                className="inline-flex h-10 items-center gap-2 rounded-[6px] border border-line bg-white pl-1.5 pr-3 text-[13px] font-bold text-ink transition-colors duration-150 hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink cursor-pointer"
               >
-                <User className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
-                <span className="max-w-[100px] truncate">{user.name.split(' ')[0]}</span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-[4px] bg-ink text-[11px] font-black text-gold">
+                  {getInitials(user.name)}
+                </span>
+                <span className="max-w-[96px] truncate">{user.name.split(' ')[0]}</span>
                 <ChevronDown
                   className={cn(
                     'h-3.5 w-3.5 text-muted transition-transform duration-150',
                     accountMenuOpen && 'rotate-180'
                   )}
-                  strokeWidth={1.6}
+                  strokeWidth={1.7}
                   aria-hidden="true"
                 />
               </button>
@@ -182,9 +208,9 @@ export function Header() {
                     exit={{ opacity: 0, y: 4, scale: 0.98 }}
                     transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
                     role="menu"
-                    className="absolute right-0 mt-2 w-52 rounded-[6px] border border-line bg-white py-1.5 shadow-[var(--shadow-card-hover)]"
+                    className="absolute right-0 mt-2 w-56 rounded-[6px] border border-line bg-white py-1.5 shadow-[var(--shadow-card-hover)]"
                   >
-                    <div className="border-b border-line px-4 py-2">
+                    <div className="border-b border-line px-4 py-2.5">
                       <p className="truncate text-[13px] font-extrabold text-ink">{user.name}</p>
                       <p className="truncate text-[11px] text-muted">{user.email}</p>
                     </div>
@@ -192,32 +218,36 @@ export function Header() {
                       role="menuitem"
                       href="/account"
                       onClick={() => setAccountMenuOpen(false)}
-                      className="block px-4 py-2 text-[13px] font-bold text-ink hover:bg-cream"
+                      className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-bold text-ink hover:bg-cream"
                     >
+                      <UserIcon className="h-4 w-4 text-muted" strokeWidth={1.6} aria-hidden="true" />
                       Profile
                     </Link>
                     <Link
                       role="menuitem"
                       href="/account/orders"
                       onClick={() => setAccountMenuOpen(false)}
-                      className="block px-4 py-2 text-[13px] font-medium text-ink hover:bg-cream"
+                      className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-ink hover:bg-cream"
                     >
+                      <Package className="h-4 w-4 text-muted" strokeWidth={1.6} aria-hidden="true" />
                       Orders
                     </Link>
                     <Link
                       role="menuitem"
                       href="/account/downloads"
                       onClick={() => setAccountMenuOpen(false)}
-                      className="block px-4 py-2 text-[13px] font-medium text-ink hover:bg-cream"
+                      className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-ink hover:bg-cream"
                     >
+                      <FolderDown className="h-4 w-4 text-muted" strokeWidth={1.6} aria-hidden="true" />
                       Downloads
                     </Link>
                     <Link
                       role="menuitem"
                       href="/account/jobs"
                       onClick={() => setAccountMenuOpen(false)}
-                      className="block px-4 py-2 text-[13px] font-medium text-ink hover:bg-cream"
+                      className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-ink hover:bg-cream"
                     >
+                      <FileText className="h-4 w-4 text-muted" strokeWidth={1.6} aria-hidden="true" />
                       Job orders
                     </Link>
                     <div className="my-1 border-t border-line" />
@@ -228,8 +258,9 @@ export function Header() {
                         setAccountMenuOpen(false);
                         logout();
                       }}
-                      className="block w-full px-4 py-2 text-left text-[13px] font-medium text-error hover:bg-error-tint cursor-pointer"
+                      className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-[13px] font-medium text-error hover:bg-error-tint cursor-pointer"
                     >
+                      <LogOut className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
                       Sign out
                     </button>
                   </motion.div>
@@ -240,11 +271,7 @@ export function Header() {
             <button
               type="button"
               onClick={() => openLogin()}
-              className={buttonClasses({
-                variant: 'primary',
-                size: 'sm',
-                className: 'hidden sm:inline-flex',
-              })}
+              className="hidden h-9 items-center justify-center rounded-[6px] bg-ink px-4 text-[13px] font-bold text-on-dark transition-colors duration-150 hover:bg-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:inline-flex cursor-pointer"
             >
               Sign in
             </button>
@@ -254,9 +281,9 @@ export function Header() {
             type="button"
             onClick={() => setMobileOpen(true)}
             aria-label="Open navigation menu"
-            className="flex h-10 w-10 items-center justify-center rounded-[6px] border border-input-border bg-white text-ink transition-colors duration-150 hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink lg:hidden cursor-pointer"
+            className="flex h-10 w-10 items-center justify-center rounded-[6px] border border-line bg-white text-ink transition-colors duration-150 hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink lg:hidden cursor-pointer"
           >
-            <Menu className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
+            <Menu className="h-5 w-5" strokeWidth={1.7} aria-hidden="true" />
           </button>
         </div>
       </Container>

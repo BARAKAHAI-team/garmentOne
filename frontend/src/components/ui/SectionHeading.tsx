@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import { Badge } from './Badge';
 import { cn } from '@/lib/cn';
 
 export function SectionHeading({
@@ -29,11 +28,14 @@ export function SectionHeading({
     >
       <div className="max-w-2xl">
         {kicker && (
-          <div className="mb-2.5">
-            <Badge variant={dark ? 'ink' : 'gold'} className={dark ? 'border-on-dark-line text-gold' : ''}>
-              {kicker}
-            </Badge>
-          </div>
+          <p
+            className={cn(
+              'mb-1.5 text-[12px] font-extrabold uppercase tracking-[0.12em]',
+              dark ? 'text-gold' : 'text-gold-text'
+            )}
+          >
+            {kicker}
+          </p>
         )}
         <h2
           className={cn(

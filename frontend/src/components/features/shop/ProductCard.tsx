@@ -22,7 +22,6 @@ export function ProductCard({ product }: { product: Product }) {
           src={product.image}
           alt={product.name}
           type={product.illustration}
-          cornerLabel={product.categoryLabel}
         />
       </Link>
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Heart, Ruler } from 'lucide-react';
+import { Bookmark, Ruler } from 'lucide-react';
 import { ProductImage } from '@/components/ui/ProductImage';
 import { Button } from '@/components/ui/Button';
 import { Price, StatusText } from '@/components/ui/Price';
@@ -264,7 +264,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
           </Button>
 
           <Button variant="secondary" onClick={handleWishlist} aria-pressed={wishlisted}>
-            <Heart
+            <Bookmark
               className="h-4 w-4"
               strokeWidth={1.5}
               fill={wishlisted ? 'currentColor' : 'none'}

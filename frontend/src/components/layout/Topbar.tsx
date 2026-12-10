@@ -1,7 +1,7 @@
 export function Topbar() {
   return (
-    <div className="bg-ink px-4 py-2 text-center text-[12px] tracking-[0.5px] text-on-dark">
-      YOUR GARMENT BUSINESS, <strong className="font-bold text-gold-hover">ONE PLATFORM</strong> · PATTERNS · PRODUCTION · FASHION
+    <div className="border-b border-on-dark-line bg-ink px-4 py-1.5 text-center text-[11px] font-medium tracking-[0.06em] text-on-dark-muted">
+      Garments One · Patterns, Custom Drafting &amp; Studio Apparel
     </div>
   );
 }

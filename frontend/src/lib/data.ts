@@ -4,7 +4,7 @@ import {
   SAMPLE_JOB_ORDERS,
   SAMPLE_ORDERS,
 } from '@/data/account';
-import { JOURNAL_POSTS, MARKET_RATES } from '@/data/journal';
+import { JOURNAL_POSTS } from '@/data/journal';
 import { PATTERN_CATEGORIES, PATTERNS } from '@/data/patterns';
 import { PRODUCTS } from '@/data/products';
 import type {
@@ -14,7 +14,6 @@ import type {
   JobAttachment,
   JobOrder,
   JobServiceType,
-  MarketRate,
   Order,
   OrderItem,
   Pattern,
@@ -232,12 +231,6 @@ export async function getPosts(category?: PostCategory | 'all'): Promise<Post[]>
 export async function getPost(slug: string): Promise<Post | null> {
   await simulateLatency(220);
   return JOURNAL_POSTS.find((p) => p.slug === slug) ?? null;
-}
-
-// TODO(integration): Replace with GET /api/market-rates
-export async function getMarketRates(): Promise<MarketRate[]> {
-  await simulateLatency(200);
-  return MARKET_RATES;
 }
 
 // ---------------------------------------------------------------------------

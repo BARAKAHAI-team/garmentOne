@@ -6,7 +6,7 @@ Client-side Next.js App Router UI for Garments One, currently backed by typed mo
 
 | Route | Purpose | Auth required |
 |---|---|---|
-| `/` | Home page: hero, platform overview, pattern categories, featured patterns, calculator teaser, market rates, custom job workflow, featured shop items, latest journal posts | No |
+| `/` | Home page: hero, studio toolkit, interactive pattern showcase, calculator workbench, custom job workflow, featured shop items, latest journal posts | No |
 | `/patterns` | Full pattern & digital kit catalog with category tabs, filters (`category`, `type`, `format`, `sort` in URL query params) | No to browse; Download / Add to bag / Wishlist require sign-in |
 | `/patterns/[category]` | Category-scoped pattern catalog (`mens`, `womens`, `kids`, `innerwear`) | No to browse |
 | `/patterns/[category]/[slug]` | Pattern detail page with gallery, file formats, license terms, optional brown-sheet print add-on, and related patterns | No to browse |
@@ -14,7 +14,7 @@ Client-side Next.js App Router UI for Garments One, currently backed by typed mo
 | `/jobs/new` | Custom job order form with client-side file validation (PDF/JPG/PNG/XLSX/XLS/DOC/DOCX, 10 MB, max 5 files) and generated Job ID | Yes |
 | `/shop` | Apparel catalog with category tabs and filters (`category`, `size`, `color`, `priceRange`, `sort` in URL query params) | No to browse |
 | `/shop/[slug]` | Product detail page with colour and size variant selectors, size chart modal, stock status, quantity stepper, and wishlist toggle | No to browse; Add to bag / Wishlist require sign-in |
-| `/journal` | Industry journal listing with category filter (`?category=...`) and cotton/yarn market rates table | No |
+| `/journal` | Industry journal listing with category filter (`?category=...`) | No |
 | `/journal/[slug]` | Long-form article reader with Web Share / copy-link button and related articles | No |
 | `/bag` | Shopping bag split into Digital downloads and Physical items, shipping calculation (`₹80` flat, free at `₹1,500+`), checkout link | Yes |
 | `/checkout` | Contact details, conditional delivery address picker/form (shown only for physical or `print_addon` items), mock Razorpay checkout trigger | Yes |
@@ -62,7 +62,6 @@ Replace each function body with calls to `api()` from `frontend/src/lib/api.ts` 
 - `getProduct(slug)` -> `GET /api/products/:slug`
 - `getPosts(category)` -> `GET /api/posts`
 - `getPost(slug)` -> `GET /api/posts/:slug`
-- `getMarketRates()` -> `GET /api/market-rates`
 - `getMyOrders()` -> `GET /api/me/orders`
 - `getMyOrder(orderIdOrNumber)` -> `GET /api/me/orders/:id`
 - `getMyEntitlements()` -> `GET /api/me/downloads`

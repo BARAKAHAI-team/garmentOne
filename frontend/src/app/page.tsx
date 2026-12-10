@@ -1,27 +1,23 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import {
-  ArrowRight,
-  Calculator,
-  FileSpreadsheet,
-  Layers,
-  Scissors,
-  ShoppingBag,
-} from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Container, Section } from '@/components/layout/Container';
-import { Badge } from '@/components/ui/Badge';
 import { buttonClasses } from '@/components/ui/Button';
 import { FeatureTile } from '@/components/ui/FeatureTile';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { HeroAtelierGraphic } from '@/components/graphics/HeroAtelierGraphic';
+import {
+  ApparelStoreAtelierIcon,
+  CalculatorAtelierIcon,
+  CustomJobsAtelierIcon,
+  PatternsAtelierIcon,
+} from '@/components/graphics/AtelierIcons';
 import { HomePatternShowcase } from '@/components/features/home/HomePatternShowcase';
 import { ProductCard } from '@/components/features/shop/ProductCard';
 import { PostCard } from '@/components/features/journal/PostCard';
 import { FabricCalculator } from '@/components/features/calculator/FabricCalculator';
-import { MarketRatesTable } from '@/components/features/journal/MarketRatesTable';
 import { Reveal, StaggerGrid, StaggerItem } from '@/components/motion/MotionPrimitives';
 import {
-  getMarketRates,
   getPatternCategories,
   getPatterns,
   getPosts,
@@ -31,37 +27,37 @@ import {
 export const metadata: Metadata = {
   title: 'Garments One | Patterns, Production Tools and Apparel Commerce',
   description:
-    'Ready-to-use garment patterns, fabric consumption calculator, custom job orders, clothing store and cotton market updates.',
+    'Ready-to-use garment patterns, fabric consumption calculator, custom job orders, clothing store and apparel industry journal.',
 };
 
 const PLATFORM_AREAS = [
   {
-    icon: <Scissors className="h-5 w-5" strokeWidth={1.7} aria-hidden="true" />,
-    meta: '01 / FILES',
+    icon: <PatternsAtelierIcon className="h-5 w-5" />,
+    meta: '01',
     title: 'Patterns & Digital Kits',
     description: 'Download graded A0/A4 blocks, AI/CDR vectors and Excel measurement specs.',
     linkLabel: 'Explore downloads',
     href: '/patterns',
   },
   {
-    icon: <Calculator className="h-5 w-5" strokeWidth={1.7} aria-hidden="true" />,
-    meta: '02 / COSTING',
+    icon: <CalculatorAtelierIcon className="h-5 w-5" />,
+    meta: '02',
     title: 'Fabric Calculator',
     description: 'Calculate woven meterage or knitted weight and per-garment fabric cost.',
     linkLabel: 'Open calculator',
     href: '/calculator',
   },
   {
-    icon: <FileSpreadsheet className="h-5 w-5" strokeWidth={1.7} aria-hidden="true" />,
-    meta: '03 / BESPOKE',
+    icon: <CustomJobsAtelierIcon className="h-5 w-5" />,
+    meta: '03',
     title: 'Custom Job Orders',
     description: 'Upload tech packs, sketches and size charts for pattern making or grading.',
     linkLabel: 'Start an enquiry',
     href: '/jobs/new',
   },
   {
-    icon: <ShoppingBag className="h-5 w-5" strokeWidth={1.7} aria-hidden="true" />,
-    meta: '04 / APPAREL',
+    icon: <ApparelStoreAtelierIcon className="h-5 w-5" />,
+    meta: '04',
     title: 'Clothing Store',
     description: 'Order studio workwear, combed jersey tees and woven essentials.',
     linkLabel: 'Shop collection',
@@ -99,12 +95,11 @@ const HERO_SPECS = [
 ];
 
 export default async function HomePage() {
-  const [categories, allPatterns, allProducts, allPosts, rates] = await Promise.all([
+  const [categories, allPatterns, allProducts, allPosts] = await Promise.all([
     getPatternCategories(),
     getPatterns({ sort: 'featured' }),
     getProducts({ sort: 'featured' }),
     getPosts(),
-    getMarketRates(),
   ]);
 
   const featuredProducts = allProducts.slice(0, 3);
@@ -114,7 +109,6 @@ export default async function HomePage() {
     <>
       {/* 1. Atelier Hero */}
       <section className="relative overflow-hidden bg-ink bg-drafting-grid-dark py-[48px] text-on-dark md:py-[76px]">
-        {/* Subtle warm ambient highlight behind the drafting board */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-24 top-1/2 h-[420px] w-[420px] -translate-y-1/2 rounded-[6px] bg-radial from-gold/15 via-gold/5 to-transparent blur-2xl"
@@ -123,17 +117,12 @@ export default async function HomePage() {
         <Container className="relative">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-6">
-              <div className="inline-flex items-center gap-2 rounded-[4px] border border-on-dark-line bg-ink-soft px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.12em] text-gold">
-                <Layers className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                Garment Production Atelier
-              </div>
-
-              <h1 className="mt-5 text-[clamp(38px,5vw,62px)] font-black leading-[1.03] tracking-[-0.04em] text-on-dark">
+              <h1 className="text-[clamp(38px,5vw,62px)] font-black leading-[1.03] tracking-[-0.04em] text-on-dark">
                 From <span className="text-gold">pattern</span> to production.
               </h1>
 
               <p className="mt-5 max-w-[540px] text-[16px] leading-[1.65] text-on-dark-muted">
-                Ready-to-cut garment blocks, woven and knit consumption planning, custom pattern grading enquiries and studio apparel — built in one calm workspace.
+                Ready-to-cut garment blocks, woven and knit consumption planning, custom pattern grading enquiries and studio apparel in one workspace.
               </p>
 
               <div className="mt-7 flex flex-wrap gap-3">
@@ -167,7 +156,6 @@ export default async function HomePage() {
       <Section tone="white">
         <Reveal>
           <SectionHeading
-            kicker="Studio Toolkit"
             title="Everything your garment business needs"
             description="Practical tools for designers, sample masters, merchandisers and apparel founders."
           />
@@ -193,7 +181,6 @@ export default async function HomePage() {
       <Section tone="cream">
         <Reveal>
           <SectionHeading
-            kicker="Pattern Library"
             title="Production blocks by garment line"
             description="Browse graded slopers, vector templates and Excel BOM sheets with instant digital access or brown-sheet courier prints."
             actionLabel="View full catalog"
@@ -210,7 +197,6 @@ export default async function HomePage() {
       <Section tone="white">
         <Reveal>
           <SectionHeading
-            kicker="Consumption Planner"
             title="Fabric consumption & costing calculator"
             description="Adjust order quantity, per-piece consumption, cutting wastage and fabric rate to preview net vs wastage yardage live."
             actionLabel="Open full calculator"
@@ -223,35 +209,13 @@ export default async function HomePage() {
         </Reveal>
       </Section>
 
-      {/* 5. Cotton & Yarn Market Watch */}
-      <section className="border-t border-line bg-white py-[44px] md:py-[64px]">
-        <Container>
-          <Reveal>
-            <SectionHeading
-              kicker="Market Desk"
-              title="Cotton, yarn and greige spot rates"
-              description="Reference benchmarks for garment costing across Tirupur, Coimbatore and Bhiwandi."
-              actionLabel="Read market notes"
-              actionHref="/journal"
-            />
-          </Reveal>
-
-          <Reveal delay={0.08} className="mt-7">
-            <MarketRatesTable rates={rates} />
-          </Reveal>
-        </Container>
-      </section>
-
-      {/* 6. Custom Job Atelier Banner */}
+      {/* 5. Custom Job Atelier Banner */}
       <Section tone="cream">
         <Reveal>
           <div className="overflow-hidden rounded-[6px] border border-on-dark-line bg-ink bg-drafting-grid-dark p-6 text-on-dark shadow-[var(--shadow-card-hover)] md:p-10">
             <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
               <div className="lg:col-span-5">
-                <Badge variant="ink" className="border-on-dark-line text-gold">
-                  Custom Pattern Room
-                </Badge>
-                <h2 className="mt-3 text-[28px] font-black leading-[1.12] tracking-[-0.03em] text-on-dark md:text-[34px]">
+                <h2 className="text-[28px] font-black leading-[1.12] tracking-[-0.03em] text-on-dark md:text-[34px]">
                   Need bespoke drafting or size grading?
                 </h2>
                 <p className="mt-3 text-[15px] leading-relaxed text-on-dark-muted">
@@ -291,11 +255,10 @@ export default async function HomePage() {
         </Reveal>
       </Section>
 
-      {/* 7. From the Shop */}
+      {/* 6. From the Shop */}
       <Section tone="white">
         <Reveal>
           <SectionHeading
-            kicker="Apparel Store"
             title="Studio essentials & finished garments"
             description="Combed ring-spun tees, Oxford shirting, cotton kurtas and cutting-room workwear."
             actionLabel="View all products"
@@ -312,11 +275,10 @@ export default async function HomePage() {
         </StaggerGrid>
       </Section>
 
-      {/* 8. Industry Journal */}
+      {/* 7. Industry Journal */}
       <Section tone="cream">
         <Reveal>
           <SectionHeading
-            kicker="Trade Journal"
             title="Pattern room & production insights"
             description="Marker efficiency studies, shrinkage checklists and domestic fabric sourcing notes."
             actionLabel="All articles"

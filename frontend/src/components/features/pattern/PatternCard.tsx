@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { Download, Heart, ShoppingBag } from 'lucide-react';
+import { Bookmark, Download, ShoppingBag } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { ProductImage } from '@/components/ui/ProductImage';
@@ -85,13 +85,6 @@ export function PatternCard({ pattern }: { pattern: Pattern }) {
           src={pattern.image}
           alt={pattern.title}
           type={pattern.illustration}
-          cornerLabel={
-            pattern.isFree
-              ? 'Free resource'
-              : pattern.hasPrintOption
-                ? 'Digital + Print'
-                : 'Digital kit'
-          }
         />
       </Link>
 
@@ -140,7 +133,7 @@ export function PatternCard({ pattern }: { pattern: Pattern }) {
                   : 'border-line bg-white text-muted hover:border-ink hover:text-ink'
               )}
             >
-              <Heart
+              <Bookmark
                 className="h-4 w-4"
                 strokeWidth={1.6}
                 fill={wishlisted ? 'currentColor' : 'none'}

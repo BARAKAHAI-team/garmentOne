@@ -1,61 +1,4 @@
-import type { MarketRate, Post } from '@/types';
-
-export const MARKET_RATES: MarketRate[] = [
-  {
-    id: 'mr-1',
-    item: 'Shankar-6 Raw Cotton',
-    specification: '29mm staple, Gujarat spot',
-    rate: 56400,
-    unit: 'per candy (356 kg)',
-    change: '+300',
-    updatedAt: '2026-12-10',
-  },
-  {
-    id: 'mr-2',
-    item: '30s Combed Hosiery Yarn',
-    specification: 'Tirupur mill ex-rate',
-    rate: 274,
-    unit: 'per kg',
-    change: '+2',
-    updatedAt: '2026-12-10',
-  },
-  {
-    id: 'mr-3',
-    item: '40s Combed Warp Yarn',
-    specification: 'Coimbatore cone',
-    rate: 308,
-    unit: 'per kg',
-    change: '0',
-    updatedAt: '2026-12-10',
-  },
-  {
-    id: 'mr-4',
-    item: '60x60 Cotton Cambric Greige',
-    specification: '44" width, Bhiwandi powerloom',
-    rate: 64,
-    unit: 'per meter',
-    change: '+1.5',
-    updatedAt: '2026-12-10',
-  },
-  {
-    id: 'mr-5',
-    item: '40s Poplin Shirting Greige',
-    specification: '58" wider width',
-    rate: 96,
-    unit: 'per meter',
-    change: '-1',
-    updatedAt: '2026-12-10',
-  },
-  {
-    id: 'mr-6',
-    item: '180 GSM Single Jersey RFD',
-    specification: 'Bio-washed tubular knit',
-    rate: 365,
-    unit: 'per kg',
-    change: '+4',
-    updatedAt: '2026-12-10',
-  },
-];
+import type { Post } from '@/types';
 
 export const JOURNAL_POSTS: Post[] = [
   {
@@ -69,7 +12,7 @@ export const JOURNAL_POSTS: Post[] = [
     publishedAt: '2026-12-10',
     readTimeMinutes: 4,
     illustration: 'tshirt',
-    image: null,
+    image: '/images/cat-activewear.jpg',
     featured: true,
     body: [
       {
@@ -110,7 +53,7 @@ export const JOURNAL_POSTS: Post[] = [
     publishedAt: '2026-12-06',
     readTimeMinutes: 5,
     illustration: 'shirt',
-    image: null,
+    image: '/images/cat-mens.jpg',
     body: [
       {
         type: 'paragraph',
@@ -145,7 +88,7 @@ export const JOURNAL_POSTS: Post[] = [
     publishedAt: '2026-12-02',
     readTimeMinutes: 4,
     illustration: 'shirt',
-    image: null,
+    image: '/images/cat-mens.jpg',
     body: [
       {
         type: 'paragraph',
@@ -176,7 +119,7 @@ export const JOURNAL_POSTS: Post[] = [
     publishedAt: '2026-11-27',
     readTimeMinutes: 4,
     illustration: 'activewear',
-    image: null,
+    image: '/images/cat-activewear.jpg',
     body: [
       {
         type: 'paragraph',
@@ -207,7 +150,7 @@ export const JOURNAL_POSTS: Post[] = [
     publishedAt: '2026-11-21',
     readTimeMinutes: 5,
     illustration: 'kurta',
-    image: null,
+    image: '/images/cat-womens.jpg',
     body: [
       {
         type: 'paragraph',
@@ -239,7 +182,7 @@ export const JOURNAL_POSTS: Post[] = [
     publishedAt: '2026-11-15',
     readTimeMinutes: 4,
     illustration: 'kurta',
-    image: null,
+    image: '/images/cat-womens.jpg',
     body: [
       {
         type: 'paragraph',

@@ -11,6 +11,13 @@ import { buttonClasses } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
 import type { Pattern, PatternCategory, PatternCategorySlug } from '@/types';
 
+const CATEGORY_THUMBNAILS: Record<PatternCategorySlug, string> = {
+  mens: '/images/cat-mens.jpg',
+  womens: '/images/cat-womens.jpg',
+  kids: '/images/cat-kids.jpg',
+  innerwear: '/images/cat-activewear.jpg',
+};
+
 export function HomePatternShowcase({
   categories,
   patterns,
@@ -29,7 +36,7 @@ export function HomePatternShowcase({
 
   return (
     <div className="space-y-8">
-      {/* Category visual cards */}
+      {/* Category visual cards with real studio thumbnails */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {categories.map((cat) => (
           <Card key={cat.slug} interactive className="group flex flex-col">
@@ -38,10 +45,10 @@ export function HomePatternShowcase({
               className="block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
               <ProductImage
-                src={null}
+                src={CATEGORY_THUMBNAILS[cat.slug]}
                 alt={cat.name}
                 type={cat.illustration}
-                cornerLabel="Graded blocks"
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
               />
             </Link>
             <div className="flex flex-1 flex-col p-4">

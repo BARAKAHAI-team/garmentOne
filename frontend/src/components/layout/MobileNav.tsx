@@ -2,6 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import {
+  Bookmark,
+  Calculator,
+  FileSpreadsheet,
+  Newspaper,
+  Scissors,
+  ShoppingBag,
+} from 'lucide-react';
 import { Drawer } from '@/components/ui/Drawer';
 import { Button, buttonClasses } from '@/components/ui/Button';
 import { useAuth, useRequireAuth } from '@/context/AuthProvider';
@@ -9,11 +17,11 @@ import { useBag } from '@/context/BagProvider';
 import { cn } from '@/lib/cn';
 
 const NAV_LINKS = [
-  { href: '/patterns', label: 'Patterns & Kits' },
-  { href: '/calculator', label: 'Calculator' },
-  { href: '/jobs/new', label: 'Custom Jobs' },
-  { href: '/shop', label: 'Shop' },
-  { href: '/journal', label: 'Industry News' },
+  { href: '/patterns', label: 'Patterns & Kits', icon: Scissors },
+  { href: '/calculator', label: 'Calculator', icon: Calculator },
+  { href: '/jobs/new', label: 'Custom Jobs', icon: FileSpreadsheet },
+  { href: '/shop', label: 'Shop', icon: ShoppingBag },
+  { href: '/journal', label: 'Industry Journal', icon: Newspaper },
 ];
 
 export function MobileNav({
@@ -35,9 +43,10 @@ export function MobileNav({
   };
 
   return (
-    <Drawer open={open} onOpenChange={onOpenChange} title="Menu" side="left">
+    <Drawer open={open} onOpenChange={onOpenChange} title="Navigation" side="left">
       <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
         {NAV_LINKS.map((item) => {
+          const Icon = item.icon;
           const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
           return (
             <Link
@@ -45,11 +54,14 @@ export function MobileNav({
               href={item.href}
               onClick={() => onOpenChange(false)}
               className={cn(
-                'flex h-11 items-center rounded-[4px] px-3 text-[15px] font-bold transition-colors duration-150',
-                active ? 'bg-cream text-ink underline underline-offset-4' : 'text-ink hover:bg-cream'
+                'flex h-11 items-center gap-3 rounded-[6px] px-3 text-[15px] font-bold transition-colors duration-150',
+                active
+                  ? 'border border-line bg-cream text-ink'
+                  : 'text-ink hover:bg-cream'
               )}
             >
-              {item.label}
+              <Icon className="h-4 w-4 text-muted" strokeWidth={1.7} aria-hidden="true" />
+              <span>{item.label}</span>
             </Link>
           );
         })}
@@ -58,30 +70,29 @@ export function MobileNav({
           <button
             type="button"
             onClick={() => navigateProtected('/account/wishlist')}
-            className="flex h-11 w-full items-center justify-between rounded-[4px] px-3 text-left text-[15px] font-bold text-ink transition-colors duration-150 hover:bg-cream"
+            className="flex h-11 w-full items-center gap-3 rounded-[6px] px-3 text-left text-[15px] font-bold text-ink transition-colors duration-150 hover:bg-cream cursor-pointer"
           >
-            <span>Wishlist</span>
+            <Bookmark className="h-4 w-4 text-muted" strokeWidth={1.7} aria-hidden="true" />
+            <span>Saved wishlist</span>
           </button>
           <button
             type="button"
             onClick={() => navigateProtected('/bag')}
-            className="flex h-11 w-full items-center justify-between rounded-[4px] px-3 text-left text-[15px] font-bold text-ink transition-colors duration-150 hover:bg-cream"
+            className="flex h-11 w-full items-center justify-between rounded-[6px] px-3 text-left text-[15px] font-bold text-ink transition-colors duration-150 hover:bg-cream cursor-pointer"
           >
-            <span>Bag ({hydrated ? itemCount : 0})</span>
+            <span className="flex items-center gap-3">
+              <ShoppingBag className="h-4 w-4 text-muted" strokeWidth={1.7} aria-hidden="true" />
+              <span>Bag</span>
+            </span>
+            <span className="rounded-[4px] border border-line bg-cream-warm px-2 py-0.5 text-[12px] font-extrabold">
+              {hydrated ? itemCount : 0}
+            </span>
           </button>
         </div>
 
         <div className="space-y-2 border-t border-line pt-4">
-          <Link
-            href="/jobs/new"
-            onClick={() => onOpenChange(false)}
-            className={buttonClasses({ variant: 'secondary', className: 'w-full' })}
-          >
-            Get a Quote
-          </Link>
-
           {status === 'authenticated' && user ? (
-            <div className="space-y-2 pt-2">
+            <div className="space-y-2">
               <Link
                 href="/account"
                 onClick={() => onOpenChange(false)}

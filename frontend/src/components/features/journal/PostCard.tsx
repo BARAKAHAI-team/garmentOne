@@ -19,7 +19,6 @@ export function PostCard({ post }: { post: Post }) {
           src={post.image}
           alt={post.title}
           type={post.illustration}
-          cornerLabel={`${post.readTimeMinutes} min read`}
         />
       </Link>
 
