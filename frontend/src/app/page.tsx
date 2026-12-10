@@ -209,16 +209,16 @@ export default async function HomePage() {
         </Reveal>
       </Section>
 
-      {/* 5. Custom Job Atelier Banner */}
+      {/* 5. Custom Job Atelier Banner — warm linen surface instead of black rectangle */}
       <Section tone="cream">
         <Reveal>
-          <div className="overflow-hidden rounded-[6px] border border-on-dark-line bg-ink bg-drafting-grid-dark p-6 text-on-dark shadow-[var(--shadow-card-hover)] md:p-10">
+          <div className="overflow-hidden rounded-[6px] border border-line bg-cream-warm bg-drafting-grid-light p-6 text-ink shadow-[var(--shadow-card)] md:p-10">
             <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
               <div className="lg:col-span-5">
-                <h2 className="text-[28px] font-black leading-[1.12] tracking-[-0.03em] text-on-dark md:text-[34px]">
+                <h2 className="text-[28px] font-black leading-[1.12] tracking-[-0.03em] text-ink md:text-[34px]">
                   Need bespoke drafting or size grading?
                 </h2>
-                <p className="mt-3 text-[15px] leading-relaxed text-on-dark-muted">
+                <p className="mt-3 text-[15px] leading-relaxed text-muted">
                   Send your tech pack, sample measurements or reference photos. Every enquiry gets a tracked Job ID and direct review by our technical team.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-3">
@@ -226,7 +226,7 @@ export default async function HomePage() {
                     <span>Submit a job order</span>
                     <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                   </Link>
-                  <Link href="/account/jobs" className={buttonClasses({ variant: 'outline-dark' })}>
+                  <Link href="/account/jobs" className={buttonClasses({ variant: 'secondary' })}>
                     Track existing job
                   </Link>
                 </div>
@@ -236,15 +236,15 @@ export default async function HomePage() {
                 {JOB_STEPS.map((item) => (
                   <div
                     key={item.step}
-                    className="rounded-[6px] border border-on-dark-line bg-ink-soft/90 p-4 transition-colors duration-150 hover:border-gold/60"
+                    className="rounded-[6px] border border-line bg-white p-4 shadow-[var(--shadow-card)] transition-colors duration-150 hover:border-gold-deep/60"
                   >
-                    <span className="text-[11px] font-black tracking-[0.12em] text-gold">
+                    <span className="inline-flex rounded-[4px] border border-notice-border bg-gold-tint px-2 py-0.5 text-[11px] font-extrabold tracking-[0.08em] text-gold-text">
                       STEP {item.step}
                     </span>
-                    <h3 className="mt-1.5 text-[15px] font-extrabold text-on-dark">
+                    <h3 className="mt-2.5 text-[15px] font-extrabold text-ink">
                       {item.title}
                     </h3>
-                    <p className="mt-1 text-[13px] leading-relaxed text-on-dark-subtle">
+                    <p className="mt-1 text-[13px] leading-relaxed text-muted">
                       {item.detail}
                     </p>
                   </div>

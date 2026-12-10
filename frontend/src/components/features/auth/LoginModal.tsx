@@ -435,20 +435,20 @@ export function LoginModal() {
         <Dialog.Overlay className="fixed inset-0 z-40 bg-overlay backdrop-blur-[3px] animate-g1-fade-in" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-32px)] max-w-[400px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[6px] border border-on-dark-line bg-white shadow-[var(--shadow-modal)] max-h-[92vh] overflow-y-auto animate-g1-panel-in focus:outline-none"
+          className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-32px)] max-w-[400px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[6px] border border-line bg-white shadow-[var(--shadow-modal)] max-h-[92vh] overflow-y-auto animate-g1-panel-in focus:outline-none"
         >
-          <div className="relative bg-ink bg-drafting-grid-dark px-6 py-5 text-on-dark sm:px-7">
+          <div className="relative border-b border-line bg-cream px-6 py-5 text-ink sm:px-7">
             <Dialog.Close
               aria-label="Close sign in dialog"
-              className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-[4px] border border-on-dark-line bg-ink-soft text-on-dark-muted transition-colors duration-150 hover:border-gold hover:text-on-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold cursor-pointer"
+              className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-[4px] border border-line bg-white text-muted transition-colors duration-150 hover:border-ink hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink cursor-pointer"
             >
               <X className="h-4 w-4" strokeWidth={1.75} />
             </Dialog.Close>
 
-            <p className="text-[11px] font-black tracking-[0.14em] text-on-dark">
-              GARMENTS<span className="text-gold">ONE</span>
+            <p className="text-[11px] font-black tracking-[0.14em] text-ink">
+              GARMENTS<span className="text-gold-deep">ONE</span>
             </p>
-            <Dialog.Title className="mt-1.5 text-[22px] font-black tracking-[-0.02em] text-on-dark">
+            <Dialog.Title className="mt-1 text-[22px] font-black tracking-[-0.02em] text-ink">
               Sign in
             </Dialog.Title>
           </div>

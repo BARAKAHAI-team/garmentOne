@@ -319,14 +319,14 @@ function JobOrderFormContent() {
 
       {/* Right: how it works */}
       <aside className="space-y-4 lg:col-span-5">
-        <div className="rounded-[6px] bg-ink p-6 text-on-dark">
-          <h2 className="text-[22px] font-black tracking-[-0.02em] text-on-dark">
+        <div className="rounded-[6px] border border-line bg-cream-warm p-6 text-ink shadow-[var(--shadow-card)]">
+          <h2 className="text-[22px] font-black tracking-[-0.02em] text-ink">
             How it works
           </h2>
           <ol className="mt-5 space-y-4">
             {HOW_IT_WORKS.map((step, idx) => (
-              <li key={step} className="flex items-start gap-3 text-[14px] text-on-dark-muted">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border border-on-dark-line text-[12px] font-bold text-gold">
+              <li key={step} className="flex items-start gap-3 text-[14px] text-ink">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border border-notice-border bg-gold-tint text-[12px] font-extrabold text-gold-text">
                   {idx + 1}
                 </span>
                 <span>{step}</span>
@@ -334,8 +334,8 @@ function JobOrderFormContent() {
             ))}
           </ol>
 
-          <div className="mt-6 border-t border-on-dark-line pt-5">
-            <p className="text-[13px] text-on-dark-subtle">
+          <div className="mt-6 border-t border-line pt-5">
+            <p className="text-[13px] text-muted">
               Prefer discussing specifications directly before uploading files?
             </p>
             <a

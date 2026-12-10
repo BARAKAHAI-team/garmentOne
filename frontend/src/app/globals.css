@@ -73,23 +73,26 @@
     appearance: none;
     width: 18px;
     height: 18px;
-    border-radius: 4px;
-    background: var(--color-ink);
-    border: 2px solid var(--color-gold);
+    border-radius: 6px;
+    background: var(--color-white);
+    border: 2.5px solid var(--color-gold-deep);
+    box-shadow: 0 1px 4px rgba(23, 23, 23, 0.16);
     cursor: pointer;
-    transition: transform 150ms ease;
+    transition: transform 150ms ease, border-color 150ms ease;
   }
 
   input[type="range"].g1-slider::-webkit-slider-thumb:hover {
     transform: scale(1.08);
+    border-color: var(--color-ink);
   }
 
   input[type="range"].g1-slider::-moz-range-thumb {
     width: 18px;
     height: 18px;
-    border-radius: 4px;
-    background: var(--color-ink);
-    border: 2px solid var(--color-gold);
+    border-radius: 6px;
+    background: var(--color-white);
+    border: 2.5px solid var(--color-gold-deep);
+    box-shadow: 0 1px 4px rgba(23, 23, 23, 0.16);
     cursor: pointer;
   }
 }
