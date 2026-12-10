@@ -13,26 +13,32 @@ interface FabricCalculatorProps {
   compact?: boolean;
 }
 
-function clampNumber(val: number, min: number, max: number, fallback: number): number {
-  if (!Number.isFinite(val)) return fallback;
+function parseSafe(raw: string): number {
+  if (raw.trim() === '') return 0;
+  const num = Number(raw);
+  return Number.isFinite(num) && num >= 0 ? num : 0;
+}
+
+function clampSlider(val: number, min: number, max: number): number {
+  if (!Number.isFinite(val)) return min;
   return Math.min(max, Math.max(min, val));
 }
 
 export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
   const [fabricType, setFabricType] = useState<FabricType>('woven');
-  const [qty, setQty] = useState(500);
-  const [consumption, setConsumption] = useState(1.6);
-  const [wastage, setWastage] = useState(5);
-  const [rate, setRate] = useState(120);
+  const [qtyInput, setQtyInput] = useState('500');
+  const [consInput, setConsInput] = useState('1.6');
+  const [wasteInput, setWasteInput] = useState('5');
+  const [rateInput, setRateInput] = useState('120');
 
-  const safeQty = qty > 0 && Number.isFinite(qty) ? qty : 1;
-  const safeCons = Number.isFinite(consumption) && consumption >= 0 ? consumption : 0;
-  const safeWaste = Number.isFinite(wastage) && wastage >= 0 ? wastage : 0;
-  const safeRate = Number.isFinite(rate) && rate >= 0 ? rate : 0;
+  const qty = parseSafe(qtyInput);
+  const consumption = parseSafe(consInput);
+  const wastage = Math.min(100, parseSafe(wasteInput));
+  const rate = parseSafe(rateInput);
 
-  const totalFabric = safeQty * safeCons * (1 + safeWaste / 100);
-  const totalCost = totalFabric * safeRate;
-  const perPiece = safeQty > 0 ? totalCost / safeQty : 0;
+  const totalFabric = qty * consumption * (1 + wastage / 100);
+  const totalCost = totalFabric * rate;
+  const perPiece = qty > 0 ? totalCost / qty : 0;
   const unit = fabricType === 'woven' ? 'm' : 'kg';
   const unitFull = fabricType === 'woven' ? 'meters' : 'kilograms';
 
@@ -59,11 +65,11 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
               <input
                 id="calc-qty-num"
                 type="number"
-                min={10}
-                max={5000}
+                min={0}
+                max={50000}
                 step={10}
-                value={qty}
-                onChange={(e) => setQty(clampNumber(Number(e.target.value), 1, 5000, 10))}
+                value={qtyInput}
+                onChange={(e) => setQtyInput(e.target.value)}
                 className="h-9 w-28 rounded-[4px] border border-input-border bg-white px-2.5 text-right text-[14px] font-bold text-ink focus:border-ink focus:outline-2 focus:outline-offset-2 focus:outline-ink"
               />
             </div>
@@ -73,8 +79,8 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
               min={10}
               max={5000}
               step={10}
-              value={clampNumber(qty, 10, 5000, 500)}
-              onChange={(e) => setQty(Number(e.target.value))}
+              value={clampSlider(qty, 10, 5000)}
+              onChange={(e) => setQtyInput(e.target.value)}
               className="w-full cursor-pointer"
             />
           </div>
@@ -88,11 +94,11 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
               <input
                 id="calc-cons-num"
                 type="number"
-                min={0.1}
-                max={5}
+                min={0}
+                max={20}
                 step={0.05}
-                value={consumption}
-                onChange={(e) => setConsumption(clampNumber(Number(e.target.value), 0.1, 5, 0.1))}
+                value={consInput}
+                onChange={(e) => setConsInput(e.target.value)}
                 className="h-9 w-28 rounded-[4px] border border-input-border bg-white px-2.5 text-right text-[14px] font-bold text-ink focus:border-ink focus:outline-2 focus:outline-offset-2 focus:outline-ink"
               />
             </div>
@@ -102,8 +108,8 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
               min={0.1}
               max={5}
               step={0.05}
-              value={clampNumber(consumption, 0.1, 5, 1.6)}
-              onChange={(e) => setConsumption(Number(e.target.value))}
+              value={clampSlider(consumption, 0.1, 5)}
+              onChange={(e) => setConsInput(e.target.value)}
               className="w-full cursor-pointer"
             />
           </div>
@@ -120,10 +126,10 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
                     id="calc-waste-num"
                     type="number"
                     min={0}
-                    max={25}
+                    max={50}
                     step={0.5}
-                    value={wastage}
-                    onChange={(e) => setWastage(clampNumber(Number(e.target.value), 0, 25, 0))}
+                    value={wasteInput}
+                    onChange={(e) => setWasteInput(e.target.value)}
                     className="h-9 w-28 rounded-[4px] border border-input-border bg-white px-2.5 text-right text-[14px] font-bold text-ink focus:border-ink focus:outline-2 focus:outline-offset-2 focus:outline-ink"
                   />
                 </div>
@@ -133,8 +139,8 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
                   min={0}
                   max={25}
                   step={0.5}
-                  value={clampNumber(wastage, 0, 25, 5)}
-                  onChange={(e) => setWastage(Number(e.target.value))}
+                  value={clampSlider(wastage, 0, 25)}
+                  onChange={(e) => setWasteInput(e.target.value)}
                   className="w-full cursor-pointer"
                 />
               </div>
@@ -144,8 +150,8 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
                 type="number"
                 min={0}
                 step={1}
-                value={rate}
-                onChange={(e) => setRate(Math.max(0, Number(e.target.value) || 0))}
+                value={rateInput}
+                onChange={(e) => setRateInput(e.target.value)}
               />
             </>
           )}
@@ -158,16 +164,16 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
                 min={0}
                 max={25}
                 step={0.5}
-                value={wastage}
-                onChange={(e) => setWastage(clampNumber(Number(e.target.value), 0, 25, 0))}
+                value={wasteInput}
+                onChange={(e) => setWasteInput(e.target.value)}
               />
               <Input
                 label={`Fabric rate (₹ per ${unit})`}
                 type="number"
                 min={0}
                 step={1}
-                value={rate}
-                onChange={(e) => setRate(Math.max(0, Number(e.target.value) || 0))}
+                value={rateInput}
+                onChange={(e) => setRateInput(e.target.value)}
               />
             </div>
           )}
@@ -185,7 +191,7 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
             <p className="mt-1 text-[32px] font-black leading-tight tracking-tight text-gold">
               {formatIndianNumber(Number(totalFabric.toFixed(2)))} {unit}
             </p>
-            <p className="mt-1 text-[13px] text-on-dark-subtle">Including {safeWaste}% wastage</p>
+            <p className="mt-1 text-[13px] text-on-dark-subtle">Including {wastage}% wastage</p>
           </div>
 
           <div className="border-t border-on-dark-line pt-5">
@@ -201,7 +207,7 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
               {formatINR(perPiece, true)}
             </p>
             <p className="mt-2 text-[13px] text-on-dark-subtle">
-              {fabricType === 'woven' ? 'Woven fabric' : 'Knitted fabric'} · {unitFull} · {safeWaste}% wastage
+              {fabricType === 'woven' ? 'Woven fabric' : 'Knitted fabric'} · {unitFull} · {wastage}% wastage
             </p>
           </div>
         </div>
