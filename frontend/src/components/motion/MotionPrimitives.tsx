@@ -9,7 +9,7 @@ const EASE_OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
 export function Reveal({
   children,
   delay = 0,
-  y = 18,
+  y = 14,
   className,
 }: {
   children: React.ReactNode;
@@ -19,10 +19,10 @@ export function Reveal({
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y }}
+      initial={{ opacity: 0.99, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.45, delay, ease: EASE_OUT_EXPO }}
+      viewport={{ once: true, amount: 'some', margin: '100px 0px' }}
+      transition={{ duration: 0.4, delay, ease: EASE_OUT_EXPO }}
       className={className}
     >
       {children}
@@ -33,7 +33,7 @@ export function Reveal({
 export function StaggerGrid({
   children,
   className,
-  staggerDelay = 0.06,
+  staggerDelay = 0.05,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -41,11 +41,11 @@ export function StaggerGrid({
 }) {
   return (
     <motion.div
-      initial="hidden"
+      initial="rest"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.1 }}
+      viewport={{ once: true, amount: 'some', margin: '100px 0px' }}
       variants={{
-        hidden: {},
+        rest: {},
         visible: {
           transition: {
             staggerChildren: staggerDelay,
@@ -69,11 +69,11 @@ export function StaggerItem({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 16 },
+        rest: { opacity: 0.99, y: 12 },
         visible: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.4, ease: EASE_OUT_EXPO },
+          transition: { duration: 0.36, ease: EASE_OUT_EXPO },
         },
       }}
       className={className}
@@ -108,12 +108,12 @@ export function AnimatedNumber({
   value: number;
   format: (n: number) => string;
 }) {
-  const spring = useSpring(value, { stiffness: 120, damping: 22, mass: 0.5 });
+  const spring = useSpring(value, { stiffness: 140, damping: 24, mass: 0.45 });
   const display = useTransform(spring, (latest) => format(latest));
 
   React.useEffect(() => {
     spring.set(value);
   }, [spring, value]);
 
-  return <motion.span>{display}</motion.span>;
+  return <motion.span className="tabular-nums">{display}</motion.span>;
 }
