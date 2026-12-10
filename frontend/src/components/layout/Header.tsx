@@ -13,7 +13,7 @@ import {
   LogOut,
   Menu,
   Package,
-  User as UserIcon,
+  UserRound,
 } from 'lucide-react';
 import { Container } from './Container';
 import { Logo } from './Logo';
@@ -105,12 +105,6 @@ function ToteBagIcon({ className = 'h-[19px] w-[19px]' }: { className?: string }
       />
     </svg>
   );
-}
-
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/);
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0] ?? ''}${parts[1][0] ?? ''}`.toUpperCase();
 }
 
 export function Header() {
@@ -215,11 +209,9 @@ export function Header() {
                 aria-expanded={accountMenuOpen}
                 aria-haspopup="menu"
                 onClick={() => setAccountMenuOpen((o) => !o)}
-                className="inline-flex h-10 items-center gap-2 rounded-[6px] border border-line bg-white pl-1.5 pr-3 text-[13px] font-bold text-ink transition-colors duration-150 hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink cursor-pointer"
+                className="inline-flex h-10 items-center gap-2 rounded-[6px] px-3 text-[13px] font-bold text-ink transition-colors duration-150 hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink cursor-pointer"
               >
-                <span className="flex h-7 w-7 items-center justify-center rounded-[4px] bg-ink text-[11px] font-black text-gold">
-                  {getInitials(user.name)}
-                </span>
+                <UserRound className="h-[18px] w-[18px]" strokeWidth={1.65} aria-hidden="true" />
                 <span className="max-w-[96px] truncate">{user.name.split(' ')[0]}</span>
                 <ChevronDown
                   className={cn(
@@ -251,7 +243,7 @@ export function Header() {
                       onClick={() => setAccountMenuOpen(false)}
                       className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-bold text-ink hover:bg-cream"
                     >
-                      <UserIcon className="h-4 w-4 text-muted" strokeWidth={1.6} aria-hidden="true" />
+                      <UserRound className="h-4 w-4 text-muted" strokeWidth={1.6} aria-hidden="true" />
                       Profile
                     </Link>
                     <Link
