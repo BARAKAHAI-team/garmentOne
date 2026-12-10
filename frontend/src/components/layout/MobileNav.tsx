@@ -3,9 +3,9 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
-  Bookmark,
   Calculator,
   FileSpreadsheet,
+  Heart,
   Newspaper,
   Scissors,
   ShoppingBag,
@@ -72,20 +72,22 @@ export function MobileNav({
             onClick={() => navigateProtected('/account/wishlist')}
             className="flex h-11 w-full items-center gap-3 rounded-[6px] px-3 text-left text-[15px] font-bold text-ink transition-colors duration-150 hover:bg-cream cursor-pointer"
           >
-            <Bookmark className="h-4 w-4 text-muted" strokeWidth={1.7} aria-hidden="true" />
+            <Heart className="h-4 w-4 text-muted" strokeWidth={1.7} aria-hidden="true" />
             <span>Saved wishlist</span>
           </button>
           <button
             type="button"
             onClick={() => navigateProtected('/bag')}
-            className="flex h-11 w-full items-center justify-between rounded-[6px] px-3 text-left text-[15px] font-bold text-ink transition-colors duration-150 hover:bg-cream cursor-pointer"
+            className="flex h-11 w-full items-center gap-3 rounded-[6px] px-3 text-left text-[15px] font-bold text-ink transition-colors duration-150 hover:bg-cream cursor-pointer"
           >
-            <span className="flex items-center gap-3">
-              <ShoppingBag className="h-4 w-4 text-muted" strokeWidth={1.7} aria-hidden="true" />
-              <span>Bag</span>
-            </span>
-            <span className="rounded-[4px] border border-line bg-cream-warm px-2 py-0.5 text-[12px] font-extrabold">
-              {hydrated ? itemCount : 0}
+            <ShoppingBag className="h-4 w-4 text-muted" strokeWidth={1.7} aria-hidden="true" />
+            <span>
+              Bag
+              {hydrated && itemCount > 0 && (
+                <sup className="ml-0.5 -top-1.5 text-[11px] font-black text-gold-text">
+                  {itemCount}
+                </sup>
+              )}
             </span>
           </button>
         </div>

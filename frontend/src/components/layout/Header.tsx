@@ -6,14 +6,13 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  Bookmark,
   ChevronDown,
   FileText,
   FolderDown,
+  Heart,
   LogOut,
   Menu,
   Package,
-  ShoppingBag,
   User as UserIcon,
 } from 'lucide-react';
 import { Container } from './Container';
@@ -89,6 +88,25 @@ function DesktopNavFallback() {
   );
 }
 
+function ToteBagIcon({ className = 'h-[19px] w-[19px]' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M5.2 8.5h13.6l1.1 11.2a1.5 1.5 0 0 1-1.5 1.65H5.6a1.5 1.5 0 0 1-1.5-1.65L5.2 8.5Z"
+        stroke="currentColor"
+        strokeWidth="1.65"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M8.5 8.5V6.6a3.5 3.5 0 1 1 7 0v1.9"
+        stroke="currentColor"
+        strokeWidth="1.65"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/);
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
@@ -153,12 +171,16 @@ export function Header() {
             aria-label={`Saved wishlist (${wishlistCount})`}
             className="relative flex h-10 w-10 items-center justify-center rounded-[6px] text-ink transition-colors duration-150 hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink cursor-pointer"
           >
-            <Bookmark className="h-[18px] w-[18px]" strokeWidth={1.7} aria-hidden="true" />
+            <Heart
+              className="h-[19px] w-[19px]"
+              strokeWidth={1.65}
+              fill={wishlistCount > 0 ? 'var(--color-gold)' : 'none'}
+              aria-hidden="true"
+            />
             {wishlistCount > 0 && (
-              <span
-                aria-hidden="true"
-                className="absolute right-2 top-2 h-1.5 w-1.5 rounded-[1px] bg-gold-deep"
-              />
+              <sup className="absolute right-1.5 top-1.5 text-[10px] font-black leading-none text-gold-text">
+                {wishlistCount}
+              </sup>
             )}
           </button>
 
@@ -166,13 +188,22 @@ export function Header() {
             type="button"
             onClick={handleBagClick}
             aria-label={`Shopping bag (${bagCount} items)`}
-            className="inline-flex h-10 items-center gap-2 rounded-[6px] px-3 text-[13px] font-bold text-ink transition-colors duration-150 hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink cursor-pointer whitespace-nowrap"
+            className="inline-flex h-10 items-center gap-1.5 rounded-[6px] px-3 text-[13px] font-bold text-ink transition-colors duration-150 hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink cursor-pointer whitespace-nowrap"
           >
-            <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.7} aria-hidden="true" />
-            <span className="hidden sm:inline">Bag</span>
-            <span className="inline-flex min-w-[20px] items-center justify-center rounded-[4px] bg-cream-warm px-1.5 py-0.5 text-[11px] font-extrabold text-ink border border-line">
-              {bagCount}
+            <ToteBagIcon className="h-[19px] w-[19px]" />
+            <span className="hidden sm:inline">
+              Bag
+              {bagCount > 0 && (
+                <sup className="ml-0.5 -top-1.5 text-[11px] font-black text-gold-text">
+                  {bagCount}
+                </sup>
+              )}
             </span>
+            {bagCount > 0 && (
+              <sup className="-ml-1 -top-1.5 text-[10px] font-black text-gold-text sm:hidden">
+                {bagCount}
+              </sup>
+            )}
           </button>
 
           <span className="mx-1.5 hidden h-5 w-px bg-line sm:block" aria-hidden="true" />
