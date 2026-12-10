@@ -1,0 +1,345 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import { Heart, Ruler } from 'lucide-react';
+import { ProductImage } from '@/components/ui/ProductImage';
+import { Button } from '@/components/ui/Button';
+import { Price, StatusText } from '@/components/ui/Price';
+import { QuantityStepper } from '@/components/ui/QuantityStepper';
+import { Modal } from '@/components/ui/Modal';
+import { useBag } from '@/context/BagProvider';
+import { useWishlist } from '@/context/WishlistProvider';
+import { useRequireAuth } from '@/context/AuthProvider';
+import { SHIPPING_CONFIG } from '@/lib/config';
+import { formatINR } from '@/lib/format';
+import { cn } from '@/lib/cn';
+import type { Product } from '@/types';
+
+const SWATCH_CLASSES: Record<string, string> = {
+  ink: 'bg-ink border-ink',
+  white: 'bg-white border-input-border',
+  'gold-deep': 'bg-gold-deep border-gold-deep',
+  'on-dark-line': 'bg-on-dark-line border-on-dark-line',
+  placeholder: 'bg-placeholder border-input-border',
+  error: 'bg-error border-error',
+  'gold-text': 'bg-gold-text border-gold-text',
+};
+
+export function ProductDetailClient({ product }: { product: Product }) {
+  const { addItem } = useBag();
+  const { isWishlisted, toggleItem } = useWishlist();
+  const requireAuth = useRequireAuth();
+
+  const sizes = useMemo(
+    () => Array.from(new Set(product.variants.map((v) => v.size))),
+    [product.variants]
+  );
+  const colors = useMemo(() => {
+    const map = new Map<string, string>();
+    product.variants.forEach((v) => {
+      if (!map.has(v.color)) map.set(v.color, v.colorHex);
+    });
+    return Array.from(map.entries()).map(([color, colorHex]) => ({ color, colorHex }));
+  }, [product.variants]);
+
+  const defaultVariant =
+    product.variants.find((v) => v.stock > 0) ?? product.variants[0];
+
+  const [selectedSize, setSelectedSize] = useState(defaultVariant?.size ?? sizes[0] ?? '');
+  const [selectedColor, setSelectedColor] = useState(defaultVariant?.color ?? colors[0]?.color ?? '');
+  const [quantity, setQuantity] = useState(1);
+  const [activeThumb, setActiveThumb] = useState(0);
+  const [sizeChartOpen, setSizeChartOpen] = useState(false);
+
+  const selectedVariant = product.variants.find(
+    (v) => v.size === selectedSize && v.color === selectedColor
+  );
+
+  const stockCount = selectedVariant?.stock ?? 0;
+  const isAvailable = Boolean(selectedVariant && stockCount > 0);
+  const wishlisted = isWishlisted(product.id);
+  const gallery = product.gallery.length > 0 ? product.gallery : [product.image];
+
+  const handleSizeSelect = (size: string) => {
+    setSelectedSize(size);
+    setQuantity(1);
+  };
+
+  const handleColorSelect = (color: string) => {
+    setSelectedColor(color);
+    setQuantity(1);
+  };
+
+  const handleAddToBag = () => {
+    if (!selectedVariant || !isAvailable) return;
+    requireAuth(() => {
+      addItem({
+        id: `physical:${product.id}:${selectedVariant.id}`,
+        itemId: product.id,
+        slug: product.slug,
+        title: product.name,
+        type: 'physical',
+        price: product.price,
+        quantity,
+        variantId: selectedVariant.id,
+        variantLabel: `Size ${selectedVariant.size} · ${selectedVariant.color}`,
+        illustration: product.illustration,
+      });
+    });
+  };
+
+  const handleWishlist = () => {
+    requireAuth(() => {
+      toggleItem({
+        id: product.id,
+        kind: 'product',
+        slug: product.slug,
+        category: product.categoryLabel,
+        title: product.name,
+        subtitle: product.shortDescription,
+        price: product.price,
+        illustration: product.illustration,
+      });
+    });
+  };
+
+  let stockText = 'Out of stock';
+  let stockTone: 'default' | 'muted' | 'error' = 'error';
+  if (!selectedVariant) {
+    stockText = 'Not made in this size and colour combination';
+    stockTone = 'error';
+  } else if (stockCount === 0) {
+    stockText = 'Out of stock';
+    stockTone = 'error';
+  } else if (stockCount <= 3) {
+    stockText = `Only ${stockCount} left`;
+    stockTone = 'default';
+  } else {
+    stockText = 'In stock';
+    stockTone = 'muted';
+  }
+
+  return (
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+      {/* Gallery */}
+      <div className="lg:col-span-6">
+        <div className="overflow-hidden rounded-[6px] border border-line bg-white">
+          <ProductImage
+            src={gallery[activeThumb] ?? null}
+            alt={product.name}
+            type={product.illustration}
+            sizes="(max-width: 1024px) 100vw, 50vw"
+            priority
+          />
+        </div>
+
+        {gallery.length > 1 && (
+          <div className="mt-3 grid grid-cols-4 gap-3">
+            {gallery.map((img, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => setActiveThumb(idx)}
+                aria-label={`View photo ${idx + 1}`}
+                className={cn(
+                  'overflow-hidden rounded-[4px] border bg-white transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
+                  activeThumb === idx ? 'border-ink' : 'border-line hover:border-ink'
+                )}
+              >
+                <ProductImage src={img} alt="" type={product.illustration} />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Details & variants */}
+      <div className="lg:col-span-6">
+        <p className="text-[13px] font-bold text-muted">{product.categoryLabel}</p>
+        <h1 className="mt-2 text-[32px] font-black leading-[1.1] tracking-[-0.03em] text-ink md:text-[40px]">
+          {product.name}
+        </h1>
+
+        <div className="mt-3 flex items-center gap-4">
+          <Price amount={product.price} className="text-[24px]" />
+          <StatusText label={stockText} tone={stockTone} />
+        </div>
+
+        <p className="mt-4 text-[15px] leading-relaxed text-ink">{product.description}</p>
+
+        {/* Colour selector */}
+        <div className="mt-6">
+          <p className="mb-2 text-[13px] font-bold text-ink">
+            Colour: <span className="font-medium text-muted">{selectedColor}</span>
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {colors.map(({ color, colorHex }) => {
+              const active = selectedColor === color;
+              const swatchClass = SWATCH_CLASSES[colorHex] ?? 'bg-placeholder border-input-border';
+              return (
+                <button
+                  key={color}
+                  type="button"
+                  onClick={() => handleColorSelect(color)}
+                  aria-pressed={active}
+                  className={cn(
+                    'inline-flex h-11 items-center gap-2 rounded-[4px] border px-3.5 text-[13px] font-bold transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
+                    active
+                      ? 'border-ink bg-cream text-ink'
+                      : 'border-input-border bg-white text-ink hover:border-ink'
+                  )}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={cn('h-3.5 w-3.5 rounded-[2px] border', swatchClass)}
+                  />
+                  <span>{color}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Size selector + Size chart button */}
+        <div className="mt-6">
+          <div className="mb-2 flex items-center justify-between">
+            <p className="text-[13px] font-bold text-ink">
+              Size: <span className="font-medium text-muted">{selectedSize}</span>
+            </p>
+            <button
+              type="button"
+              onClick={() => setSizeChartOpen(true)}
+              className="inline-flex items-center gap-1.5 text-[13px] font-bold text-gold-text hover:underline underline-offset-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            >
+              <Ruler className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+              Size chart
+            </button>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {sizes.map((size) => {
+              const active = selectedSize === size;
+              const matchForColor = product.variants.find(
+                (v) => v.size === size && v.color === selectedColor
+              );
+              const unavailable = !matchForColor || matchForColor.stock === 0;
+              return (
+                <button
+                  key={size}
+                  type="button"
+                  onClick={() => handleSizeSelect(size)}
+                  aria-pressed={active}
+                  className={cn(
+                    'min-w-[48px] h-11 rounded-[4px] border px-3 text-[13px] font-bold transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
+                    active
+                      ? 'border-ink bg-ink text-on-dark'
+                      : 'border-input-border bg-white text-ink hover:border-ink',
+                    unavailable && !active && 'text-muted line-through'
+                  )}
+                >
+                  {size}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Quantity + Add to bag */}
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <QuantityStepper
+            value={quantity}
+            min={1}
+            max={Math.max(1, Math.min(10, stockCount))}
+            disabled={!isAvailable}
+            onChange={setQuantity}
+          />
+
+          <Button
+            variant="primary"
+            disabled={!isAvailable}
+            onClick={handleAddToBag}
+            className="flex-1 sm:flex-none"
+          >
+            {isAvailable ? 'Add to bag' : 'Unavailable'}
+          </Button>
+
+          <Button variant="secondary" onClick={handleWishlist} aria-pressed={wishlisted}>
+            <Heart
+              className="h-4 w-4"
+              strokeWidth={1.5}
+              fill={wishlisted ? 'currentColor' : 'none'}
+              aria-hidden="true"
+            />
+            {wishlisted ? 'Saved' : 'Save'}
+          </Button>
+        </div>
+
+        {!isAvailable && (
+          <p role="status" className="mt-3 text-[13px] font-medium text-error">
+            {selectedVariant
+              ? `${selectedSize} in ${selectedColor} is currently out of stock. Select another size or colour to continue.`
+              : `${selectedSize} is not available in ${selectedColor}. Select another combination.`}
+          </p>
+        )}
+
+        <p className="mt-3 text-[13px] text-muted">
+          Flat {formatINR(SHIPPING_CONFIG.flatRateInr)} shipping on physical items. Free shipping on physical orders above {formatINR(SHIPPING_CONFIG.freeAboveInr)}.
+        </p>
+
+        {/* Product details */}
+        <div className="mt-8 space-y-4 border-t border-line pt-6 text-[14px]">
+          <div>
+            <h2 className="font-bold text-ink">Fabric</h2>
+            <p className="mt-1 text-muted">{product.fabricDetails}</p>
+          </div>
+          <div>
+            <h2 className="font-bold text-ink">Fit</h2>
+            <p className="mt-1 text-muted">{product.fitDetails}</p>
+          </div>
+          <div>
+            <h2 className="font-bold text-ink">Care</h2>
+            <p className="mt-1 text-muted">{product.careInstructions}</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Size chart modal */}
+      <Modal
+        open={sizeChartOpen}
+        onOpenChange={setSizeChartOpen}
+        title={`${product.name} — Size chart`}
+        description={product.sizeChart.note}
+        maxWidthClassName="max-w-[540px]"
+      >
+        <div className="overflow-x-auto rounded-[4px] border border-line">
+          <table className="w-full border-collapse text-left text-[14px]">
+            <thead>
+              <tr className="border-b border-line bg-cream text-[12px] font-bold uppercase text-muted">
+                <th className="px-4 py-2.5">Size</th>
+                <th className="px-4 py-2.5">Chest ({product.sizeChart.unit})</th>
+                <th className="px-4 py-2.5">Waist ({product.sizeChart.unit})</th>
+                <th className="px-4 py-2.5">Length ({product.sizeChart.unit})</th>
+                {product.sizeChart.rows.some((r) => r.shoulder) && (
+                  <th className="px-4 py-2.5">Shoulder ({product.sizeChart.unit})</th>
+                )}
+              </tr>
+            </thead>
+            <tbody>
+              {product.sizeChart.rows.map((row) => (
+                <tr key={row.size} className="border-b border-line last:border-b-0">
+                  <td className="px-4 py-2.5 font-bold text-ink">{row.size}</td>
+                  <td className="px-4 py-2.5 text-muted">{row.chest}</td>
+                  <td className="px-4 py-2.5 text-muted">{row.waist}</td>
+                  <td className="px-4 py-2.5 text-muted">{row.length}</td>
+                  {product.sizeChart.rows.some((r) => r.shoulder) && (
+                    <td className="px-4 py-2.5 text-muted">{row.shoulder ?? '—'}</td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Modal>
+    </div>
+  );
+}
