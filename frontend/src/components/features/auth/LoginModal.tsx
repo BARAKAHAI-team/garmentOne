@@ -10,6 +10,7 @@ import { ArrowRight, CheckCircle2, X } from 'lucide-react';
 import { Input } from '@/components/ui/Input';
 import { useAuth } from '@/context/AuthProvider';
 import { useToast } from '@/context/ToastProvider';
+import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
 import { cn } from '@/lib/cn';
 
 const phoneSchema = z.object({
@@ -84,6 +85,7 @@ function LoginModalContent() {
   const [otpError, setOtpError] = useState<string | null>(null);
   const [countdown, setCountdown] = useState(0);
   const [pendingSubmit, setPendingSubmit] = useState(false);
+  const [googleError, setGoogleError] = useState<string | null>(null);
 
   const otpRefs = useRef<Array<HTMLInputElement | null>>([]);
 
@@ -104,10 +106,32 @@ function LoginModalContent() {
   }, [countdown]);
 
   const handleGoogleLogin = async () => {
+    setGoogleError(null);
     setPendingSubmit(true);
+
+    if (isSupabaseConfigured()) {
+      try {
+        const supabase = createClient();
+        const returnTo = `${window.location.pathname}${window.location.search}`;
+        const { error } = await supabase.auth.signInWithOAuth({
+          provider: 'google',
+          options: {
+            redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(returnTo)}`,
+          },
+        });
+        if (error) {
+          setGoogleError(error.message || 'Could not start Google sign-in.');
+          setPendingSubmit(false);
+        }
+      } catch {
+        setGoogleError('Google sign-in is unavailable right now.');
+        setPendingSubmit(false);
+      }
+      return;
+    }
+
     await new Promise((r) => setTimeout(r, 250));
     setPendingSubmit(false);
-    // TODO(integration): Wire Supabase Google OAuth signInWithOAuth.
     completeLogin({
       id: 'user-google-demo',
       name: 'Arjun Mehta',
@@ -237,8 +261,13 @@ function LoginModalContent() {
               className="group flex h-12 w-full items-center justify-center gap-3 rounded-[6px] border border-input-border bg-white px-4 text-[15px] font-bold text-ink shadow-[var(--shadow-card)] transition-all duration-150 hover:border-ink hover:bg-cream active:scale-[0.99] disabled:opacity-50 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
               <GoogleLogoSvg />
-              <span>Continue with Google</span>
+              <span>{pendingSubmit ? 'Redirecting to Google...' : 'Continue with Google'}</span>
             </button>
+            {googleError && (
+              <p role="alert" className="text-[12px] font-medium text-error">
+                {googleError}
+              </p>
+            )}
 
             <div className="flex items-center gap-3">
               <span className="h-px flex-1 bg-line" />

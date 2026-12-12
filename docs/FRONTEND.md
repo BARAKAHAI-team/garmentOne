@@ -27,6 +27,7 @@ Client-side Next.js App Router UI for Garments One, currently backed by typed mo
 | `/account/addresses` | Saved delivery addresses with add, edit, delete, and set default | Yes |
 | `/account/jobs` | User's custom job enquiries list | Yes |
 | `/account/jobs/[id]` | Job order detail view with brief and attached files | Yes |
+| `/auth/callback` | Supabase OAuth PKCE code-exchange callback route | No |
 | `/terms`, `/privacy`, `/refunds`, `/shipping` | Static policy pages | No |
 
 ## Component & Source Folders

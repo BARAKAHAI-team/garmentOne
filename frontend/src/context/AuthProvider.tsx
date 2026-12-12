@@ -4,13 +4,17 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useRef,
   useState,
   useSyncExternalStore,
 } from 'react';
+import type { User as SupabaseUser } from '@supabase/supabase-js';
+import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
+import { useToast } from './ToastProvider';
 import type { User } from '@/types';
 
-// TODO(integration): Replace localStorage mock auth with Supabase Auth session and JWT handling.
+// Mock localStorage key used for preview phone OTP flow until SMS OTP is wired.
 const AUTH_STORAGE_KEY = 'g1_mock_user_v1';
 
 export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
@@ -67,18 +71,94 @@ function getAuthServerSnapshot(): User | null {
 
 const subscribeHydration = () => () => {};
 
+function mapSupabaseUser(sbUser: SupabaseUser): User {
+  const meta = (sbUser.user_metadata ?? {}) as Record<string, unknown>;
+  const email = sbUser.email ?? '';
+  const rawName =
+    (typeof meta.full_name === 'string' && meta.full_name) ||
+    (typeof meta.name === 'string' && meta.name) ||
+    (email ? email.split('@')[0] : 'Member');
+  const rawPhone =
+    sbUser.phone || (typeof meta.phone === 'string' ? meta.phone : '');
+  const provider =
+    sbUser.app_metadata?.provider === 'google' ? 'google' : 'phone';
+
+  return {
+    id: sbUser.id,
+    name: rawName,
+    email,
+    phone: rawPhone,
+    provider,
+  };
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const user = useSyncExternalStore(subscribeAuth, getAuthSnapshot, getAuthServerSnapshot);
+  const mockUser = useSyncExternalStore(
+    subscribeAuth,
+    getAuthSnapshot,
+    getAuthServerSnapshot
+  );
   const hydrated = useSyncExternalStore(
     subscribeHydration,
     () => true,
     () => false
   );
-  const status: AuthStatus = !hydrated
-    ? 'loading'
-    : user
-      ? 'authenticated'
-      : 'unauthenticated';
+  const { showToast } = useToast();
+
+  const [supabaseUser, setSupabaseUser] = useState<User | null>(null);
+  const [supabaseReady, setSupabaseReady] = useState(() => !isSupabaseConfigured());
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('authError') === 'google') {
+      showToast('Google sign-in could not be completed. Please try again.');
+      params.delete('authError');
+      const nextQs = params.toString();
+      const nextUrl = nextQs
+        ? `${window.location.pathname}?${nextQs}`
+        : window.location.pathname;
+      window.history.replaceState({}, '', nextUrl);
+    }
+  }, [showToast]);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+
+    const supabase = createClient();
+    let active = true;
+
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (!active) return;
+        setSupabaseUser(data.session?.user ? mapSupabaseUser(data.session.user) : null);
+        setSupabaseReady(true);
+      })
+      .catch(() => {
+        if (active) setSupabaseReady(true);
+      });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+      setSupabaseUser(session?.user ? mapSupabaseUser(session.user) : null);
+      setSupabaseReady(true);
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  const user = supabaseUser ?? mockUser;
+  const status: AuthStatus =
+    !hydrated || !supabaseReady
+      ? 'loading'
+      : user
+        ? 'authenticated'
+        : 'unauthenticated';
 
   const [loginOpen, setLoginOpen] = useState(false);
   const pendingActionRef = useRef<(() => void) | null>(null);
@@ -113,6 +193,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const updateProfile = useCallback(
     (patch: Partial<Pick<User, 'name' | 'email' | 'phone'>>) => {
+      if (supabaseUser && isSupabaseConfigured()) {
+        const updated = { ...supabaseUser, ...patch };
+        setSupabaseUser(updated);
+        const supabase = createClient();
+        void supabase.auth.updateUser({
+          data: {
+            full_name: updated.name,
+            phone: updated.phone,
+          },
+        });
+        return;
+      }
+
       const current = getAuthSnapshot();
       if (!current) return;
       const updated = { ...current, ...patch };
@@ -126,10 +219,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       notifyAuthListeners();
     },
-    []
+    [supabaseUser]
   );
 
   const logout = useCallback(() => {
+    if (isSupabaseConfigured()) {
+      const supabase = createClient();
+      void supabase.auth.signOut();
+    }
+    setSupabaseUser(null);
     try {
       window.localStorage.removeItem(AUTH_STORAGE_KEY);
       cachedRaw = null;
