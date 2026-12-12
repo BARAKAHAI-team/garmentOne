@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -474,10 +475,14 @@ export function LoginModal() {
               <X className="h-4 w-4" strokeWidth={1.75} />
             </Dialog.Close>
 
-            <p className="text-[11px] font-black tracking-[0.14em] text-ink">
-              GARMENTS<span className="text-gold-deep">ONE</span>
-            </p>
-            <Dialog.Title className="mt-1 text-[22px] font-black tracking-[-0.02em] text-ink">
+            <Image
+              src="/logo.png"
+              alt="Garments One"
+              width={3189}
+              height={598}
+              className="h-[26px] w-auto object-contain"
+            />
+            <Dialog.Title className="mt-2 text-[22px] font-black tracking-[-0.02em] text-ink">
               Sign in
             </Dialog.Title>
           </div>
