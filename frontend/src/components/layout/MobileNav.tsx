@@ -42,6 +42,8 @@ export function MobileNav({
     requireAuth(() => router.push(href));
   };
 
+  const bagCount = status === 'authenticated' && hydrated ? itemCount : 0;
+
   return (
     <Drawer open={open} onOpenChange={onOpenChange} title="Navigation" side="left">
       <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
@@ -83,9 +85,9 @@ export function MobileNav({
             <ShoppingBag className="h-4 w-4 text-muted" strokeWidth={1.7} aria-hidden="true" />
             <span>
               Bag
-              {hydrated && itemCount > 0 && (
+              {bagCount > 0 && (
                 <sup className="ml-0.5 -top-1.5 text-[11px] font-black text-gold-text">
-                  {itemCount}
+                  {bagCount}
                 </sup>
               )}
             </span>

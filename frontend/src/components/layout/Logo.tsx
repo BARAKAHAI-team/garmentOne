@@ -7,18 +7,13 @@ interface LogoProps {
   className?: string;
 }
 
-export function Logo({ variant = 'light', className }: LogoProps) {
-  const isDark = variant === 'dark';
-
+export function Logo({ className }: LogoProps) {
   return (
     <Link
       href="/"
       aria-label="Garments One home"
       className={cn(
-        'inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-4',
-        isDark
-          ? 'rounded-[6px] bg-white px-3.5 py-2 focus-visible:outline-gold'
-          : 'focus-visible:outline-ink',
+        'inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink',
         className
       )}
     >

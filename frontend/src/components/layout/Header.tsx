@@ -144,8 +144,9 @@ export function Header() {
     requireAuth(() => router.push('/account/wishlist'));
   };
 
-  const bagCount = bagHydrated ? itemCount : 0;
-  const wishlistCount = wishlistHydrated ? wishlistItems.length : 0;
+  const isAuthenticated = status === 'authenticated';
+  const bagCount = isAuthenticated && bagHydrated ? itemCount : 0;
+  const wishlistCount = isAuthenticated && wishlistHydrated ? wishlistItems.length : 0;
 
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur-md">

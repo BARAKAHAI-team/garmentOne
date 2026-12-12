@@ -36,7 +36,7 @@ Client-side Next.js App Router UI for Garments One, currently backed by typed mo
 - `frontend/src/components/ui/`: Reusable primitives (`Button`, `Badge`, `Input`, `Textarea`, `Select`, `Card`, `FeatureTile`, `SectionHeading`, `ProgressSteps`, `ProductImage`, `Modal`, `Drawer`, `Tabs`, `Accordion`, `Skeleton`, `Breadcrumbs`, `QuantityStepper`, `Price`, `StatusText`, `Notice`, `StateViews`) — re-exported via `src/components/ui/index.ts`.
 - `frontend/src/components/motion/`: Reusable Framer Motion wrappers (`Reveal`, `StaggerGrid`, `StaggerItem`, `HoverLift`, `AnimatedNumber`) — re-exported via `src/components/motion/index.ts`.
 - `frontend/src/components/graphics/`: Custom interactive atelier SVG illustrations (`HeroAtelierGraphic`).
-- `frontend/src/components/layout/`: Global shell (`Topbar`, `Header`, `MobileNav`, `Footer`, `Logo`, `Container`, `PolicyPageLayout`).
+- `frontend/src/components/layout/`: Global shell (`Header`, `MobileNav`, `Footer`, `Logo`, `Container`, `PolicyPageLayout`).
 - `frontend/src/components/features/`: Domain UI modules (`auth`, `home`, `pattern`, `shop`, `calculator`, `journal`, `bag`, `jobs`, `account`).
 - `frontend/src/context/`: Client state providers (`ToastProvider`, `AuthProvider`, `BagProvider`, `WishlistProvider`, `Providers`).
 - `frontend/src/data/`: Static typed mock datasets (`patterns.ts`, `products.ts`, `journal.ts`, `account.ts`).
