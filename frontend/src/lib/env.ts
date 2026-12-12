@@ -1,6 +1,9 @@
 export const publicEnv = {
   apiUrl: process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api',
   supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL ?? '',
-  supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '',
+  supabaseAnonKey:
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
+    '',
   whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '919800000000',
 };
