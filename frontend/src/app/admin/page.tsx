@@ -104,7 +104,10 @@ export default function AdminDashboardPage() {
         <>
           {!stats.schemaReady && (
             <Notice>
-              <strong>Database setup needed:</strong> Run <code>supabase/schema.sql</code> in your Supabase SQL Editor, then click refresh.
+              <strong>Database setup needed:</strong> Run <code>supabase/schema.sql</code> in your Supabase SQL Editor, then click check again.
+              {stats.schemaError && (
+                <p className="mt-1.5 font-mono text-[12px] text-notice-text">{stats.schemaError}</p>
+              )}
               <div className="mt-3">
                 <Button size="sm" variant="secondary" onClick={() => setReloadKey((k) => k + 1)}>
                   Check again

@@ -149,6 +149,7 @@ export interface AdminDashboardStats {
   recentOrders: Order[];
   recentJobs: JobOrder[];
   schemaReady: boolean;
+  schemaError?: string;
 }
 
 export async function getAdminDashboardStats(): Promise<AdminDashboardStats> {
@@ -162,6 +163,7 @@ export async function getAdminDashboardStats(): Promise<AdminDashboardStats> {
       recentOrders: [],
       recentJobs: [],
       schemaReady: false,
+      schemaError: 'Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY.',
     };
   }
 
@@ -182,7 +184,8 @@ export async function getAdminDashboardStats(): Promise<AdminDashboardStats> {
       .limit(5),
   ]);
 
-  if (patternsRes.error && patternsRes.error.code === '42P01') {
+  const firstError = patternsRes.error || productsRes.error || postsRes.error;
+  if (firstError) {
     return {
       patternsCount: 0,
       productsCount: 0,
@@ -192,6 +195,7 @@ export async function getAdminDashboardStats(): Promise<AdminDashboardStats> {
       recentOrders: [],
       recentJobs: [],
       schemaReady: false,
+      schemaError: `${firstError.code ? `[${firstError.code}] ` : ''}${firstError.message}`,
     };
   }
 
@@ -203,7 +207,7 @@ export async function getAdminDashboardStats(): Promise<AdminDashboardStats> {
     jobsCount: jobsRes.count ?? 0,
     recentOrders: (ordersRes.data ?? []).map((r) => mapOrderRow(r as Record<string, unknown>)),
     recentJobs: (jobsRes.data ?? []).map((r) => mapJobOrderRow(r as Record<string, unknown>)),
-    schemaReady: !patternsRes.error,
+    schemaReady: true,
   };
 }
 

@@ -545,8 +545,29 @@ create trigger trg_question_answers_updated_at
   for each row execute function public.set_updated_at();
 
 -- -----------------------------------------------------------------------------
--- 11. Row Level Security (RLS)
+-- 11. Row Level Security (RLS) & Role Grants
 -- -----------------------------------------------------------------------------
+grant usage on schema public to anon, authenticated, service_role;
+
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+
+-- Public catalog & published editorial tables readable by anonymous visitors
+grant select on
+  public.pattern_categories,
+  public.patterns,
+  public.products,
+  public.product_variants,
+  public.posts,
+  public.questions,
+  public.question_answers
+to anon;
+
+-- Authenticated users (protected row-by-row by RLS policies below)
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
+
 alter table public.profiles enable row level security;
 alter table public.addresses enable row level security;
 alter table public.pattern_categories enable row level security;
@@ -821,3 +842,6 @@ values
   ('kids', 'Kids & Babywear', 'Graded children''s tops, rompers and school uniform blocks.', 'kids', 3),
   ('innerwear', 'Innerwear & Activewear', 'Knit tees, track pants, vests and stretch activewear blocks.', 'activewear', 4)
 on conflict (slug) do nothing;
+
+-- Reload PostgREST schema cache
+notify pgrst, 'reload schema';
