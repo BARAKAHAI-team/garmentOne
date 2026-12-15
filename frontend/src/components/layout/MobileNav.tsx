@@ -6,6 +6,7 @@ import {
   Calculator,
   FileSpreadsheet,
   Heart,
+  LayoutDashboard,
   Newspaper,
   Scissors,
   ShoppingBag,
@@ -33,7 +34,7 @@ export function MobileNav({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, status, openLogin, logout } = useAuth();
+  const { user, status, isAdmin, openLogin, logout } = useAuth();
   const requireAuth = useRequireAuth();
   const { itemCount, hydrated } = useBag();
 
@@ -97,6 +98,16 @@ export function MobileNav({
         <div className="space-y-2 border-t border-line pt-4">
           {status === 'authenticated' && user ? (
             <div className="space-y-2">
+              {isAdmin && (
+                <Link
+                  href="/admin"
+                  onClick={() => onOpenChange(false)}
+                  className={buttonClasses({ variant: 'gold-outline', className: 'w-full' })}
+                >
+                  <LayoutDashboard className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
+                  Admin Dashboard
+                </Link>
+              )}
               <Link
                 href="/account"
                 onClick={() => onOpenChange(false)}

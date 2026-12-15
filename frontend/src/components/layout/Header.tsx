@@ -10,6 +10,7 @@ import {
   FileText,
   FolderDown,
   Heart,
+  LayoutDashboard,
   LogOut,
   Menu,
   Package,
@@ -109,7 +110,7 @@ function ToteBagIcon({ className = 'h-[19px] w-[19px]' }: { className?: string }
 
 export function Header() {
   const router = useRouter();
-  const { user, status, openLogin, logout } = useAuth();
+  const { user, status, isAdmin, openLogin, logout } = useAuth();
   const requireAuth = useRequireAuth();
   const { itemCount, hydrated: bagHydrated } = useBag();
   const { items: wishlistItems, hydrated: wishlistHydrated } = useWishlist();
@@ -203,6 +204,16 @@ export function Header() {
 
           <span className="mx-1.5 hidden h-5 w-px bg-line sm:block" aria-hidden="true" />
 
+          {isAdmin && (
+            <Link
+              href="/admin"
+              className="hidden h-9 items-center gap-1.5 rounded-[6px] border border-notice-border bg-gold-tint px-3 text-[12px] font-extrabold text-gold-text transition-colors duration-150 hover:bg-gold hover:text-ink sm:inline-flex"
+            >
+              <LayoutDashboard className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
+              <span>Admin</span>
+            </Link>
+          )}
+
           {status === 'authenticated' && user ? (
             <div ref={menuRef} className="relative hidden sm:block">
               <button
@@ -274,6 +285,17 @@ export function Header() {
                       <FileText className="h-4 w-4 text-muted" strokeWidth={1.6} aria-hidden="true" />
                       Job orders
                     </Link>
+                    {isAdmin && (
+                      <Link
+                        role="menuitem"
+                        href="/admin"
+                        onClick={() => setAccountMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-bold text-gold-text hover:bg-gold-tint"
+                      >
+                        <LayoutDashboard className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
+                        Admin dashboard
+                      </Link>
+                    )}
                     <div className="my-1 border-t border-line" />
                     <button
                       type="button"

@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -12,6 +13,7 @@ import { Input } from '@/components/ui/Input';
 import { useAuth } from '@/context/AuthProvider';
 import { useToast } from '@/context/ToastProvider';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
+import { isAdminEmail } from '@/lib/admin';
 import { cn } from '@/lib/cn';
 
 const phoneSchema = z.object({
@@ -77,6 +79,7 @@ function GoogleLogoSvg() {
 }
 
 function LoginModalContent() {
+  const router = useRouter();
   const { completeLogin } = useAuth();
   const { showToast } = useToast();
 
@@ -206,14 +209,19 @@ function LoginModalContent() {
 
     const existing = getStoredProfile(phoneDigits);
     if (existing) {
+      const admin = isAdminEmail(existing.email);
       completeLogin({
         id: `user-${phoneDigits}`,
         name: existing.name,
         email: existing.email,
         phone: `+91 ${phoneDigits}`,
         provider: 'phone',
+        role: admin ? 'admin' : 'user',
       });
       showToast(`Signed in as ${existing.name}.`);
+      if (admin) {
+        router.push('/admin');
+      }
     } else {
       setStep('profile');
     }
@@ -231,14 +239,19 @@ function LoginModalContent() {
     await new Promise((r) => setTimeout(r, 200));
     setPendingSubmit(false);
     saveStoredProfile(phoneDigits, { name: values.name, email: values.email });
+    const admin = isAdminEmail(values.email);
     completeLogin({
       id: `user-${phoneDigits}`,
       name: values.name,
       email: values.email,
       phone: `+91 ${phoneDigits}`,
       provider: 'phone',
+      role: admin ? 'admin' : 'user',
     });
     showToast(`Welcome, ${values.name}.`);
+    if (admin) {
+      router.push('/admin');
+    }
   };
 
   const phoneError = phoneForm.formState.errors.phone?.message;

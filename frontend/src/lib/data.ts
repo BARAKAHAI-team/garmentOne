@@ -27,9 +27,17 @@ import type {
   User,
 } from '@/types';
 import { calculateShipping } from './config';
+import { createClient, isSupabaseConfigured } from './supabase/client';
+import {
+  mapCategoryRow,
+  mapJobOrderRow,
+  mapPatternRow,
+  mapPostRow,
+  mapProductRow,
+} from './supabase/mappers';
 
 // Simulated latency for mock layer so loading skeletons and states are observable.
-async function simulateLatency(ms = 240): Promise<void> {
+async function simulateLatency(ms = 220): Promise<void> {
   if (typeof window === 'undefined') return;
   await new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -60,20 +68,8 @@ function writeStorage<T>(key: string, value: T): void {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Patterns
-// ---------------------------------------------------------------------------
-
-// TODO(integration): Replace with GET /api/patterns/categories
-export async function getPatternCategories(): Promise<PatternCategory[]> {
-  await simulateLatency(180);
-  return PATTERN_CATEGORIES;
-}
-
-// TODO(integration): Replace with GET /api/patterns?...
-export async function getPatterns(filters: PatternFilters = {}): Promise<Pattern[]> {
-  await simulateLatency(250);
-  let list = [...PATTERNS];
+function applyPatternFilters(source: Pattern[], filters: PatternFilters): Pattern[] {
+  let list = [...source];
 
   if (filters.category && filters.category !== 'all') {
     list = list.filter((p) => p.category === filters.category);
@@ -105,32 +101,135 @@ export async function getPatterns(filters: PatternFilters = {}): Promise<Pattern
   return list;
 }
 
-// TODO(integration): Replace with GET /api/patterns/:slug
+function applyProductFilters(source: Product[], filters: ProductFilters): Product[] {
+  let list = [...source];
+
+  if (filters.category && filters.category !== 'all') {
+    list = list.filter((p) => p.category === filters.category);
+  }
+  if (filters.size && filters.size !== 'all') {
+    list = list.filter((p) => p.variants.some((v) => v.size === filters.size && v.stock > 0));
+  }
+  if (filters.color && filters.color !== 'all') {
+    list = list.filter((p) =>
+      p.variants.some((v) => v.color.toLowerCase() === filters.color?.toLowerCase() && v.stock > 0)
+    );
+  }
+  if (filters.priceRange && filters.priceRange !== 'all') {
+    if (filters.priceRange === 'under-800') list = list.filter((p) => p.price < 800);
+    if (filters.priceRange === '800-1200')
+      list = list.filter((p) => p.price >= 800 && p.price <= 1200);
+    if (filters.priceRange === 'over-1200') list = list.filter((p) => p.price > 1200);
+  }
+
+  switch (filters.sort) {
+    case 'price-asc':
+      list.sort((a, b) => a.price - b.price);
+      break;
+    case 'price-desc':
+      list.sort((a, b) => b.price - a.price);
+      break;
+    case 'name-asc':
+      list.sort((a, b) => a.name.localeCompare(b.name));
+      break;
+    default:
+      list.sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
+  }
+
+  return list;
+}
+
+// ---------------------------------------------------------------------------
+// Patterns
+// ---------------------------------------------------------------------------
+
+export async function getPatternCategories(): Promise<PatternCategory[]> {
+  if (typeof window !== 'undefined' && isSupabaseConfigured()) {
+    try {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from('pattern_categories')
+        .select('*')
+        .order('sort_order', { ascending: true });
+      if (!error && data && data.length > 0) {
+        return data.map((row) => mapCategoryRow(row as Record<string, unknown>));
+      }
+    } catch {
+      // Fallback to static categories
+    }
+  }
+  await simulateLatency(140);
+  return PATTERN_CATEGORIES;
+}
+
+export async function getPatterns(filters: PatternFilters = {}): Promise<Pattern[]> {
+  if (typeof window !== 'undefined' && isSupabaseConfigured()) {
+    try {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from('patterns')
+        .select('*')
+        .eq('status', 'approved')
+        .order('created_at', { ascending: false });
+
+      if (!error && data && data.length > 0) {
+        const mapped = data.map((row) => mapPatternRow(row as Record<string, unknown>));
+        return applyPatternFilters(mapped, filters);
+      }
+    } catch {
+      // Fallback to mock patterns
+    }
+  }
+
+  await simulateLatency(220);
+  return applyPatternFilters(PATTERNS, filters);
+}
+
 export async function getPattern(
   slug: string,
   category?: PatternCategorySlug
 ): Promise<Pattern | null> {
-  await simulateLatency(220);
+  if (typeof window !== 'undefined' && isSupabaseConfigured()) {
+    try {
+      const supabase = createClient();
+      let query = supabase
+        .from('patterns')
+        .select('*')
+        .eq('slug', slug)
+        .eq('status', 'approved');
+      if (category) query = query.eq('category_slug', category);
+
+      const { data, error } = await query.maybeSingle();
+      if (!error && data) {
+        return mapPatternRow(data as Record<string, unknown>);
+      }
+    } catch {
+      // Fallback to mock
+    }
+  }
+
+  await simulateLatency(200);
   return (
     PATTERNS.find((p) => p.slug === slug && (!category || p.category === category)) ?? null
   );
 }
 
-// TODO(integration): Replace with GET /api/patterns/:slug/related
 export async function getRelatedPatterns(pattern: Pattern, limit = 3): Promise<Pattern[]> {
-  await simulateLatency(200);
-  const sameCategory = PATTERNS.filter(
-    (p) => p.id !== pattern.id && p.category === pattern.category
+  const all = await getPatterns();
+  const sameCategory = all.filter(
+    (p) => p.id !== pattern.id && p.slug !== pattern.slug && p.category === pattern.category
   );
-  const others = PATTERNS.filter((p) => p.id !== pattern.id && p.category !== pattern.category);
+  const others = all.filter(
+    (p) => p.id !== pattern.id && p.slug !== pattern.slug && p.category !== pattern.category
+  );
   return [...sameCategory, ...others].slice(0, limit);
 }
 
-// TODO(integration): Replace with POST /api/downloads/claim (signed URL from R2)
+// TODO(integration): Replace with Express endpoint POST /api/downloads/claim (signed URL from R2/Storage)
 export async function claimFreePatternDownload(
   pattern: Pattern
 ): Promise<{ fileName: string; entitlement: Entitlement }> {
-  await simulateLatency(300);
+  await simulateLatency(260);
   const existing = readStorage<Entitlement[]>(STORAGE_KEYS.entitlements, SAMPLE_ENTITLEMENTS);
   const match = existing.find((e) => e.patternId === pattern.id);
   let updatedEntitlement: Entitlement;
@@ -170,66 +269,101 @@ export async function claimFreePatternDownload(
 // Shop / Products
 // ---------------------------------------------------------------------------
 
-// TODO(integration): Replace with GET /api/products?...
 export async function getProducts(filters: ProductFilters = {}): Promise<Product[]> {
-  await simulateLatency(250);
-  let list = [...PRODUCTS];
+  if (typeof window !== 'undefined' && isSupabaseConfigured()) {
+    try {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from('products')
+        .select('*, product_variants(*)')
+        .eq('is_active', true)
+        .order('created_at', { ascending: false });
 
-  if (filters.category && filters.category !== 'all') {
-    list = list.filter((p) => p.category === filters.category);
-  }
-  if (filters.size && filters.size !== 'all') {
-    list = list.filter((p) => p.variants.some((v) => v.size === filters.size && v.stock > 0));
-  }
-  if (filters.color && filters.color !== 'all') {
-    list = list.filter((p) =>
-      p.variants.some((v) => v.color.toLowerCase() === filters.color?.toLowerCase() && v.stock > 0)
-    );
-  }
-  if (filters.priceRange && filters.priceRange !== 'all') {
-    if (filters.priceRange === 'under-800') list = list.filter((p) => p.price < 800);
-    if (filters.priceRange === '800-1200')
-      list = list.filter((p) => p.price >= 800 && p.price <= 1200);
-    if (filters.priceRange === 'over-1200') list = list.filter((p) => p.price > 1200);
+      if (!error && data && data.length > 0) {
+        const mapped = data.map((row) => mapProductRow(row as Record<string, unknown>));
+        return applyProductFilters(mapped, filters);
+      }
+    } catch {
+      // Fallback to mock
+    }
   }
 
-  switch (filters.sort) {
-    case 'price-asc':
-      list.sort((a, b) => a.price - b.price);
-      break;
-    case 'price-desc':
-      list.sort((a, b) => b.price - a.price);
-      break;
-    case 'name-asc':
-      list.sort((a, b) => a.name.localeCompare(b.name));
-      break;
-    default:
-      list.sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
-  }
-
-  return list;
+  await simulateLatency(220);
+  return applyProductFilters(PRODUCTS, filters);
 }
 
-// TODO(integration): Replace with GET /api/products/:slug
 export async function getProduct(slug: string): Promise<Product | null> {
-  await simulateLatency(220);
+  if (typeof window !== 'undefined' && isSupabaseConfigured()) {
+    try {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from('products')
+        .select('*, product_variants(*)')
+        .eq('slug', slug)
+        .eq('is_active', true)
+        .maybeSingle();
+
+      if (!error && data) {
+        return mapProductRow(data as Record<string, unknown>);
+      }
+    } catch {
+      // Fallback to mock
+    }
+  }
+
+  await simulateLatency(200);
   return PRODUCTS.find((p) => p.slug === slug) ?? null;
 }
 
 // ---------------------------------------------------------------------------
-// Journal & Market Rates
+// Journal
 // ---------------------------------------------------------------------------
 
-// TODO(integration): Replace with GET /api/posts
 export async function getPosts(category?: PostCategory | 'all'): Promise<Post[]> {
-  await simulateLatency(220);
+  if (typeof window !== 'undefined' && isSupabaseConfigured()) {
+    try {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from('posts')
+        .select('*')
+        .eq('published', true)
+        .order('published_at', { ascending: false });
+
+      if (!error && data && data.length > 0) {
+        const mapped = data.map((row) => mapPostRow(row as Record<string, unknown>));
+        if (!category || category === 'all') return mapped;
+        return mapped.filter((p) => p.category === category);
+      }
+    } catch {
+      // Fallback to mock
+    }
+  }
+
+  await simulateLatency(200);
   if (!category || category === 'all') return JOURNAL_POSTS;
   return JOURNAL_POSTS.filter((p) => p.category === category);
 }
 
-// TODO(integration): Replace with GET /api/posts/:slug
 export async function getPost(slug: string): Promise<Post | null> {
-  await simulateLatency(220);
+  if (typeof window !== 'undefined' && isSupabaseConfigured()) {
+    try {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from('posts')
+        .select('*')
+        .eq('slug', slug)
+        .eq('published', true)
+        .maybeSingle();
+
+      if (!error && data) {
+        return mapPostRow(data as Record<string, unknown>);
+      }
+    } catch {
+      // Fallback to mock
+    }
+  }
+
+  await simulateLatency(200);
   return JOURNAL_POSTS.find((p) => p.slug === slug) ?? null;
 }
 
@@ -239,13 +373,13 @@ export async function getPost(slug: string): Promise<Post | null> {
 
 // TODO(integration): Replace with GET /api/me/orders
 export async function getMyOrders(): Promise<Order[]> {
-  await simulateLatency(260);
+  await simulateLatency(240);
   return readStorage<Order[]>(STORAGE_KEYS.orders, SAMPLE_ORDERS);
 }
 
 // TODO(integration): Replace with GET /api/me/orders/:id
 export async function getMyOrder(orderIdOrNumber: string): Promise<Order | null> {
-  await simulateLatency(220);
+  await simulateLatency(200);
   const orders = readStorage<Order[]>(STORAGE_KEYS.orders, SAMPLE_ORDERS);
   return (
     orders.find((o) => o.id === orderIdOrNumber || o.orderNumber === orderIdOrNumber) ?? null
@@ -254,13 +388,13 @@ export async function getMyOrder(orderIdOrNumber: string): Promise<Order | null>
 
 // TODO(integration): Replace with GET /api/me/downloads
 export async function getMyEntitlements(): Promise<Entitlement[]> {
-  await simulateLatency(240);
+  await simulateLatency(220);
   return readStorage<Entitlement[]>(STORAGE_KEYS.entitlements, SAMPLE_ENTITLEMENTS);
 }
 
 // TODO(integration): Replace with POST /api/me/downloads/:id/url (signed R2 URL)
 export async function triggerEntitlementDownload(entitlementId: string): Promise<Entitlement | null> {
-  await simulateLatency(280);
+  await simulateLatency(250);
   const list = readStorage<Entitlement[]>(STORAGE_KEYS.entitlements, SAMPLE_ENTITLEMENTS);
   const target = list.find((e) => e.id === entitlementId);
   if (!target || target.downloadsUsed >= target.maxDownloads) return null;
@@ -276,17 +410,72 @@ export async function triggerEntitlementDownload(entitlementId: string): Promise
   return updated;
 }
 
-// TODO(integration): Replace with GET /api/me/addresses
 export async function getMyAddresses(): Promise<Address[]> {
-  await simulateLatency(220);
+  if (typeof window !== 'undefined' && isSupabaseConfigured()) {
+    try {
+      const supabase = createClient();
+      const { data: userRes } = await supabase.auth.getUser();
+      if (userRes.user) {
+        const { data, error } = await supabase
+          .from('addresses')
+          .select('*')
+          .eq('user_id', userRes.user.id)
+          .order('is_default', { ascending: false });
+        if (!error && data) {
+          return data.map((row) => ({
+            id: String(row.id),
+            fullName: String(row.full_name),
+            phone: String(row.phone),
+            line1: String(row.line1),
+            line2: (row.line2 as string | undefined) ?? undefined,
+            city: String(row.city),
+            state: String(row.state),
+            pinCode: String(row.pin_code),
+            isDefault: Boolean(row.is_default),
+          }));
+        }
+      }
+    } catch {
+      // Fallback
+    }
+  }
+
+  await simulateLatency(200);
   return readStorage<Address[]>(STORAGE_KEYS.addresses, SAMPLE_ADDRESSES);
 }
 
-// TODO(integration): Replace with POST / PUT /api/me/addresses
 export async function saveAddress(
   input: Omit<Address, 'id'> & { id?: string }
 ): Promise<Address[]> {
-  await simulateLatency(240);
+  if (typeof window !== 'undefined' && isSupabaseConfigured()) {
+    try {
+      const supabase = createClient();
+      const { data: userRes } = await supabase.auth.getUser();
+      if (userRes.user) {
+        const payload = {
+          user_id: userRes.user.id,
+          full_name: input.fullName,
+          phone: input.phone,
+          line1: input.line1,
+          line2: input.line2 ?? null,
+          city: input.city,
+          state: input.state,
+          pin_code: input.pinCode,
+          is_default: Boolean(input.isDefault),
+        };
+        const { error } = input.id
+          ? await supabase.from('addresses').update(payload).eq('id', input.id)
+          : await supabase.from('addresses').insert(payload);
+        if (!error) {
+          return getMyAddresses();
+        }
+      }
+    } catch {
+      // Fallback
+    }
+  }
+
+  await simulateLatency(220);
   const existing = readStorage<Address[]>(STORAGE_KEYS.addresses, SAMPLE_ADDRESSES);
   let next: Address[];
 
@@ -309,8 +498,20 @@ export async function saveAddress(
   return next;
 }
 
-// TODO(integration): Replace with DELETE /api/me/addresses/:id
 export async function deleteAddress(id: string): Promise<Address[]> {
+  if (typeof window !== 'undefined' && isSupabaseConfigured()) {
+    try {
+      const supabase = createClient();
+      const { data: userRes } = await supabase.auth.getUser();
+      if (userRes.user) {
+        const { error } = await supabase.from('addresses').delete().eq('id', id);
+        if (!error) return getMyAddresses();
+      }
+    } catch {
+      // Fallback
+    }
+  }
+
   await simulateLatency(200);
   const existing = readStorage<Address[]>(STORAGE_KEYS.addresses, SAMPLE_ADDRESSES);
   const next = existing.filter((a) => a.id !== id);
@@ -321,8 +522,23 @@ export async function deleteAddress(id: string): Promise<Address[]> {
   return next;
 }
 
-// TODO(integration): Replace with PATCH /api/me/addresses/:id/default
 export async function setDefaultAddress(id: string): Promise<Address[]> {
+  if (typeof window !== 'undefined' && isSupabaseConfigured()) {
+    try {
+      const supabase = createClient();
+      const { data: userRes } = await supabase.auth.getUser();
+      if (userRes.user) {
+        const { error } = await supabase
+          .from('addresses')
+          .update({ is_default: true })
+          .eq('id', id);
+        if (!error) return getMyAddresses();
+      }
+    } catch {
+      // Fallback
+    }
+  }
+
   await simulateLatency(200);
   const existing = readStorage<Address[]>(STORAGE_KEYS.addresses, SAMPLE_ADDRESSES);
   const next = existing.map((a) => ({ ...a, isDefault: a.id === id }));
@@ -330,15 +546,53 @@ export async function setDefaultAddress(id: string): Promise<Address[]> {
   return next;
 }
 
-// TODO(integration): Replace with GET /api/me/jobs
 export async function getMyJobOrders(): Promise<JobOrder[]> {
-  await simulateLatency(240);
+  if (typeof window !== 'undefined' && isSupabaseConfigured()) {
+    try {
+      const supabase = createClient();
+      const { data: userRes } = await supabase.auth.getUser();
+      if (userRes.user) {
+        const { data, error } = await supabase
+          .from('job_orders')
+          .select('*, job_attachments(*)')
+          .eq('user_id', userRes.user.id)
+          .order('created_at', { ascending: false });
+        if (!error && data) {
+          return data.map((row) => mapJobOrderRow(row as Record<string, unknown>));
+        }
+      }
+    } catch {
+      // Fallback
+    }
+  }
+
+  await simulateLatency(220);
   return readStorage<JobOrder[]>(STORAGE_KEYS.jobs, SAMPLE_JOB_ORDERS);
 }
 
-// TODO(integration): Replace with GET /api/me/jobs/:id
 export async function getMyJobOrder(idOrNumber: string): Promise<JobOrder | null> {
-  await simulateLatency(220);
+  if (typeof window !== 'undefined' && isSupabaseConfigured()) {
+    try {
+      const supabase = createClient();
+      const { data: userRes } = await supabase.auth.getUser();
+      if (userRes.user) {
+        const { data, error } = await supabase
+          .from('job_orders')
+          .select('*, job_attachments(*)')
+          .eq('user_id', userRes.user.id);
+        if (!error && data) {
+          const found = data
+            .map((r) => mapJobOrderRow(r as Record<string, unknown>))
+            .find((j) => j.id === idOrNumber || j.jobNumber === idOrNumber);
+          if (found) return found;
+        }
+      }
+    } catch {
+      // Fallback
+    }
+  }
+
+  await simulateLatency(200);
   const jobs = readStorage<JobOrder[]>(STORAGE_KEYS.jobs, SAMPLE_JOB_ORDERS);
   return jobs.find((j) => j.id === idOrNumber || j.jobNumber === idOrNumber) ?? null;
 }
@@ -352,14 +606,56 @@ export interface CreateJobOrderInput {
   attachments: JobAttachment[];
 }
 
-// TODO(integration): Replace with POST /api/jobs + signed R2 upload URLs
 export async function submitJobOrder(input: CreateJobOrderInput): Promise<JobOrder> {
-  await simulateLatency(350);
   const year = new Date().getFullYear();
   const suffix = Math.floor(100000 + Math.random() * 900000);
+  const jobNumber = `GO-${year}-${suffix}`;
+
+  if (typeof window !== 'undefined' && isSupabaseConfigured()) {
+    try {
+      const supabase = createClient();
+      const { data: userRes } = await supabase.auth.getUser();
+      if (userRes.user) {
+        const { data: created, error } = await supabase
+          .from('job_orders')
+          .insert({
+            job_number: jobNumber,
+            user_id: userRes.user.id,
+            name: input.name,
+            phone: input.phone,
+            email: input.email,
+            service: input.service,
+            description: input.description,
+            status: 'Submitted',
+            notes: 'Enquiry logged. Our technical team will contact you within 1 business day.',
+          })
+          .select('*, job_attachments(*)')
+          .single();
+
+        if (!error && created) {
+          if (input.attachments.length > 0) {
+            await supabase.from('job_attachments').insert(
+              input.attachments.map((att) => ({
+                job_order_id: created.id,
+                file_name: att.name,
+                mime_type: att.mimeType,
+                size_bytes: Math.max(1, att.sizeBytes),
+                storage_path: `${userRes.user!.id}/${created.id}/${att.name}`,
+              }))
+            );
+          }
+          return mapJobOrderRow(created as Record<string, unknown>);
+        }
+      }
+    } catch {
+      // Fallback to local mock storage
+    }
+  }
+
+  await simulateLatency(300);
   const job: JobOrder = {
     id: `job-${Date.now()}`,
-    jobNumber: `GO-${year}-${suffix}`,
+    jobNumber,
     createdAt: new Date().toISOString().slice(0, 10),
     name: input.name,
     phone: input.phone,
@@ -388,7 +684,7 @@ export interface CreateCheckoutOrderInput {
 
 // TODO(integration): Real Razorpay Checkout + backend order verification will be wired here.
 export async function createMockOrder(input: CreateCheckoutOrderInput): Promise<Order> {
-  await simulateLatency(400);
+  await simulateLatency(360);
   const subtotal = input.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const physicalSubtotal = input.items
     .filter((item) => item.type === 'physical' || item.type === 'print_addon')
@@ -430,7 +726,6 @@ export async function createMockOrder(input: CreateCheckoutOrderInput): Promise<
   const existingOrders = readStorage<Order[]>(STORAGE_KEYS.orders, SAMPLE_ORDERS);
   writeStorage(STORAGE_KEYS.orders, [order, ...existingOrders]);
 
-  // Grant download entitlements for digital items in the order
   const digitalItems = input.items.filter((i) => i.type === 'digital');
   if (digitalItems.length > 0) {
     const existingEntitlements = readStorage<Entitlement[]>(

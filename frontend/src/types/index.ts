@@ -219,6 +219,17 @@ export interface User {
   email: string;
   phone: string;
   provider: 'phone' | 'google';
+  role?: 'user' | 'seller' | 'admin';
+}
+
+export interface PatternFileRecord {
+  id: string;
+  patternId: string;
+  format: PatternFormat;
+  fileName: string;
+  storageBucket: string;
+  storagePath: string;
+  sizeBytes: number;
 }
 
 export interface BagItem {

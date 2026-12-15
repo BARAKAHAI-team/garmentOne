@@ -1,13 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { PatternCard } from '@/components/features/pattern/PatternCard';
 import { Card } from '@/components/ui/Card';
 import { ProductImage } from '@/components/ui/ProductImage';
 import { buttonClasses } from '@/components/ui/Button';
+import { getPatternCategories, getPatterns } from '@/lib/data';
 import { cn } from '@/lib/cn';
 import type { Pattern, PatternCategory, PatternCategorySlug } from '@/types';
 
@@ -19,17 +20,34 @@ const CATEGORY_THUMBNAILS: Record<PatternCategorySlug, string> = {
 };
 
 export function HomePatternShowcase({
-  categories,
-  patterns,
+  categories: initialCategories,
+  patterns: initialPatterns,
 }: {
   categories: PatternCategory[];
   patterns: Pattern[];
 }) {
   const [selectedTab, setSelectedTab] = useState<'all' | PatternCategorySlug>('all');
+  const [categories, setCategories] = useState<PatternCategory[]>(initialCategories);
+  const [patterns, setPatterns] = useState<Pattern[]>(initialPatterns);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([getPatternCategories(), getPatterns({ sort: 'featured' })])
+      .then(([cats, pats]) => {
+        if (!active) return;
+        if (cats.length > 0) setCategories(cats);
+        if (pats.length > 0) setPatterns(pats);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const displayedPatterns = useMemo(() => {
     if (selectedTab === 'all') {
-      return patterns.filter((p) => p.featured).slice(0, 4);
+      const featured = patterns.filter((p) => p.featured);
+      return (featured.length > 0 ? featured : patterns).slice(0, 4);
     }
     return patterns.filter((p) => p.category === selectedTab).slice(0, 4);
   }, [patterns, selectedTab]);

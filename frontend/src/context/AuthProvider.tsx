@@ -11,6 +11,7 @@ import {
 } from 'react';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
+import { isAdminEmail } from '@/lib/admin';
 import { useToast } from './ToastProvider';
 import type { User } from '@/types';
 
@@ -22,6 +23,7 @@ export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
 interface AuthContextValue {
   user: User | null;
   status: AuthStatus;
+  isAdmin: boolean;
   loginOpen: boolean;
   openLogin: (onSuccess?: () => void) => void;
   closeLogin: () => void;
@@ -82,6 +84,7 @@ function mapSupabaseUser(sbUser: SupabaseUser): User {
     sbUser.phone || (typeof meta.phone === 'string' ? meta.phone : '');
   const provider =
     sbUser.app_metadata?.provider === 'google' ? 'google' : 'phone';
+  const role = isAdminEmail(email) ? 'admin' : 'user';
 
   return {
     id: sbUser.id,
@@ -89,6 +92,7 @@ function mapSupabaseUser(sbUser: SupabaseUser): User {
     email,
     phone: rawPhone,
     provider,
+    role,
   };
 }
 
@@ -153,6 +157,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const user = supabaseUser ?? mockUser;
+  const isAdmin = Boolean(user && (user.role === 'admin' || isAdminEmail(user.email)));
   const status: AuthStatus =
     !hydrated || !supabaseReady
       ? 'loading'
@@ -243,6 +248,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       value={{
         user,
         status,
+        isAdmin,
         loginOpen,
         openLogin,
         closeLogin,

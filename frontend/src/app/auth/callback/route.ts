@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { isAdminEmail } from '@/lib/admin';
 
 function getSafeNextPath(raw: string | null): string {
   if (!raw || !raw.startsWith('/') || raw.startsWith('//')) {
@@ -15,9 +16,13 @@ export async function GET(request: Request) {
 
   if (code) {
     const supabase = await createServerSupabaseClient();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
-      return NextResponse.redirect(`${origin}${next}`);
+      const target =
+        isAdminEmail(data.user?.email) && (next === '/' || next === '')
+          ? '/admin'
+          : next;
+      return NextResponse.redirect(`${origin}${target}`);
     }
   }
 

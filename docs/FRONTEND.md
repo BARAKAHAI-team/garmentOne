@@ -28,6 +28,12 @@ Client-side Next.js App Router UI for Garments One, currently backed by typed mo
 | `/account/jobs` | User's custom job enquiries list | Yes |
 | `/account/jobs/[id]` | Job order detail view with brief and attached files | Yes |
 | `/auth/callback` | Supabase OAuth PKCE code-exchange callback route | No |
+| `/admin` | Admin overview dashboard (auto-redirected on sign-in for admin email) | Admin |
+| `/admin/patterns` | Admin CRUD for patterns, thumbnails, and private `pattern-files` uploads | Admin |
+| `/admin/products` | Admin CRUD for clothing products, photos, variants, and size charts | Admin |
+| `/admin/journal` | Admin CRUD for news & blog posts | Admin |
+| `/admin/orders` | Admin order status & Shadowfax tracking manager | Admin |
+| `/admin/jobs` | Admin custom job enquiry review, quoting, and attachment downloads | Admin |
 | `/terms`, `/privacy`, `/refunds`, `/shipping` | Static policy pages | No |
 
 ## Component & Source Folders

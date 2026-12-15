@@ -13,8 +13,8 @@ import {
   PatternsAtelierIcon,
 } from '@/components/graphics/AtelierIcons';
 import { HomePatternShowcase } from '@/components/features/home/HomePatternShowcase';
-import { ProductCard } from '@/components/features/shop/ProductCard';
-import { PostCard } from '@/components/features/journal/PostCard';
+import { HomeShopShowcase } from '@/components/features/home/HomeShopShowcase';
+import { HomeJournalShowcase } from '@/components/features/home/HomeJournalShowcase';
 import { FabricCalculator } from '@/components/features/calculator/FabricCalculator';
 import { Reveal, StaggerGrid, StaggerItem } from '@/components/motion/MotionPrimitives';
 import {
@@ -266,13 +266,9 @@ export default async function HomePage() {
           />
         </Reveal>
 
-        <StaggerGrid className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {featuredProducts.map((product) => (
-            <StaggerItem key={product.id}>
-              <ProductCard product={product} />
-            </StaggerItem>
-          ))}
-        </StaggerGrid>
+        <Reveal delay={0.05} className="mt-8">
+          <HomeShopShowcase initialProducts={featuredProducts} />
+        </Reveal>
       </Section>
 
       {/* 7. Industry Journal */}
@@ -286,13 +282,9 @@ export default async function HomePage() {
           />
         </Reveal>
 
-        <StaggerGrid className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {latestPosts.map((post) => (
-            <StaggerItem key={post.id}>
-              <PostCard post={post} />
-            </StaggerItem>
-          ))}
-        </StaggerGrid>
+        <Reveal delay={0.05} className="mt-8">
+          <HomeJournalShowcase initialPosts={latestPosts} />
+        </Reveal>
       </Section>
     </>
   );
