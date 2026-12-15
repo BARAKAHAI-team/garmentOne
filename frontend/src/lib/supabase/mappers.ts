@@ -1,4 +1,5 @@
 import type {
+  Entitlement,
   GarmentIllustrationType,
   JobOrder,
   JobOrderStatus,
@@ -204,5 +205,22 @@ export function mapJobOrderRow(row: Record<string, unknown>): JobOrder {
     })),
     status: (row.status as JobOrderStatus) ?? 'Submitted',
     notes: (row.notes as string | undefined) ?? undefined,
+  };
+}
+
+export function mapEntitlementRow(row: Record<string, unknown>): Entitlement {
+  const pat = (row.patterns as Record<string, unknown> | null | undefined) ?? {};
+  const category = (pat.category_slug as PatternCategorySlug) ?? 'mens';
+  return {
+    id: String(row.id),
+    patternId: String(row.pattern_id),
+    patternSlug: String(pat.slug ?? ''),
+    category,
+    title: String(pat.title ?? 'Pattern download'),
+    formats: Array.isArray(pat.formats) ? (pat.formats as PatternFormat[]) : ['PDF'],
+    downloadsUsed: Number(row.downloads_used ?? 0),
+    maxDownloads: Number(row.max_downloads ?? 5),
+    acquiredAt: String(row.acquired_at ?? '').slice(0, 10),
+    source: (row.source as Entitlement['source']) ?? 'free',
   };
 }

@@ -593,6 +593,10 @@ drop policy if exists "profiles_select_own_or_admin" on public.profiles;
 create policy "profiles_select_own_or_admin" on public.profiles
   for select using (auth.uid() = id or public.is_admin());
 
+drop policy if exists "profiles_insert_own" on public.profiles;
+create policy "profiles_insert_own" on public.profiles
+  for insert with check (auth.uid() = id and (role = 'user' or public.is_admin()));
+
 drop policy if exists "profiles_update_own_or_admin" on public.profiles;
 create policy "profiles_update_own_or_admin" on public.profiles
   for update using (auth.uid() = id or public.is_admin())
@@ -621,10 +625,22 @@ drop policy if exists "patterns_admin_write" on public.patterns;
 create policy "patterns_admin_write" on public.patterns
   for all using (public.is_admin()) with check (public.is_admin());
 
--- Private pattern file paths: admin/service_role only
+-- Private pattern file paths: admin CRUD + entitled customer read
 drop policy if exists "pattern_files_admin_only" on public.pattern_files;
 create policy "pattern_files_admin_only" on public.pattern_files
   for all using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "pattern_files_entitled_read" on public.pattern_files;
+create policy "pattern_files_entitled_read" on public.pattern_files
+  for select using (
+    public.is_admin()
+    or exists (
+      select 1 from public.entitlements e
+      where e.pattern_id = pattern_files.pattern_id
+        and e.user_id = auth.uid()
+        and e.downloads_used < e.max_downloads
+    )
+  );
 
 drop policy if exists "products_public_read_active" on public.products;
 create policy "products_public_read_active" on public.products
@@ -661,6 +677,10 @@ drop policy if exists "orders_select_own_or_admin" on public.orders;
 create policy "orders_select_own_or_admin" on public.orders
   for select using (auth.uid() = user_id or public.is_admin());
 
+drop policy if exists "orders_insert_own" on public.orders;
+create policy "orders_insert_own" on public.orders
+  for insert with check (auth.uid() = user_id);
+
 drop policy if exists "orders_admin_write" on public.orders;
 create policy "orders_admin_write" on public.orders
   for all using (public.is_admin()) with check (public.is_admin());
@@ -671,6 +691,15 @@ create policy "order_items_select_own_or_admin" on public.order_items
     exists (
       select 1 from public.orders o
       where o.id = order_id and (o.user_id = auth.uid() or public.is_admin())
+    )
+  );
+
+drop policy if exists "order_items_insert_own" on public.order_items;
+create policy "order_items_insert_own" on public.order_items
+  for insert with check (
+    exists (
+      select 1 from public.orders o
+      where o.id = order_id and o.user_id = auth.uid()
     )
   );
 
@@ -691,14 +720,27 @@ drop policy if exists "shipments_admin_write" on public.shipments;
 create policy "shipments_admin_write" on public.shipments
   for all using (public.is_admin()) with check (public.is_admin());
 
--- Entitlements & Download Logs (read own; mutations via backend service_role or admin)
+-- Entitlements & Download Logs (own read/claim/log; admin full read)
 drop policy if exists "entitlements_select_own_or_admin" on public.entitlements;
 create policy "entitlements_select_own_or_admin" on public.entitlements
   for select using (auth.uid() = user_id or public.is_admin());
 
+drop policy if exists "entitlements_insert_own" on public.entitlements;
+create policy "entitlements_insert_own" on public.entitlements
+  for insert with check (auth.uid() = user_id);
+
+drop policy if exists "entitlements_update_own" on public.entitlements;
+create policy "entitlements_update_own" on public.entitlements
+  for update using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
 drop policy if exists "download_logs_select_own_or_admin" on public.download_logs;
 create policy "download_logs_select_own_or_admin" on public.download_logs
   for select using (auth.uid() = user_id or public.is_admin());
+
+drop policy if exists "download_logs_insert_own" on public.download_logs;
+create policy "download_logs_insert_own" on public.download_logs
+  for insert with check (auth.uid() = user_id);
 
 -- Job Orders & Attachments (own create/read + admin full access)
 drop policy if exists "job_orders_select_own_or_admin" on public.job_orders;
@@ -793,12 +835,25 @@ create policy "job_attachments_storage_own" on storage.objects
     and (auth.uid()::text = (storage.foldername(name))[1] or public.is_admin())
   );
 
--- Private pattern-files: admin CRUD & signed URLs in /admin/patterns
--- Customers never get direct bucket policies; backend issues short-lived signed URLs via service_role.
+-- Private pattern-files: admin CRUD + entitled customer signed download
 drop policy if exists "pattern_files_admin_storage" on storage.objects;
 create policy "pattern_files_admin_storage" on storage.objects
   for all using (bucket_id = 'pattern-files' and public.is_admin())
   with check (bucket_id = 'pattern-files' and public.is_admin());
+
+drop policy if exists "pattern_files_entitled_storage_select" on storage.objects;
+create policy "pattern_files_entitled_storage_select" on storage.objects
+  for select using (
+    bucket_id = 'pattern-files'
+    and exists (
+      select 1
+      from public.pattern_files pf
+      join public.entitlements e on e.pattern_id = pf.pattern_id
+      where pf.storage_path = name
+        and e.user_id = auth.uid()
+        and e.downloads_used < e.max_downloads
+    )
+  );
 
 -- -----------------------------------------------------------------------------
 -- 13. Backfill Existing Users & Promote Admin Profile

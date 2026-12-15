@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { DynamicPostDetail } from '@/components/features/journal/DynamicPostDetail';
-import { getPost, getPosts } from '@/lib/data';
+import { getPost, getPosts } from '@/lib/supabase/serverCatalog';
 
 export async function generateMetadata({
   params,

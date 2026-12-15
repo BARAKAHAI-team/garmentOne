@@ -208,6 +208,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             phone: updated.phone,
           },
         });
+        void supabase
+          .from('profiles')
+          .update({
+            full_name: updated.name,
+            phone: updated.phone,
+          })
+          .eq('id', supabaseUser.id);
         return;
       }
 

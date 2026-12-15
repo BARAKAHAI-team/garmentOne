@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { DynamicProductDetail } from '@/components/features/shop/DynamicProductDetail';
-import { getProduct, getProducts } from '@/lib/data';
+import { getProduct, getProducts } from '@/lib/supabase/serverCatalog';
 
 export async function generateMetadata({
   params,

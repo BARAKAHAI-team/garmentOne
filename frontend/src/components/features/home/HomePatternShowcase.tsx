@@ -35,8 +35,8 @@ export function HomePatternShowcase({
     Promise.all([getPatternCategories(), getPatterns({ sort: 'featured' })])
       .then(([cats, pats]) => {
         if (!active) return;
-        if (cats.length > 0) setCategories(cats);
-        if (pats.length > 0) setPatterns(pats);
+        setCategories(cats);
+        setPatterns(pats);
       })
       .catch(() => {});
     return () => {

@@ -14,7 +14,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { useAuth } from '@/context/AuthProvider';
 import { useBag } from '@/context/BagProvider';
 import { useToast } from '@/context/ToastProvider';
-import { createMockOrder, getMyAddresses } from '@/lib/data';
+import { createCheckoutOrder, getMyAddresses } from '@/lib/data';
 import { formatINR } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import type { Address } from '@/types';
@@ -154,7 +154,7 @@ function CheckoutContent() {
     setSubmitting(true);
     try {
       // TODO(integration): Open real Razorpay Checkout modal and verify signature server-side.
-      const order = await createMockOrder({
+      const order = await createCheckoutOrder({
         user,
         contact: contactForm.getValues(),
         items,

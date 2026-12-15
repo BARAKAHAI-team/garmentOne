@@ -4,7 +4,7 @@ import { Container } from '@/components/layout/Container';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { CardGridSkeleton } from '@/components/ui/Skeleton';
 import { ShopCatalogClient } from '@/components/features/shop/ShopCatalogClient';
-import { getProducts } from '@/lib/data';
+import { getProducts } from '@/lib/supabase/serverCatalog';
 
 export const metadata: Metadata = {
   title: 'Clothing Store',

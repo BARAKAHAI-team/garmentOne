@@ -22,7 +22,7 @@ import {
   getPatterns,
   getPosts,
   getProducts,
-} from '@/lib/data';
+} from '@/lib/supabase/serverCatalog';
 
 export const metadata: Metadata = {
   title: 'Garments One | Patterns, Production Tools and Apparel Commerce',

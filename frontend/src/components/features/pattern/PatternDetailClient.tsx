@@ -52,8 +52,12 @@ export function PatternDetailClient({ pattern }: { pattern: Pattern }) {
         setDownloading(true);
         try {
           const result = await claimFreePatternDownload(pattern);
-          // TODO(integration): Stream signed R2 file URL download.
-          showToast(`Prepared ${result.fileName}. Saved to Account > Downloads.`);
+          if (result.downloadUrl) {
+            window.open(result.downloadUrl, '_blank', 'noopener,noreferrer');
+            showToast(`Downloading ${result.fileName}. Also saved to Account > Downloads.`);
+          } else {
+            showToast(`Saved ${result.fileName} to Account > Downloads.`);
+          }
         } catch {
           showToast('Could not start download. Try again.');
         } finally {

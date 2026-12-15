@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { DynamicPatternDetail } from '@/components/features/pattern/DynamicPatternDetail';
-import { getPattern, getRelatedPatterns } from '@/lib/data';
+import { getPattern, getRelatedPatterns } from '@/lib/supabase/serverCatalog';
 import type { PatternCategorySlug } from '@/types';
 
 export async function generateMetadata({

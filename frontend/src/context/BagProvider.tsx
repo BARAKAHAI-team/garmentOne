@@ -1,64 +1,78 @@
 'use client';
 
-import { createContext, useCallback, useContext, useMemo, useSyncExternalStore } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { calculateShipping } from '@/lib/config';
-import type { BagItem } from '@/types';
+import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
+import type { BagItem, GarmentIllustrationType, PatternCategorySlug, PatternFormat } from '@/types';
+import { useAuth } from './AuthProvider';
 import { useToast } from './ToastProvider';
 
-// TODO(integration): Sync bag state with backend /api/bag when authenticated.
-const BAG_STORAGE_KEY = 'g1_mock_bag_v1';
+const LEGACY_KEYS = [
+  'g1_mock_bag_v1',
+  'g1_mock_orders_v1',
+  'g1_mock_entitlements_v1',
+  'g1_mock_addresses_v1',
+  'g1_mock_jobs_v1',
+];
+
 const EMPTY_BAG: BagItem[] = [];
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const bagListeners = new Set<() => void>();
-let cachedBagRaw: string | null | undefined;
-let cachedBagItems: BagItem[] = EMPTY_BAG;
-
-function notifyBag() {
-  bagListeners.forEach((l) => l());
+function isUuid(v: string | undefined): v is string {
+  return Boolean(v && UUID_REGEX.test(v));
 }
 
-function subscribeBag(listener: () => void): () => void {
-  bagListeners.add(listener);
-  const onStorage = (e: StorageEvent) => {
-    if (e.key === BAG_STORAGE_KEY) listener();
-  };
-  window.addEventListener('storage', onStorage);
-  return () => {
-    bagListeners.delete(listener);
-    window.removeEventListener('storage', onStorage);
-  };
-}
+function mapBagRow(row: Record<string, unknown>): BagItem | null {
+  const itemType = row.item_type as BagItem['type'];
+  const quantity = Number(row.quantity ?? 1);
 
-function getBagSnapshot(): BagItem[] {
-  try {
-    const raw = window.localStorage.getItem(BAG_STORAGE_KEY);
-    if (raw !== cachedBagRaw) {
-      cachedBagRaw = raw;
-      cachedBagItems = raw ? (JSON.parse(raw) as BagItem[]) : EMPTY_BAG;
-    }
-    return cachedBagItems;
-  } catch {
-    return EMPTY_BAG;
+  if (itemType === 'digital' || itemType === 'print_addon') {
+    const pat = row.patterns as Record<string, unknown> | null;
+    if (!pat) return null;
+    const patId = String(pat.id);
+    const title = String(pat.title ?? '');
+    const isPrint = itemType === 'print_addon';
+    return {
+      id: `${itemType}:${patId}`,
+      itemId: patId,
+      slug: String(pat.slug ?? ''),
+      category: pat.category_slug as PatternCategorySlug,
+      title: isPrint ? `${title} — Brown Sheet Print` : title,
+      type: itemType,
+      price: isPrint ? Number(pat.print_price_inr ?? 0) : Number(pat.price_inr ?? 0),
+      quantity,
+      variantLabel: isPrint ? 'Printed copy on brown sheet' : undefined,
+      formats: !isPrint && Array.isArray(pat.formats) ? (pat.formats as PatternFormat[]) : undefined,
+      illustration: (pat.illustration as GarmentIllustrationType) ?? 'shirt',
+    };
   }
-}
 
-function getBagServerSnapshot(): BagItem[] {
-  return EMPTY_BAG;
-}
+  const prod = row.products as Record<string, unknown> | null;
+  const variant = row.product_variants as Record<string, unknown> | null;
+  if (!prod || !variant) return null;
 
-function writeBag(next: BagItem[]) {
-  try {
-    const serialized = JSON.stringify(next);
-    window.localStorage.setItem(BAG_STORAGE_KEY, serialized);
-    cachedBagRaw = serialized;
-    cachedBagItems = next;
-  } catch {
-    // ignore
-  }
-  notifyBag();
+  const prodId = String(prod.id);
+  const variantId = String(variant.id);
+  return {
+    id: `physical:${prodId}:${variantId}`,
+    itemId: prodId,
+    slug: String(prod.slug ?? ''),
+    title: String(prod.name ?? ''),
+    type: 'physical',
+    price: Number(prod.price_inr ?? 0),
+    quantity,
+    variantId,
+    variantLabel: `Size ${String(variant.size)} · ${String(variant.color)}`,
+    illustration: (prod.illustration as GarmentIllustrationType) ?? 'tshirt',
+  };
 }
-
-const subscribeHydration = () => () => {};
 
 interface BagContextValue {
   items: BagItem[];
@@ -78,55 +92,214 @@ interface BagContextValue {
 const BagContext = createContext<BagContextValue | null>(null);
 
 export function BagProvider({ children }: { children: React.ReactNode }) {
-  const items = useSyncExternalStore(subscribeBag, getBagSnapshot, getBagServerSnapshot);
-  const hydrated = useSyncExternalStore(
-    subscribeHydration,
-    () => true,
-    () => false
-  );
+  const { user, status } = useAuth();
   const { showToast } = useToast();
+  const [bagState, setBagState] = useState<{ userId: string | null; items: BagItem[] }>({
+    userId: null,
+    items: EMPTY_BAG,
+  });
+
+  useEffect(() => {
+    LEGACY_KEYS.forEach((k) => {
+      try {
+        window.localStorage.removeItem(k);
+      } catch {
+        // ignore
+      }
+    });
+  }, []);
+
+  const activeDbUserId =
+    user && isSupabaseConfigured() && isUuid(user.id) ? user.id : null;
+
+  useEffect(() => {
+    if (!activeDbUserId) return;
+
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const supabase = createClient();
+        const { data, error } = await supabase
+          .from('bag_items')
+          .select(
+            'id, item_type, quantity, patterns(id, slug, title, category_slug, formats, price_inr, print_price_inr, illustration), products(id, slug, name, price_inr, illustration), product_variants(id, size, color)'
+          )
+          .eq('user_id', activeDbUserId)
+          .order('created_at', { ascending: true });
+
+        if (!cancelled) {
+          const mapped =
+            !error && data
+              ? data
+                  .map((r) => mapBagRow(r as unknown as Record<string, unknown>))
+                  .filter((x): x is BagItem => Boolean(x))
+              : EMPTY_BAG;
+          setBagState({ userId: activeDbUserId, items: mapped });
+        }
+      } catch {
+        if (!cancelled) {
+          setBagState({ userId: activeDbUserId, items: EMPTY_BAG });
+        }
+      }
+    };
+
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeDbUserId]);
+
+  const items = useMemo(
+    () => (activeDbUserId && bagState.userId === activeDbUserId ? bagState.items : EMPTY_BAG),
+    [activeDbUserId, bagState]
+  );
+
+  const hydrated = status !== 'loading' && (!activeDbUserId || bagState.userId === activeDbUserId);
 
   const addItem = useCallback(
     (item: BagItem) => {
-      const prev = getBagSnapshot();
-      const existingIndex = prev.findIndex((i) => i.id === item.id);
-      if (existingIndex >= 0) {
-        if (item.type === 'digital') {
-          showToast(`${item.title} is already in your bag.`);
-          return;
+      let existingMatch: BagItem | undefined;
+      let duplicateDigital = false;
+
+      setBagState((prev) => {
+        const currentItems = prev.userId === activeDbUserId ? prev.items : EMPTY_BAG;
+        existingMatch = currentItems.find((i) => i.id === item.id);
+        if (existingMatch) {
+          if (item.type === 'digital') {
+            duplicateDigital = true;
+            return prev;
+          }
+          return {
+            userId: activeDbUserId,
+            items: currentItems.map((existing) =>
+              existing.id === item.id
+                ? { ...existing, quantity: Math.min(20, existing.quantity + item.quantity) }
+                : existing
+            ),
+          };
         }
-        const next = prev.map((existing, idx) =>
-          idx === existingIndex
-            ? { ...existing, quantity: existing.quantity + item.quantity }
-            : existing
-        );
-        writeBag(next);
-      } else {
-        writeBag([...prev, item]);
+        return {
+          userId: activeDbUserId,
+          items: [...currentItems, item],
+        };
+      });
+
+      if (duplicateDigital) {
+        showToast(`${item.title} is already in your bag.`);
+        return;
       }
+
       showToast(`${item.title} added to bag.`);
+
+      if (!activeDbUserId || !isSupabaseConfigured()) return;
+
+      const supabase = createClient();
+      const nextQty = existingMatch
+        ? Math.min(20, existingMatch.quantity + item.quantity)
+        : Math.min(20, item.quantity);
+
+      if (existingMatch) {
+        if (item.type === 'physical' && isUuid(item.variantId)) {
+          void supabase
+            .from('bag_items')
+            .update({ quantity: nextQty })
+            .eq('user_id', activeDbUserId)
+            .eq('variant_id', item.variantId);
+        } else if (isUuid(item.itemId)) {
+          void supabase
+            .from('bag_items')
+            .update({ quantity: nextQty })
+            .eq('user_id', activeDbUserId)
+            .eq('item_type', item.type)
+            .eq('pattern_id', item.itemId);
+        }
+      } else if (item.type === 'physical' && isUuid(item.itemId) && isUuid(item.variantId)) {
+        void supabase.from('bag_items').insert({
+          user_id: activeDbUserId,
+          item_type: 'physical',
+          product_id: item.itemId,
+          variant_id: item.variantId,
+          quantity: nextQty,
+        });
+      } else if (item.type !== 'physical' && isUuid(item.itemId)) {
+        void supabase.from('bag_items').insert({
+          user_id: activeDbUserId,
+          item_type: item.type,
+          pattern_id: item.itemId,
+          quantity: item.type === 'digital' ? 1 : nextQty,
+        });
+      }
     },
-    [showToast]
+    [activeDbUserId, showToast]
   );
 
-  const removeItem = useCallback((id: string) => {
-    const prev = getBagSnapshot();
-    writeBag(prev.filter((item) => item.id !== id));
-  }, []);
+  const removeItem = useCallback(
+    (id: string) => {
+      setBagState((prev) => ({
+        userId: prev.userId,
+        items: prev.items.filter((item) => item.id !== id),
+      }));
 
-  const updateQuantity = useCallback((id: string, quantity: number) => {
-    const prev = getBagSnapshot();
-    const clamped = Math.max(1, Math.min(20, quantity));
-    writeBag(
-      prev.map((item) =>
-        item.id === id && item.type !== 'digital' ? { ...item, quantity: clamped } : item
-      )
-    );
-  }, []);
+      if (!activeDbUserId || !isSupabaseConfigured()) return;
+      const supabase = createClient();
+      const [type, firstId, secondId] = id.split(':');
+
+      if (type === 'physical' && isUuid(secondId)) {
+        void supabase
+          .from('bag_items')
+          .delete()
+          .eq('user_id', activeDbUserId)
+          .eq('variant_id', secondId);
+      } else if ((type === 'digital' || type === 'print_addon') && isUuid(firstId)) {
+        void supabase
+          .from('bag_items')
+          .delete()
+          .eq('user_id', activeDbUserId)
+          .eq('item_type', type)
+          .eq('pattern_id', firstId);
+      }
+    },
+    [activeDbUserId]
+  );
+
+  const updateQuantity = useCallback(
+    (id: string, quantity: number) => {
+      const clamped = Math.max(1, Math.min(20, quantity));
+      setBagState((prev) => ({
+        userId: prev.userId,
+        items: prev.items.map((item) =>
+          item.id === id && item.type !== 'digital' ? { ...item, quantity: clamped } : item
+        ),
+      }));
+
+      if (!activeDbUserId || !isSupabaseConfigured()) return;
+      const supabase = createClient();
+      const [type, firstId, secondId] = id.split(':');
+
+      if (type === 'physical' && isUuid(secondId)) {
+        void supabase
+          .from('bag_items')
+          .update({ quantity: clamped })
+          .eq('user_id', activeDbUserId)
+          .eq('variant_id', secondId);
+      } else if (type === 'print_addon' && isUuid(firstId)) {
+        void supabase
+          .from('bag_items')
+          .update({ quantity: clamped })
+          .eq('user_id', activeDbUserId)
+          .eq('item_type', 'print_addon')
+          .eq('pattern_id', firstId);
+      }
+    },
+    [activeDbUserId]
+  );
 
   const clearBag = useCallback(() => {
-    writeBag(EMPTY_BAG);
-  }, []);
+    setBagState({ userId: activeDbUserId, items: EMPTY_BAG });
+    if (!activeDbUserId || !isSupabaseConfigured()) return;
+    const supabase = createClient();
+    void supabase.from('bag_items').delete().eq('user_id', activeDbUserId);
+  }, [activeDbUserId]);
 
   const summary = useMemo(() => {
     const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);

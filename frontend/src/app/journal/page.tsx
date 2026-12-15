@@ -4,7 +4,7 @@ import { Container } from '@/components/layout/Container';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { CardGridSkeleton } from '@/components/ui/Skeleton';
 import { JournalCatalogClient } from '@/components/features/journal/JournalCatalogClient';
-import { getPosts } from '@/lib/data';
+import { getPosts } from '@/lib/supabase/serverCatalog';
 
 export const metadata: Metadata = {
   title: 'Industry Journal',

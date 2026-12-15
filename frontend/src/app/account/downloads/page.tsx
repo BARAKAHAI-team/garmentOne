@@ -48,8 +48,12 @@ export default function AccountDownloadsPage() {
         return;
       }
       setEntitlements((prev) => prev.map((e) => (e.id === updated.id ? updated : e)));
-      // TODO(integration): Open signed R2 URL returned by backend.
-      showToast(`Prepared ${ent.title} (${ent.formats.join(', ')}) for download.`);
+      if (updated.downloadUrl) {
+        window.open(updated.downloadUrl, '_blank', 'noopener,noreferrer');
+        showToast(`Downloading ${ent.title}.`);
+      } else {
+        showToast(`Recorded download for ${ent.title}. Upload source files in Admin > Patterns.`);
+      }
     } catch {
       showToast('Download failed. Try again.');
     } finally {

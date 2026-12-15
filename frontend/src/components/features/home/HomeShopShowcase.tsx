@@ -12,7 +12,7 @@ export function HomeShopShowcase({ initialProducts }: { initialProducts: Product
     let active = true;
     getProducts({ sort: 'featured' })
       .then((list) => {
-        if (active && list.length > 0) {
+        if (active) {
           setProducts(list.slice(0, 3));
         }
       })

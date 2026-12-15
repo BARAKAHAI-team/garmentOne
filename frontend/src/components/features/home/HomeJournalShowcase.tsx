@@ -12,7 +12,7 @@ export function HomeJournalShowcase({ initialPosts }: { initialPosts: Post[] }) 
     let active = true;
     getPosts()
       .then((list) => {
-        if (active && list.length > 0) {
+        if (active) {
           setPosts(list.slice(0, 3));
         }
       })

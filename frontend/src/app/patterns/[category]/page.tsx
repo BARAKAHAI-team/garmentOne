@@ -5,7 +5,7 @@ import { Container } from '@/components/layout/Container';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { CardGridSkeleton } from '@/components/ui/Skeleton';
 import { PatternCatalogClient } from '@/components/features/pattern/PatternCatalogClient';
-import { getPatternCategories, getPatterns } from '@/lib/data';
+import { getPatternCategories, getPatterns } from '@/lib/supabase/serverCatalog';
 import type { PatternCategorySlug } from '@/types';
 
 export async function generateMetadata({

@@ -2,28 +2,24 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { ArrowRight, Database, Newspaper, Package, Plus, Scissors } from 'lucide-react';
+import { ArrowRight, Newspaper, Package, Plus, Scissors } from 'lucide-react';
 import { Button, buttonClasses } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Price';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ErrorState } from '@/components/ui/StateViews';
 import { useAuth } from '@/context/AuthProvider';
-import { useToast } from '@/context/ToastProvider';
 import {
   getAdminDashboardStats,
-  seedStarterCatalogToSupabase,
   type AdminDashboardStats,
 } from '@/lib/supabase/adminData';
 import { formatDate, formatINR } from '@/lib/format';
 
 export default function AdminDashboardPage() {
   const { user } = useAuth();
-  const { showToast } = useToast();
 
   const [stats, setStats] = useState<AdminDashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [seeding, setSeeding] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -47,21 +43,6 @@ export default function AdminDashboardPage() {
       cancelled = true;
     };
   }, [reloadKey]);
-
-  const handleSeed = async () => {
-    setSeeding(true);
-    try {
-      const result = await seedStarterCatalogToSupabase();
-      showToast(
-        `Imported ${result.patterns} patterns, ${result.products} products and ${result.posts} posts to Supabase.`
-      );
-      setReloadKey((k) => k + 1);
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Seed import failed.');
-    } finally {
-      setSeeding(false);
-    }
-  };
 
   const isEmptyCatalog =
     stats &&
@@ -117,22 +98,9 @@ export default function AdminDashboardPage() {
           )}
 
           {isEmptyCatalog && (
-            <div className="rounded-[6px] border border-notice-border bg-cream-warm p-5 shadow-[var(--shadow-card)]">
-              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                <div>
-                  <h2 className="flex items-center gap-2 text-[16px] font-extrabold text-ink">
-                    <Database className="h-4 w-4 text-gold-text" strokeWidth={1.7} aria-hidden="true" />
-                    Import starter catalog into Supabase
-                  </h2>
-                  <p className="mt-1 text-[13px] text-muted">
-                    Your Supabase tables are empty. Import the 12 patterns, 9 clothing products and 6 journal posts so you can edit or replace them immediately.
-                  </p>
-                </div>
-                <Button variant="primary" size="sm" disabled={seeding} onClick={handleSeed}>
-                  {seeding ? 'Importing...' : 'Import starter data'}
-                </Button>
-              </div>
-            </div>
+            <Notice>
+              <strong>No catalog items yet:</strong> Add patterns, products and journal posts from the sidebar, or run <code>supabase/seed.sql</code> in Supabase SQL Editor.
+            </Notice>
           )}
 
           {/* Metric cards */}
