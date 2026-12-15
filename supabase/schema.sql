@@ -653,6 +653,10 @@ create policy "order_items_select_own_or_admin" on public.order_items
     )
   );
 
+drop policy if exists "order_items_admin_write" on public.order_items;
+create policy "order_items_admin_write" on public.order_items
+  for all using (public.is_admin()) with check (public.is_admin());
+
 drop policy if exists "shipments_select_own_or_admin" on public.shipments;
 create policy "shipments_select_own_or_admin" on public.shipments
   for select using (
@@ -661,6 +665,10 @@ create policy "shipments_select_own_or_admin" on public.shipments
       where o.id = order_id and (o.user_id = auth.uid() or public.is_admin())
     )
   );
+
+drop policy if exists "shipments_admin_write" on public.shipments;
+create policy "shipments_admin_write" on public.shipments
+  for all using (public.is_admin()) with check (public.is_admin());
 
 -- Entitlements & Download Logs (read own; mutations via backend service_role or admin)
 drop policy if exists "entitlements_select_own_or_admin" on public.entitlements;
@@ -764,11 +772,47 @@ create policy "job_attachments_storage_own" on storage.objects
     and (auth.uid()::text = (storage.foldername(name))[1] or public.is_admin())
   );
 
--- Note: 'pattern-files' has no public/user storage policy; backend generates
--- short-lived signed URLs via service_role only after verifying entitlements.
+-- Private pattern-files: admin CRUD & signed URLs in /admin/patterns
+-- Customers never get direct bucket policies; backend issues short-lived signed URLs via service_role.
+drop policy if exists "pattern_files_admin_storage" on storage.objects;
+create policy "pattern_files_admin_storage" on storage.objects
+  for all using (bucket_id = 'pattern-files' and public.is_admin())
+  with check (bucket_id = 'pattern-files' and public.is_admin());
 
 -- -----------------------------------------------------------------------------
--- 13. Initial Seed Data: Pattern Categories
+-- 13. Backfill Existing Users & Promote Admin Profile
+-- -----------------------------------------------------------------------------
+insert into public.profiles (id, full_name, email, phone, auth_provider, role, avatar_url)
+select
+  u.id,
+  coalesce(
+    u.raw_user_meta_data ->> 'full_name',
+    u.raw_user_meta_data ->> 'name',
+    split_part(coalesce(u.email, ''), '@', 1),
+    ''
+  ),
+  coalesce(u.email, ''),
+  coalesce(u.phone, u.raw_user_meta_data ->> 'phone', ''),
+  case
+    when (u.raw_app_meta_data ->> 'provider') = 'google' then 'google'
+    when (u.raw_app_meta_data ->> 'provider') = 'phone' then 'phone'
+    else 'email'
+  end,
+  case
+    when lower(coalesce(u.email, '')) = 'iammusharraf11@gmail.com' then 'admin'
+    else 'user'
+  end,
+  u.raw_user_meta_data ->> 'avatar_url'
+from auth.users u
+on conflict (id) do nothing;
+
+update public.profiles
+set role = 'admin'
+where lower(email) = 'iammusharraf11@gmail.com'
+  and role <> 'admin';
+
+-- -----------------------------------------------------------------------------
+-- 14. Initial Seed Data: Pattern Categories
 -- -----------------------------------------------------------------------------
 insert into public.pattern_categories (slug, name, description, illustration, sort_order)
 values
