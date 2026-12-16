@@ -215,7 +215,7 @@ export function PatternDrawing() {
             <text
               x="174"
               y="4"
-              fill="var(--text-on-dark-subtle)"
+              fill="var(--text-on-dark-muted)"
               fontSize="12"
               className="tabular-nums"
             >

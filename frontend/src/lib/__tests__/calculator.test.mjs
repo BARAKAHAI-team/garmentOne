@@ -75,4 +75,19 @@ describe('calculateFabricEstimate', () => {
     assert.equal(est.totalCostRounded, 0);
     assert.equal(est.costPerPiece, 0);
   });
+
+  it('verifies all standard garment presets sum cleanly in woven and knit modes', () => {
+    const presets = [
+      { fabricType: 'woven', qty: 300, consumption: 2.4, wastagePercent: 5, rate: 160 },
+      { fabricType: 'woven', qty: 750, consumption: 1.35, wastagePercent: 6, rate: 210 },
+      { fabricType: 'knit', qty: 600, consumption: 0.62, wastagePercent: 8, rate: 440 },
+    ];
+
+    for (const preset of presets) {
+      const est = calculateFabricEstimate(preset);
+      assert.equal(Number((est.netDisplay + est.wastageDisplay).toFixed(2)), est.totalDisplay);
+      assert.ok(Number.isFinite(est.totalCostRounded) && est.totalCostRounded > 0);
+      assert.ok(Number.isFinite(est.costPerPiece) && est.costPerPiece > 0);
+    }
+  });
 });

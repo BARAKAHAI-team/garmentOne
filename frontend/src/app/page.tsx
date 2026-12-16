@@ -65,12 +65,7 @@ export default async function HomePage() {
     <>
       {/* 1. The Cutting Table Hero */}
       <section className="relative overflow-x-clip bg-ink pt-[56px] pb-[64px] text-on-dark md:pt-[96px] md:pb-[72px]">
-        <div
-          aria-hidden="true"
-          className="bg-cutting-mat-hero pointer-events-none absolute inset-y-0 right-0 hidden w-[56%] lg:block"
-        />
-
-        <Container className="relative">
+        <Container>
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-stretch lg:gap-6">
             <div className="flex flex-col justify-between lg:col-span-6">
               <div>
