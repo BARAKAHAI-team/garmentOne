@@ -25,7 +25,7 @@ export function Logo({ className }: LogoProps) {
         sizes="(max-width: 768px) 180px, 224px"
         quality={95}
         priority
-        className="h-[34px] w-auto object-contain md:h-[40px]"
+        className="h-[30px] w-auto object-contain sm:h-[34px] md:h-[40px]"
       />
     </Link>
   );

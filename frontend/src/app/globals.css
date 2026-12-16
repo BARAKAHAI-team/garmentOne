@@ -199,18 +199,6 @@
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* Cutting-mat grid used exclusively behind the hero drawing column */
-.bg-cutting-mat-hero {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
-    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
-  -webkit-mask-image: radial-gradient(ellipse 75% 78% at 58% 50%, #000 35%, transparent 100%);
-  mask-image: radial-gradient(ellipse 75% 78% at 58% 50%, #000 35%, transparent 100%);
-}
-
 /* CSS-only hero load sequence & floating layer motion */
 @keyframes g1-cutline-draw {
   from {

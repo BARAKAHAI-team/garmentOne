@@ -222,9 +222,9 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
             </div>
 
             <div className="relative flex h-6 items-center">
-              <div className="pointer-events-none h-[2px] w-full bg-line" />
+              <div className="pointer-events-none absolute left-0 right-0 top-1/2 h-[2px] -translate-y-1/2 bg-line" />
               <div
-                className="pointer-events-none absolute left-0 h-[2px] bg-gold"
+                className="pointer-events-none absolute left-0 top-1/2 h-[2px] -translate-y-1/2 bg-gold"
                 style={{ width: `${qtyPct}%` }}
               />
               <input
@@ -283,9 +283,9 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
             </div>
 
             <div className="relative flex h-6 items-center">
-              <div className="pointer-events-none h-[2px] w-full bg-line" />
+              <div className="pointer-events-none absolute left-0 right-0 top-1/2 h-[2px] -translate-y-1/2 bg-line" />
               <div
-                className="pointer-events-none absolute left-0 h-[2px] bg-gold"
+                className="pointer-events-none absolute left-0 top-1/2 h-[2px] -translate-y-1/2 bg-gold"
                 style={{ width: `${consPct}%` }}
               />
               <input
@@ -346,9 +346,9 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
 
               {!compact && (
                 <div className="relative flex h-6 items-center">
-                  <div className="pointer-events-none h-[2px] w-full bg-line" />
+                  <div className="pointer-events-none absolute left-0 right-0 top-1/2 h-[2px] -translate-y-1/2 bg-line" />
                   <div
-                    className="pointer-events-none absolute left-0 h-[2px] bg-gold"
+                    className="pointer-events-none absolute left-0 top-1/2 h-[2px] -translate-y-1/2 bg-gold"
                     style={{ width: `${wastePct}%` }}
                   />
                   <input
