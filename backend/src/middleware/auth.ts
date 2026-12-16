@@ -22,3 +22,30 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     next(err);
   }
 }
+
+const DEFAULT_ADMIN_EMAILS = ['iammusharraf11@gmail.com'];
+
+/** Requires authenticated user with admin role in `profiles` or configured admin email. */
+export async function requireAdmin(req: Request, res: Response, next: NextFunction) {
+  await requireAuth(req, res, async (err?: unknown) => {
+    if (err) return next(err);
+    if (!req.user) return;
+    try {
+      const email = req.user.email?.trim().toLowerCase() ?? '';
+      if (DEFAULT_ADMIN_EMAILS.includes(email)) {
+        return next();
+      }
+      const { data } = await getSupabaseAdmin()
+        .from('profiles')
+        .select('role')
+        .eq('id', req.user.id)
+        .maybeSingle();
+      if (data?.role === 'admin') {
+        return next();
+      }
+      return res.status(403).json({ error: 'Admin access required' });
+    } catch (adminErr) {
+      next(adminErr);
+    }
+  });
+}
