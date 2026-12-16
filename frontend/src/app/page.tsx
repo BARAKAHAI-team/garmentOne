@@ -8,6 +8,7 @@ import { PatternDrawing } from '@/components/graphics/PatternDrawing';
 import { HomePatternShowcase } from '@/components/features/home/HomePatternShowcase';
 import { HomeShopShowcase } from '@/components/features/home/HomeShopShowcase';
 import { HomeJournalShowcase } from '@/components/features/home/HomeJournalShowcase';
+import { LandingChatbot } from '@/components/features/home/LandingChatbot';
 import { FabricCalculator } from '@/components/features/calculator/FabricCalculator';
 import {
   getPatternCategories,
@@ -191,6 +192,8 @@ export default async function HomePage() {
           <HomeJournalShowcase initialPosts={latestPosts} />
         </div>
       </Section>
+
+      <LandingChatbot />
     </>
   );
 }
