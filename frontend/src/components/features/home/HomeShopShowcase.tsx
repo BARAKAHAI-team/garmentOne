@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { ProductCard } from '@/components/features/shop/ProductCard';
+import { Reveal } from '@/components/ui/Reveal';
 import { getProducts } from '@/lib/data';
 import type { Product } from '@/types';
 
@@ -24,8 +25,10 @@ export function HomeShopShowcase({ initialProducts }: { initialProducts: Product
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {products.map((product) => (
-        <ProductCard key={product.id} product={product} />
+      {products.map((product, idx) => (
+        <Reveal key={product.id} delayMs={idx * 80}>
+          <ProductCard product={product} />
+        </Reveal>
       ))}
     </div>
   );

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Container, Section } from '@/components/layout/Container';
 import { buttonClasses } from '@/components/ui/Button';
 import { SectionHeading } from '@/components/ui/SectionHeading';
+import { Reveal } from '@/components/ui/Reveal';
 import { PatternDrawing } from '@/components/graphics/PatternDrawing';
 import { HomePatternShowcase } from '@/components/features/home/HomePatternShowcase';
 import { HomeShopShowcase } from '@/components/features/home/HomeShopShowcase';
@@ -63,22 +64,22 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* 1. The Cutting Table Hero */}
-      <section className="relative overflow-x-clip bg-ink pt-[56px] pb-[64px] text-on-dark md:pt-[96px] md:pb-[72px]">
+      {/* 1. The Cutting Table Hero — calibrated to fit cleanly within calc(100svh - 72px) above the fold */}
+      <section className="relative overflow-x-clip bg-ink py-8 text-on-dark lg:flex lg:min-h-[calc(100svh-72px)] lg:items-center lg:py-8">
         <Container>
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-stretch lg:gap-6">
-            <div className="flex flex-col justify-between lg:col-span-6">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch lg:gap-6">
+            <div className="flex flex-col justify-between gap-6 lg:col-span-6 lg:py-1">
               <div>
                 <h1 className="font-display-hero text-on-dark">
                   <span className="animate-g1-hero-line-1 block">From pattern</span>
                   <span className="animate-g1-hero-line-2 block">to production.</span>
                 </h1>
 
-                <p className="mt-6 max-w-[52ch] text-[19px] leading-[1.5] text-on-dark-muted">
+                <p className="animate-g1-hero-sub mt-4 max-w-[52ch] text-[18px] leading-[1.5] text-on-dark-muted lg:text-[19px]">
                   Ready-to-cut blocks, woven and knit consumption costing, custom grading and studio apparel in one workspace.
                 </p>
 
-                <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-7">
+                <div className="animate-g1-hero-cta mt-6 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-7">
                   <Link
                     href="/patterns"
                     className={buttonClasses({
@@ -98,7 +99,7 @@ export default async function HomePage() {
                 </div>
               </div>
 
-              <dl className="mt-12 grid grid-cols-1 gap-5 border-t border-on-dark-line pt-6 sm:grid-cols-3 sm:gap-6 lg:mt-16">
+              <dl className="animate-g1-hero-specs grid grid-cols-1 gap-4 border-t border-on-dark-line pt-4 sm:grid-cols-3 sm:gap-6 lg:pt-5">
                 {HERO_SPECS.map((spec) => (
                   <div key={spec.label}>
                     <dt className="text-[13px] text-on-dark-muted">{spec.label}</dt>
@@ -124,18 +125,20 @@ export default async function HomePage() {
 
       {/* 3. Fabric Calculator Workbench (Inline header, single link inside tool panel) */}
       <Section tone="cream">
-        <h2 className="font-heading-section text-ink">
-          Fabric consumption and costing calculator
-        </h2>
-        <div className="mt-8">
-          <FabricCalculator compact />
-        </div>
+        <Reveal>
+          <h2 className="font-heading-section text-ink">
+            Fabric consumption and costing calculator
+          </h2>
+          <div className="mt-8">
+            <FabricCalculator compact />
+          </div>
+        </Reveal>
       </Section>
 
       {/* 4. Custom Job Orders (Continuous cream surface, no outer box-in-box, Archivo numerals 1-4) */}
       <Section tone="cream">
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-6">
+          <Reveal className="lg:col-span-6">
             <h2 className="font-heading-section text-ink">
               Need bespoke drafting or size grading?
             </h2>
@@ -153,21 +156,23 @@ export default async function HomePage() {
                 Track existing job
               </Link>
             </div>
-          </div>
+          </Reveal>
 
           <ol className="divide-y divide-line border-y border-line lg:col-span-6">
-            {JOB_STEPS.map((item) => (
-              <li
-                key={item.num}
-                className="grid grid-cols-12 items-baseline gap-4 py-5"
-              >
-                <span className="font-heading-line col-span-2 text-ink tabular-nums">
-                  {item.num}
-                </span>
-                <div className="col-span-10">
-                  <h3 className="text-[17px] font-semibold text-ink">{item.title}</h3>
-                  <p className="mt-1 text-[15px] leading-[1.55] text-muted">{item.detail}</p>
-                </div>
+            {JOB_STEPS.map((item, idx) => (
+              <li key={item.num}>
+                <Reveal
+                  delayMs={idx * 70}
+                  className="group grid grid-cols-12 items-baseline gap-4 py-5 transition-colors duration-150 hover:bg-paper/60"
+                >
+                  <span className="font-heading-line col-span-2 text-ink tabular-nums transition-colors duration-150 group-hover:text-gold-text">
+                    {item.num}
+                  </span>
+                  <div className="col-span-10">
+                    <h3 className="text-[17px] font-semibold text-ink">{item.title}</h3>
+                    <p className="mt-1 text-[15px] leading-[1.55] text-muted">{item.detail}</p>
+                  </div>
+                </Reveal>
               </li>
             ))}
           </ol>
@@ -176,12 +181,14 @@ export default async function HomePage() {
 
       {/* 5. From the Shop (Split header + white cards) */}
       <Section tone="cream">
-        <SectionHeading
-          title="Studio essentials and finished garments"
-          description="Combed ring-spun tees, Oxford shirting, cotton kurtas and cutting-room workwear."
-          actionLabel="View all products"
-          actionHref="/shop"
-        />
+        <Reveal>
+          <SectionHeading
+            title="Studio essentials and finished garments"
+            description="Combed ring-spun tees, Oxford shirting, cotton kurtas and cutting-room workwear."
+            actionLabel="View all products"
+            actionHref="/shop"
+          />
+        </Reveal>
 
         <div className="mt-10">
           <HomeShopShowcase initialProducts={featuredProducts} />

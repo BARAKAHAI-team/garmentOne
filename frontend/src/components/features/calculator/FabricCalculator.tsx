@@ -224,7 +224,7 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
             <div className="relative flex h-6 items-center">
               <div className="pointer-events-none absolute left-0 right-0 top-1/2 h-[2px] -translate-y-1/2 bg-line" />
               <div
-                className="pointer-events-none absolute left-0 top-1/2 h-[2px] -translate-y-1/2 bg-gold"
+                className="pointer-events-none absolute left-0 top-1/2 h-[2px] -translate-y-1/2 bg-gold transition-[width] duration-200 ease-out"
                 style={{ width: `${qtyPct}%` }}
               />
               <input
@@ -285,7 +285,7 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
             <div className="relative flex h-6 items-center">
               <div className="pointer-events-none absolute left-0 right-0 top-1/2 h-[2px] -translate-y-1/2 bg-line" />
               <div
-                className="pointer-events-none absolute left-0 top-1/2 h-[2px] -translate-y-1/2 bg-gold"
+                className="pointer-events-none absolute left-0 top-1/2 h-[2px] -translate-y-1/2 bg-gold transition-[width] duration-200 ease-out"
                 style={{ width: `${consPct}%` }}
               />
               <input
@@ -348,7 +348,7 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
                 <div className="relative flex h-6 items-center">
                   <div className="pointer-events-none absolute left-0 right-0 top-1/2 h-[2px] -translate-y-1/2 bg-line" />
                   <div
-                    className="pointer-events-none absolute left-0 top-1/2 h-[2px] -translate-y-1/2 bg-gold"
+                    className="pointer-events-none absolute left-0 top-1/2 h-[2px] -translate-y-1/2 bg-gold transition-[width] duration-200 ease-out"
                     style={{ width: `${wastePct}%` }}
                   />
                   <input
@@ -438,7 +438,10 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
         >
           <div>
             <p className="text-[14px] font-medium text-muted">Total fabric required</p>
-            <p className="font-heading-section mt-2 text-ink tabular-nums">
+            <p
+              key={`${activePreset}-${fabricType}`}
+              className="font-heading-section animate-g1-panel-in mt-2 text-ink tabular-nums"
+            >
               {formatMeasurement(estimate.totalDisplay, estimate.unit)}
             </p>
 

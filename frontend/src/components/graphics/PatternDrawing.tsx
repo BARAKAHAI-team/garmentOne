@@ -35,7 +35,7 @@ export function PatternDrawing() {
         <svg
           viewBox="112 24 448 476"
           preserveAspectRatio="xMinYMid meet"
-          className="block h-auto max-h-[min(72svh,640px)] w-full overflow-visible"
+          className="block h-auto max-h-[min(56svh,460px)] w-full overflow-visible lg:max-h-[min(calc(100svh-196px),540px)]"
         >
           {/* Layer 1: Graded size nest (S, M, L, XL from per-point grade vectors) */}
           <g className="transition-opacity duration-200" opacity={gradingOn ? 1 : 0}>
@@ -65,16 +65,18 @@ export function PatternDrawing() {
           </g>
 
           {/* Layer 2: Precomputed 1.0 cm seam allowance offset */}
-          <path
-            d={PATTERN_F04.seamAllowancePath}
-            fill="none"
-            stroke="var(--text-on-dark)"
-            strokeOpacity={seamOn ? 0.55 : 0}
-            strokeWidth="1"
-            strokeDasharray="6 4"
-            vectorEffect="non-scaling-stroke"
-            className="transition-opacity duration-200"
-          />
+          <g className="animate-g1-marks">
+            <path
+              d={PATTERN_F04.seamAllowancePath}
+              fill="none"
+              stroke="var(--text-on-dark)"
+              strokeOpacity={seamOn ? 0.55 : 0}
+              strokeWidth="1"
+              strokeDasharray="6 4"
+              vectorEffect="non-scaling-stroke"
+              className="transition-opacity duration-200"
+            />
+          </g>
 
           {/* Base block: Shirt Front F04 cutting line (continuous closed path via pathLength=1) */}
           <path
@@ -132,15 +134,19 @@ export function PatternDrawing() {
                 y1={PATTERN_F04.grainline.y1}
                 x2={PATTERN_F04.grainline.x}
                 y2={PATTERN_F04.grainline.y2}
+                pathLength={1}
                 vectorEffect="non-scaling-stroke"
+                className="animate-g1-grainline"
               />
               <polyline
                 points={`${PATTERN_F04.grainline.x - 5},${PATTERN_F04.grainline.y1 + 9} ${PATTERN_F04.grainline.x},${PATTERN_F04.grainline.y1} ${PATTERN_F04.grainline.x + 5},${PATTERN_F04.grainline.y1 + 9}`}
                 vectorEffect="non-scaling-stroke"
+                className="animate-g1-marks"
               />
               <polyline
                 points={`${PATTERN_F04.grainline.x - 5},${PATTERN_F04.grainline.y2 - 9} ${PATTERN_F04.grainline.x},${PATTERN_F04.grainline.y2} ${PATTERN_F04.grainline.x + 5},${PATTERN_F04.grainline.y2 - 9}`}
                 vectorEffect="non-scaling-stroke"
+                className="animate-g1-marks"
               />
             </g>
             <text
@@ -150,20 +156,23 @@ export function PatternDrawing() {
               fontSize="13"
               textAnchor="middle"
               transform={`rotate(-90 ${PATTERN_F04.grainline.x - 9} ${(PATTERN_F04.grainline.y1 + PATTERN_F04.grainline.y2) / 2})`}
+              className="animate-g1-marks"
             >
               Grainline
             </text>
 
-            {PATTERN_F04.notches.map((notch) => (
-              <path
-                key={notch.label}
-                d={notch.d}
-                fill="none"
-                stroke="var(--gold-500)"
-                strokeWidth="1.5"
-                vectorEffect="non-scaling-stroke"
-              />
-            ))}
+            <g className="animate-g1-marks">
+              {PATTERN_F04.notches.map((notch) => (
+                <path
+                  key={notch.label}
+                  d={notch.d}
+                  fill="none"
+                  stroke="var(--gold-500)"
+                  strokeWidth="1.5"
+                  vectorEffect="non-scaling-stroke"
+                />
+              ))}
+            </g>
           </g>
 
           {/* Direct piece annotations */}
@@ -225,8 +234,8 @@ export function PatternDrawing() {
         </svg>
       </div>
 
-      {/* Interactive toggles directly below drawing (24px gap), aligned to left column edge, live caption on same row */}
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 pt-1">
+      {/* Interactive toggles directly below drawing (16px gap), aligned to left column edge, live caption on same row */}
+      <div className="animate-g1-hero-cta mt-4 flex flex-wrap items-center justify-between gap-3 pt-1">
         <div
           className="inline-flex flex-wrap gap-1.5"
           role="group"
@@ -245,7 +254,7 @@ export function PatternDrawing() {
               aria-pressed={btn.pressed}
               onClick={() => toggleLayer(btn.id)}
               className={cn(
-                'min-h-[44px] rounded-[6px] border px-3.5 text-[13px] font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
+                'min-h-[40px] rounded-[6px] border px-3.5 text-[13px] font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
                 btn.pressed
                   ? 'border-gold bg-ink-soft text-on-dark'
                   : 'border-on-dark-line bg-transparent text-on-dark-muted hover:border-on-dark-muted hover:text-on-dark'

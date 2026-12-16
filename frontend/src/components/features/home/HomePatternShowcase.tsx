@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PatternCard } from '@/components/features/pattern/PatternCard';
 import { PatternBlockDrawing } from '@/components/graphics/PatternBlockDrawing';
+import { Reveal } from '@/components/ui/Reveal';
 import { getPatternCategories, getPatterns } from '@/lib/data';
 import { formatSizeRange } from '@/lib/format';
 import { cn } from '@/lib/cn';
@@ -85,7 +86,7 @@ export function HomePatternShowcase({
     <div className="space-y-16 md:space-y-20">
       {/* §5 Garment-line index: sticky left intro clearing header (72px + 24px) + hairline rows */}
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-        <div className="lg:col-span-4 lg:sticky lg:top-[96px] lg:self-start">
+        <Reveal className="lg:col-span-4 lg:sticky lg:top-[96px] lg:self-start">
           <h2 className="font-heading-section text-ink">
             Production blocks by garment line
           </h2>
@@ -100,42 +101,43 @@ export function HomePatternShowcase({
               View full catalog
             </Link>
           </div>
-        </div>
+        </Reveal>
 
         <div className="lg:col-span-8">
           <div className="divide-y divide-line border-y border-line">
-            {categories.map((cat) => {
+            {categories.map((cat, idx) => {
               const stat = lineStats.get(cat.slug);
               return (
-                <Link
-                  key={cat.slug}
-                  href={`/patterns/${cat.slug}`}
-                  className="group flex items-center justify-between gap-6 px-3 py-6 transition-colors duration-150 hover:bg-paper focus-visible:bg-paper focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-gold sm:px-5"
-                >
-                  <div className="min-w-0 flex-1">
-                    <h3 className="font-heading-line inline-block text-ink underline decoration-transparent decoration-2 underline-offset-[6px] transition-colors duration-150 group-hover:decoration-gold group-focus-visible:decoration-gold">
-                      {cat.name}
-                    </h3>
-                    <p className="mt-2 max-w-xl text-[15px] leading-[1.6] text-muted">
-                      {cat.description}
-                    </p>
-                    {stat && stat.count > 0 && (
-                      <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-muted tabular-nums">
-                        <span className="font-medium text-ink">
-                          {stat.count} {stat.count === 1 ? 'block' : 'blocks'}
-                        </span>
-                        {stat.sizeSummary && <span>{stat.sizeSummary}</span>}
-                      </div>
-                    )}
-                  </div>
+                <Reveal key={cat.slug} delayMs={idx * 65}>
+                  <Link
+                    href={`/patterns/${cat.slug}`}
+                    className="group flex items-center justify-between gap-6 px-3 py-6 transition-colors duration-150 hover:bg-paper focus-visible:bg-paper focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-gold sm:px-5"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-heading-line inline-block text-ink underline decoration-transparent decoration-2 underline-offset-[6px] transition-colors duration-150 group-hover:decoration-gold group-focus-visible:decoration-gold">
+                        {cat.name}
+                      </h3>
+                      <p className="mt-2 max-w-xl text-[15px] leading-[1.6] text-muted">
+                        {cat.description}
+                      </p>
+                      {stat && stat.count > 0 && (
+                        <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-muted tabular-nums">
+                          <span className="font-medium text-ink">
+                            {stat.count} {stat.count === 1 ? 'block' : 'blocks'}
+                          </span>
+                          {stat.sizeSummary && <span>{stat.sizeSummary}</span>}
+                        </div>
+                      )}
+                    </div>
 
-                  <div className="shrink-0 text-ink transition-colors duration-150 group-hover:text-gold group-focus-visible:text-gold">
-                    <PatternBlockDrawing
-                      type={cat.illustration}
-                      className="h-20 w-20 sm:h-24 sm:w-24"
-                    />
-                  </div>
-                </Link>
+                    <div className="shrink-0 text-ink transition-all duration-200 ease-out group-hover:scale-105 group-hover:text-gold group-focus-visible:text-gold">
+                      <PatternBlockDrawing
+                        type={cat.illustration}
+                        className="h-20 w-20 sm:h-24 sm:w-24"
+                      />
+                    </div>
+                  </Link>
+                </Reveal>
               );
             })}
           </div>
@@ -188,11 +190,14 @@ export function HomePatternShowcase({
         </div>
 
         <div
+          key={selectedTab}
           role="tabpanel"
-          className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
+          className="animate-g1-tab-in mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
         >
-          {displayedPatterns.map((pattern) => (
-            <PatternCard key={pattern.id} pattern={pattern} />
+          {displayedPatterns.map((pattern, idx) => (
+            <Reveal key={pattern.id} delayMs={idx * 65}>
+              <PatternCard pattern={pattern} />
+            </Reveal>
           ))}
         </div>
       </div>

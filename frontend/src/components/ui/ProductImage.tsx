@@ -33,7 +33,7 @@ export function ProductImage({
           fill
           sizes={sizes}
           priority={priority}
-          className="object-cover"
+          className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
         />
       </div>
     );
@@ -47,7 +47,10 @@ export function ProductImage({
         className
       )}
     >
-      <PatternBlockDrawing type={type} className="h-28 w-28" />
+      <PatternBlockDrawing
+        type={type}
+        className="h-28 w-28 transition-transform duration-300 ease-out group-hover:scale-105"
+      />
     </div>
   );
 }

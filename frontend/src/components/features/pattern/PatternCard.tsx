@@ -94,7 +94,7 @@ export function PatternCard({ pattern }: { pattern: Pattern }) {
       <div className="relative aspect-[4/5] w-full overflow-hidden rounded-none border-b border-line bg-cream">
         <Link
           href={href}
-          className="flex h-full w-full items-center justify-center p-6 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-gold"
+          className="group/preview flex h-full w-full items-center justify-center p-6 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-gold"
         >
           {isUploadedRemoteImage(pattern.image) ? (
             <Image
@@ -102,12 +102,12 @@ export function PatternCard({ pattern }: { pattern: Pattern }) {
               alt={pattern.title}
               fill
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-              className="object-cover"
+              className="object-cover transition-transform duration-300 ease-out group-hover/preview:scale-[1.03]"
             />
           ) : (
             <PatternBlockDrawing
               type={drawingKind}
-              className="h-auto w-[70%] text-ink"
+              className="h-auto w-[70%] text-ink transition-transform duration-300 ease-out group-hover/preview:scale-[1.04]"
             />
           )}
         </Link>
