@@ -284,7 +284,7 @@ export class CalculatorStore {
     const sb = getSupabaseAdmin();
     const { data, error } = await sb
       .from('calc_garment_versions')
-      .select('id, garment_id, version_no, definition, definition_hash, calc_garments!inner(slug, name)')
+      .select('id, garment_id, version_no, definition, definition_hash')
       .eq('id', versionId)
       .maybeSingle();
 
@@ -301,17 +301,13 @@ export class CalculatorStore {
       return this.memVersionsById.get(versionId) ?? null;
     }
 
-    const garmentRaw = Array.isArray(data.calc_garments)
-      ? data.calc_garments[0]
-      : data.calc_garments;
-    const garment = garmentRaw as { slug: string; name: string };
     const def = data.definition as GarmentDefinition;
 
     return {
       garmentId: String(data.garment_id),
       versionId: String(data.id),
-      slug: String(garment.slug),
-      name: String(garment.name),
+      slug: String(def.garment?.slug ?? 'garment'),
+      name: String(def.garment?.name ?? 'Garment'),
       versionNo: Number(data.version_no),
       definition: {
         ...def,
