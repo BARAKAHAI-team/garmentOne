@@ -73,7 +73,7 @@ const JOB_STEPS = [
 
 const HERO_SPECS = [
   { label: 'Files', value: 'A0 and A4 PDF, AI, CDR, XLSX' },
-  { label: 'Print', value: 'Optional 90 GSM brown-sheet' },
+  { label: 'Print', value: 'Optional 90 GSM brown\u2011sheet' },
   { label: 'Costing', value: 'Woven and knit consumption' },
 ];
 

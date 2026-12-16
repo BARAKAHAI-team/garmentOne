@@ -62,7 +62,7 @@ export default function AccountWishlistPage() {
       price: product.price,
       quantity: 1,
       variantId: firstAvailable.id,
-      variantLabel: `Size ${firstAvailable.size} · ${firstAvailable.color}`,
+      variantLabel: `Size ${firstAvailable.size}, ${firstAvailable.color}`,
       illustration: product.illustration,
     });
     removeItem(item.id);

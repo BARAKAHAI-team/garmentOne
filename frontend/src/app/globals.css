@@ -194,7 +194,7 @@
 /* CSS-only hero load sequence & floating layer motion */
 @keyframes g1-cutline-draw {
   from {
-    stroke-dashoffset: var(--cutline-len, 1100);
+    stroke-dashoffset: 1;
   }
   to {
     stroke-dashoffset: 0;
@@ -263,8 +263,8 @@
 }
 
 .animate-g1-cutline {
-  stroke-dasharray: var(--cutline-len, 1100);
-  stroke-dashoffset: var(--cutline-len, 1100);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
   animation: g1-cutline-draw 1.2s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
 }
 

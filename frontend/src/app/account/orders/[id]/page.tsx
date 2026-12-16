@@ -95,7 +95,8 @@ export default function AccountOrderDetailPage() {
             Order {order.orderNumber}
           </h1>
           <p className="mt-1 text-[14px] text-muted">
-            Placed on {formatDate(order.createdAt)} · Status: <strong className="text-ink">{order.status}</strong>
+            Placed on {formatDate(order.createdAt)}, status:{' '}
+            <strong className="text-ink">{order.status}</strong>
           </p>
         </div>
       </div>
@@ -112,7 +113,7 @@ export default function AccountOrderDetailPage() {
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
               <h2 className="text-[15px] font-extrabold text-ink">
-                Shipment · {order.shipment.carrier}
+                Shipment ({order.shipment.carrier})
               </h2>
               <p className="mt-1 text-[14px] text-muted">
                 Tracking number:{' '}

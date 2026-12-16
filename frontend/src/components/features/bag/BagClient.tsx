@@ -74,7 +74,7 @@ export function BagClient() {
                       <div className="flex-1">
                         <p className="text-[15px] font-bold text-ink">{item.title}</p>
                         <p className="mt-0.5 text-[13px] text-muted">
-                          Digital download{item.formats?.length ? ` · ${item.formats.join(', ')}` : ''}
+                          Digital download{item.formats?.length ? ` (${item.formats.join(', ')})` : ''}
                         </p>
                         <button
                           type="button"

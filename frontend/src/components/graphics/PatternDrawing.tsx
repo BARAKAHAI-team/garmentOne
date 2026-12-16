@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type CSSProperties } from 'react';
+import { useState } from 'react';
 import { PATTERN_F04 } from './patternDrawingData';
 import { cn } from '@/lib/cn';
 
@@ -34,10 +34,6 @@ export function PatternDrawing() {
     }
     return grainOn ? LAYER_LABELS.grain : 'Grainline and notches hidden';
   })();
-
-  const cutlineStyle = {
-    '--cutline-len': String(PATTERN_F04.cutlineLength),
-  } as CSSProperties;
 
   return (
     <div className="relative">
@@ -93,14 +89,14 @@ export function PatternDrawing() {
             className="transition-opacity duration-200"
           />
 
-          {/* Base block: Shirt Front F04 cutting line (animates once via CSS stroke-dashoffset) */}
+          {/* Base block: Shirt Front F04 cutting line (continuous closed path via pathLength=1) */}
           <path
             d={PATTERN_F04.baseCutPath}
+            pathLength={1}
             fill="none"
             stroke="var(--gold-500)"
             strokeWidth="2"
             vectorEffect="non-scaling-stroke"
-            style={cutlineStyle}
             className="animate-g1-cutline"
           />
 

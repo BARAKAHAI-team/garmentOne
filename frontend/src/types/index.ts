@@ -97,6 +97,7 @@ export interface Post {
   readTimeMinutes: number;
   illustration: GarmentIllustrationType;
   image: string | null;
+  coverImage?: string;
   featured?: boolean;
   body: Array<
     | { type: 'heading'; text: string }

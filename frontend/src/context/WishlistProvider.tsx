@@ -20,10 +20,10 @@ function isUuid(v: string | undefined): v is string {
 }
 
 const CATEGORY_LABELS: Record<PatternCategorySlug, string> = {
-  mens: "Men's Wear",
-  womens: "Women's Wear",
-  kids: 'Kids & Babywear',
-  innerwear: 'Innerwear & Activewear',
+  mens: "Men's wear",
+  womens: "Women's wear",
+  kids: 'Kids and babywear',
+  innerwear: 'Innerwear and activewear',
 };
 
 function mapWishlistRow(row: Record<string, unknown>): WishlistItem | null {
@@ -40,7 +40,7 @@ function mapWishlistRow(row: Record<string, unknown>): WishlistItem | null {
       slug: String(pat.slug ?? ''),
       category: cat,
       title: String(pat.title ?? ''),
-      subtitle: `${CATEGORY_LABELS[cat] ?? cat} · ${formats.join(', ')}`,
+      subtitle: `${CATEGORY_LABELS[cat] ?? cat}, ${formats.join(', ')}`,
       price: Boolean(pat.is_free) ? 0 : Number(pat.price_inr ?? 0),
       isFree: Boolean(pat.is_free),
       illustration: (pat.illustration as GarmentIllustrationType) ?? 'shirt',

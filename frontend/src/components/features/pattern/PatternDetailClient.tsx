@@ -39,7 +39,7 @@ export function PatternDetailClient({ pattern }: { pattern: Pattern }) {
         slug: pattern.slug,
         category: pattern.category,
         title: pattern.title,
-        subtitle: `${pattern.categoryLabel} · ${pattern.formats.join(', ')}`,
+        subtitle: `${pattern.categoryLabel}, ${pattern.formats.join(', ')}`,
         price: pattern.price,
         isFree: pattern.isFree,
         illustration: pattern.illustration,

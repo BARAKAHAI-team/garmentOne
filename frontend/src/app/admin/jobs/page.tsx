@@ -137,8 +137,8 @@ export default function AdminJobsPage() {
                     {job.status}
                   </Badge>
                 </div>
-                <p className="mt-1 text-[13px] text-muted">
-                  {job.service} · {job.name} ({job.phone}) · {formatDate(job.createdAt)}
+                <p className="mt-1 text-[13px] text-muted tabular-nums">
+                  {job.service}, {job.name} ({job.phone}), {formatDate(job.createdAt)}
                 </p>
                 <p className="mt-1 line-clamp-2 text-[13px] text-ink">{job.description}</p>
               </div>
@@ -163,10 +163,10 @@ export default function AdminJobsPage() {
           <form onSubmit={handleSave} className="space-y-4">
             <div className="rounded-[6px] border border-line bg-cream p-4 text-[13px]">
               <p className="font-bold text-ink">
-                {editing.service} · {editing.name}
+                {editing.service}, {editing.name}
               </p>
-              <p className="text-muted">
-                {editing.phone} · {editing.email}
+              <p className="text-muted tabular-nums">
+                {editing.phone}, {editing.email}
               </p>
               <p className="mt-2 whitespace-pre-line text-ink">{editing.description}</p>
             </div>

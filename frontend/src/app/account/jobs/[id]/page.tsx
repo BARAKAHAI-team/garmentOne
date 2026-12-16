@@ -77,7 +77,7 @@ export default function AccountJobDetailPage() {
           {job.jobNumber}
         </h1>
         <p className="mt-1 text-[14px] text-muted">
-          {job.service} · Submitted {formatDate(job.createdAt)} · Status:{' '}
+          {job.service}, submitted {formatDate(job.createdAt)}, status:{' '}
           <strong className="text-ink">{job.status}</strong>
         </p>
       </div>

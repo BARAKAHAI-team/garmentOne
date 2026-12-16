@@ -270,8 +270,8 @@ export default function AdminJournalPage() {
                       {post.published ? 'Published' : 'Draft'}
                     </Badge>
                   </div>
-                  <p className="mt-0.5 text-[13px] text-muted">
-                    {post.category} · {formatDate(post.publishedAt)} · {post.author}
+                  <p className="mt-0.5 text-[13px] text-muted tabular-nums">
+                    {post.category}, {formatDate(post.publishedAt)}, {post.author}
                   </p>
                 </div>
               </div>

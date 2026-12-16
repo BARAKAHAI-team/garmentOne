@@ -892,10 +892,10 @@ where lower(email) = 'iammusharraf11@gmail.com'
 -- -----------------------------------------------------------------------------
 insert into public.pattern_categories (slug, name, description, illustration, sort_order)
 values
-  ('mens', 'Men''s Wear', 'Formal shirts, trousers, kurta blocks and utility outerwear.', 'shirt', 1),
-  ('womens', 'Women''s Wear', 'Kurtas, blouses, A-line dresses and pleated trouser blocks.', 'kurta', 2),
-  ('kids', 'Kids & Babywear', 'Graded children''s tops, rompers and school uniform blocks.', 'kids', 3),
-  ('innerwear', 'Innerwear & Activewear', 'Knit tees, track pants, vests and stretch activewear blocks.', 'activewear', 4)
+  ('mens', 'Men''s wear', 'Formal shirts, trousers, kurta blocks and utility outerwear.', 'shirt', 1),
+  ('womens', 'Women''s wear', 'Kurtas, blouses, A-line dresses and pleated trouser blocks.', 'kurta', 2),
+  ('kids', 'Kids and babywear', 'Graded children''s tops, rompers and school uniform blocks.', 'kids', 3),
+  ('innerwear', 'Innerwear and activewear', 'Knit tees, track pants, vests and stretch activewear blocks.', 'activewear', 4)
 on conflict (slug) do nothing;
 
 -- Reload PostgREST schema cache

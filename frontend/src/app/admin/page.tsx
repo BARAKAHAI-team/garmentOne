@@ -204,7 +204,7 @@ export default function AdminDashboardPage() {
                       <div>
                         <p className="font-bold text-ink">{j.jobNumber}</p>
                         <p className="text-[12px] text-muted">
-                          {j.service} · {j.name}
+                          {j.service}, {j.name}
                         </p>
                       </div>
                       <span className="font-bold text-gold-text">{j.status}</span>

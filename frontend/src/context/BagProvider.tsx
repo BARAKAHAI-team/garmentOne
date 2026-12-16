@@ -69,7 +69,7 @@ function mapBagRow(row: Record<string, unknown>): BagItem | null {
     price: Number(prod.price_inr ?? 0),
     quantity,
     variantId,
-    variantLabel: `Size ${String(variant.size)} · ${String(variant.color)}`,
+    variantLabel: `Size ${String(variant.size)}, ${String(variant.color)}`,
     illustration: (prod.illustration as GarmentIllustrationType) ?? 'tshirt',
   };
 }

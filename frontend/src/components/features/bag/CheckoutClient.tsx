@@ -228,8 +228,8 @@ function CheckoutContent() {
                           className="mt-1 h-4 w-4 accent-ink"
                         />
                         <div className="text-[14px]">
-                          <p className="font-bold text-ink">
-                            {addr.fullName} · {addr.phone}
+                          <p className="font-semibold text-ink tabular-nums">
+                            {addr.fullName}, {addr.phone}
                           </p>
                           <p className="mt-0.5 text-muted">
                             {addr.line1}

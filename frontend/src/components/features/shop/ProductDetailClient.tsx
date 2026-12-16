@@ -82,7 +82,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
         price: product.price,
         quantity,
         variantId: selectedVariant.id,
-        variantLabel: `Size ${selectedVariant.size} · ${selectedVariant.color}`,
+        variantLabel: `Size ${selectedVariant.size}, ${selectedVariant.color}`,
         illustration: product.illustration,
       });
     });

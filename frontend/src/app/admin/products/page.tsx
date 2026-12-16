@@ -325,8 +325,8 @@ export default function AdminProductsPage() {
                         {p.isActive ? 'Active' : 'Hidden'}
                       </Badge>
                     </div>
-                    <p className="mt-0.5 text-[13px] text-muted">
-                      {p.categoryLabel} · <strong className="text-ink">{formatINR(p.price)}</strong> ·{' '}
+                    <p className="mt-0.5 text-[13px] text-muted tabular-nums">
+                      {p.categoryLabel}, <strong className="text-ink">{formatINR(p.price)}</strong>,{' '}
                       {p.variants.length} variants ({totalStock} pcs in stock)
                     </p>
                   </div>

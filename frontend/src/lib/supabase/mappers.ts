@@ -21,10 +21,10 @@ import type {
 } from '@/types';
 
 const CATEGORY_LABELS: Record<PatternCategorySlug, string> = {
-  mens: "Men's Wear",
-  womens: "Women's Wear",
-  kids: 'Kids & Babywear',
-  innerwear: 'Innerwear & Activewear',
+  mens: "Men's wear",
+  womens: "Women's wear",
+  kids: 'Kids and babywear',
+  innerwear: 'Innerwear and activewear',
 };
 
 export function mapCategoryRow(row: Record<string, unknown>): PatternCategory {
@@ -122,6 +122,8 @@ export function mapProductRow(
 }
 
 export function mapPostRow(row: Record<string, unknown>): Post {
+  const rawCover = (row.image_url as string | null) ?? null;
+  const coverImage = rawCover && !rawCover.startsWith('/images/cat-') ? rawCover : undefined;
   return {
     id: String(row.id),
     slug: String(row.slug),
@@ -132,7 +134,8 @@ export function mapPostRow(row: Record<string, unknown>): Post {
     publishedAt: String(row.published_at ?? row.created_at ?? '').slice(0, 10),
     readTimeMinutes: Number(row.read_time_minutes ?? 4),
     illustration: (row.illustration as GarmentIllustrationType) ?? 'shirt',
-    image: (row.image_url as string | null) ?? null,
+    image: coverImage ?? null,
+    coverImage,
     featured: Boolean(row.featured),
     body: Array.isArray(row.body) ? (row.body as Post['body']) : [],
   };

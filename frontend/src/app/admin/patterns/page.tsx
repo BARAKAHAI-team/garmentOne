@@ -341,8 +341,8 @@ export default function AdminPatternsPage() {
                       {p.status}
                     </Badge>
                   </div>
-                  <p className="mt-0.5 text-[13px] text-muted">
-                    {p.categoryLabel} · {p.formats.join(', ')} ·{' '}
+                  <p className="mt-0.5 text-[13px] text-muted tabular-nums">
+                    {p.categoryLabel}, {p.formats.join(', ')},{' '}
                     <strong className="text-ink">{p.isFree ? 'Free' : formatINR(p.price)}</strong>
                   </p>
                 </div>
@@ -519,7 +519,7 @@ export default function AdminPatternsPage() {
                 {existingFiles.map((f) => (
                   <li key={f.id} className="flex items-center justify-between gap-3 px-3 py-2 text-[13px]">
                     <span>
-                      <strong>{f.format}</strong> · {f.fileName} ({formatFileSize(f.sizeBytes)})
+                      <strong>{f.format}</strong> — {f.fileName} ({formatFileSize(f.sizeBytes)})
                     </span>
                     <div className="flex items-center gap-2">
                       <button

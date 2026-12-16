@@ -100,8 +100,8 @@ export default function AccountDownloadsPage() {
                       {ent.title}
                     </Link>
                   </h2>
-                  <p className="mt-1 text-[13px] text-muted">
-                    Formats: {ent.formats.join(', ')} · Added {formatDate(ent.acquiredAt)} ·{' '}
+                  <p className="mt-1 text-[13px] text-muted tabular-nums">
+                    Formats: {ent.formats.join(', ')}; added {formatDate(ent.acquiredAt)};{' '}
                     {ent.source === 'free' ? 'Free resource' : 'Purchased'}
                   </p>
                   <p className="mt-1 text-[13px] font-bold text-ink">
