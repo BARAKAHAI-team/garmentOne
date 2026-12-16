@@ -54,18 +54,16 @@ export function JournalCover({
                     ? 'weave'
                     : 'marker';
 
-  const isDark = variant === 'yarn' || variant === 'marker' || variant === 'techpack';
-  const strokePrimary = isDark ? 'var(--gold-500)' : 'var(--ink-900)';
-  const strokeSecondary = isDark ? 'var(--text-on-dark-muted)' : 'var(--text-600)';
-  const textColor = isDark ? 'var(--text-on-dark-muted)' : 'var(--text-600)';
+  const strokePrimary = 'var(--ink-900)';
+  const strokeSecondary = 'var(--gold-deep)';
+  const textColor = 'var(--text-600)';
 
   return (
     <div
       role="img"
       aria-label={`Technical diagram for ${post.title}`}
       className={cn(
-        'relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden p-6',
-        isDark ? 'bg-ink text-on-dark' : 'bg-cream text-ink border border-line',
+        'relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden bg-cream p-5 text-ink',
         className
       )}
     >

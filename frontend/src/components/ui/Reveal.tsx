@@ -5,10 +5,9 @@ import { cn } from '@/lib/cn';
 
 /**
  * Progressive-enhancement scroll reveal:
- * - Renders visible during SSR and when below-the-fold check isn't triggered,
- *   so initial viewports and reduced-motion users never wait on hidden content.
- * - Elements mounted below the initial viewport smoothly glide in once as they
- *   enter the viewport via IntersectionObserver.
+ * - Renders visible during SSR and for anything already within or above the viewport,
+ *   so initial paint, hash jumps, and reduced-motion users never get stuck invisible.
+ * - Elements starting below the fold smoothly glide in once when scrolled into view.
  */
 export function Reveal({
   children,
@@ -20,6 +19,7 @@ export function Reveal({
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
+  const revealedRef = useRef(false);
   const [phase, setPhase] = useState<'ready' | 'pending' | 'shown'>('ready');
 
   useEffect(() => {
@@ -27,33 +27,40 @@ export function Reveal({
     if (!el || typeof window === 'undefined') return;
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      revealedRef.current = true;
       return;
     }
 
-    const rect = el.getBoundingClientRect();
-    // Only stage elements starting below the visible fold so top content stays immediate.
-    if (rect.top <= window.innerHeight * 0.94) {
-      return;
-    }
-
-    const frame = window.requestAnimationFrame(() => {
-      setPhase('pending');
-    });
+    const markShown = () => {
+      if (revealedRef.current) return;
+      revealedRef.current = true;
+      setPhase('shown');
+    };
 
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setPhase('shown');
+          if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
+            markShown();
             observer.disconnect();
             break;
           }
         }
       },
-      { threshold: 0.08, rootMargin: '0px 0px -32px 0px' }
+      { threshold: 0.04, rootMargin: '0px 0px -24px 0px' }
     );
 
-    observer.observe(el);
+    const frame = window.requestAnimationFrame(() => {
+      if (revealedRef.current) return;
+      const rect = el.getBoundingClientRect();
+      // Only stage elements currently below the visible viewport; reveal anything at or above fold.
+      if (rect.top <= window.innerHeight * 0.96) {
+        revealedRef.current = true;
+        return;
+      }
+      setPhase('pending');
+      observer.observe(el);
+    });
 
     return () => {
       window.cancelAnimationFrame(frame);

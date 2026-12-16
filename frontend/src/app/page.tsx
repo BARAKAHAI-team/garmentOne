@@ -54,12 +54,12 @@ export default async function HomePage() {
   ]);
 
   const featuredProducts = allProducts.slice(0, 3);
-  const latestPosts = allPosts.slice(0, 3);
+  const latestPosts = allPosts.slice(0, 4);
 
   return (
     <>
       {/* 1. The Cutting Table Hero — focused, full-scale composition within first viewport */}
-      <section className="relative overflow-x-clip bg-ink py-8 text-on-dark lg:flex lg:min-h-[calc(100svh-72px)] lg:items-center lg:py-10">
+      <section className="relative overflow-x-clip bg-ink py-8 text-on-dark lg:flex lg:min-h-[min(calc(100svh-72px),760px)] lg:items-center lg:py-10">
         <Container>
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-6">
             <div className="lg:col-span-6">
@@ -176,10 +176,20 @@ export default async function HomePage() {
         </div>
       </Section>
 
-      {/* 6. Industry Journal (No separate visible header; editorial lead layout) */}
-      <Section tone="cream">
-        <h2 className="sr-only">Industry journal</h2>
-        <HomeJournalShowcase initialPosts={latestPosts} />
+      {/* 6. Industry Journal & Trade Dispatches */}
+      <Section id="news" tone="cream">
+        <Reveal>
+          <SectionHeading
+            title="Pattern room and industry news"
+            description="Marker efficiency studies, shrinkage checks and Indian fabric market dispatches."
+            actionLabel="All articles"
+            actionHref="/journal"
+          />
+        </Reveal>
+
+        <div className="mt-10">
+          <HomeJournalShowcase initialPosts={latestPosts} />
+        </div>
       </Section>
     </>
   );
