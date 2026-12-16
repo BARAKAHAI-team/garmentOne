@@ -45,12 +45,6 @@ const JOB_STEPS = [
   },
 ];
 
-const HERO_SPECS = [
-  { label: 'Files', value: 'A0/A4 PDF, AI, CDR, XLSX' },
-  { label: 'Print', value: 'Optional 90 GSM brown\u2011sheet' },
-  { label: 'Costing', value: 'Woven and knit costing' },
-];
-
 export default async function HomePage() {
   const [categories, allPatterns, allProducts, allPosts] = await Promise.all([
     getPatternCategories(),
@@ -64,51 +58,38 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* 1. The Cutting Table Hero — calibrated to fit cleanly within calc(100svh - 72px) above the fold */}
-      <section className="relative overflow-x-clip bg-ink py-8 text-on-dark lg:flex lg:min-h-[calc(100svh-72px)] lg:items-center lg:py-8">
+      {/* 1. The Cutting Table Hero — focused, full-scale composition within first viewport */}
+      <section className="relative overflow-x-clip bg-ink py-8 text-on-dark lg:flex lg:min-h-[calc(100svh-72px)] lg:items-center lg:py-10">
         <Container>
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch lg:gap-6">
-            <div className="flex flex-col justify-between gap-6 lg:col-span-6 lg:py-1">
-              <div>
-                <h1 className="font-display-hero text-on-dark">
-                  <span className="animate-g1-hero-line-1 block">From pattern</span>
-                  <span className="animate-g1-hero-line-2 block">to production.</span>
-                </h1>
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-6">
+            <div className="lg:col-span-6">
+              <h1 className="font-display-hero text-on-dark">
+                <span className="animate-g1-hero-line-1 block">From pattern</span>
+                <span className="animate-g1-hero-line-2 block">to production.</span>
+              </h1>
 
-                <p className="animate-g1-hero-sub mt-4 max-w-[52ch] text-[18px] leading-[1.5] text-on-dark-muted lg:text-[19px]">
-                  Ready-to-cut blocks, woven and knit consumption costing, custom grading and studio apparel in one workspace.
-                </p>
+              <p className="animate-g1-hero-sub mt-5 max-w-[52ch] text-[18px] leading-[1.5] text-on-dark-muted lg:text-[19px]">
+                Ready-to-cut blocks, woven and knit consumption costing, custom grading and studio apparel in one workspace.
+              </p>
 
-                <div className="animate-g1-hero-cta mt-6 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-7">
-                  <Link
-                    href="/patterns"
-                    className={buttonClasses({
-                      variant: 'primary',
-                      size: 'lg',
-                      className: 'w-full sm:w-auto',
-                    })}
-                  >
-                    Explore patterns
-                  </Link>
-                  <Link
-                    href="/jobs/new"
-                    className="inline-flex min-h-[44px] items-center text-[16px] font-medium text-on-dark underline decoration-on-dark/50 underline-offset-[6px] transition-colors duration-150 hover:decoration-gold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
-                  >
-                    Submit a job order
-                  </Link>
-                </div>
+              <div className="animate-g1-hero-cta mt-7 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-7">
+                <Link
+                  href="/patterns"
+                  className={buttonClasses({
+                    variant: 'primary',
+                    size: 'lg',
+                    className: 'w-full sm:w-auto',
+                  })}
+                >
+                  Explore patterns
+                </Link>
+                <Link
+                  href="/jobs/new"
+                  className="inline-flex min-h-[44px] items-center text-[16px] font-medium text-on-dark underline decoration-on-dark/50 underline-offset-[6px] transition-colors duration-150 hover:decoration-gold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
+                >
+                  Submit a job order
+                </Link>
               </div>
-
-              <dl className="animate-g1-hero-specs grid grid-cols-1 gap-4 border-t border-on-dark-line pt-4 sm:grid-cols-3 sm:gap-6 lg:pt-5">
-                {HERO_SPECS.map((spec) => (
-                  <div key={spec.label}>
-                    <dt className="text-[13px] text-on-dark-muted">{spec.label}</dt>
-                    <dd className="mt-1 text-[14px] font-medium text-on-dark tabular-nums">
-                      {spec.value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
             </div>
 
             <div className="lg:col-span-6">

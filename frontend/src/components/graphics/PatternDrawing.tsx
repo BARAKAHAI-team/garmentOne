@@ -1,82 +1,29 @@
-'use client';
-
-import { useState } from 'react';
 import { PATTERN_F04 } from './patternDrawingData';
-import { cn } from '@/lib/cn';
-
-type LayerId = 'seam' | 'grading' | 'grain';
 
 export function PatternDrawing() {
-  const [seamOn, setSeamOn] = useState(true);
-  const [gradingOn, setGradingOn] = useState(false);
-  const [grainOn, setGrainOn] = useState(true);
-
-  const toggleLayer = (id: LayerId) => {
-    if (id === 'seam') setSeamOn((v) => !v);
-    if (id === 'grading') setGradingOn((v) => !v);
-    if (id === 'grain') setGrainOn((v) => !v);
-  };
-
-  const activeLabels: string[] = [];
-  if (seamOn) activeLabels.push('1.0 cm seam');
-  if (grainOn) activeLabels.push('grain and 6 notches');
-  if (gradingOn) activeLabels.push('S to XL nest');
-  const activeCaption =
-    activeLabels.length > 0 ? activeLabels.join(', ') : 'Base cutting block';
-
   return (
-    <div className="flex h-full flex-col justify-between">
-      {/* Drawing canvas: anchored left to column edge, scales up to 640px and bleeds right */}
-      <div
-        role="img"
-        aria-label="Drafted shirt front pattern block F04 showing cutting line, 1.0 cm seam allowance, graded size nest from S to XL, grainline arrow, six balance notches, 10 cm scale bar, and 58-inch 145 GSM fabric note"
-        className="relative w-full lg:-mr-14 xl:-mr-28"
+    <div
+      role="img"
+      aria-label="Drafted shirt front pattern block F04 showing cutting line, 1.0 cm seam allowance, grainline arrow, six balance notches, 10 cm scale bar, and 58-inch 145 GSM fabric note"
+      className="relative w-full lg:-mr-14 xl:-mr-28"
+    >
+      <svg
+        viewBox="112 24 448 476"
+        preserveAspectRatio="xMinYMid meet"
+        className="block h-auto max-h-[min(62svh,520px)] w-full overflow-visible lg:max-h-[min(calc(100svh-140px),620px)]"
       >
-        <svg
-          viewBox="112 24 448 476"
-          preserveAspectRatio="xMinYMid meet"
-          className="block h-auto max-h-[min(56svh,460px)] w-full overflow-visible lg:max-h-[min(calc(100svh-196px),540px)]"
-        >
-          {/* Layer 1: Graded size nest (S, M, L, XL from per-point grade vectors) */}
-          <g className="transition-opacity duration-200" opacity={gradingOn ? 1 : 0}>
-            {PATTERN_F04.gradedOutlines.map((grade) => (
-              <g key={grade.size}>
-                <path
-                  d={grade.path}
-                  fill="none"
-                  stroke="var(--text-on-dark)"
-                  strokeWidth="1"
-                  strokeOpacity={grade.opacity}
-                  vectorEffect="non-scaling-stroke"
-                />
-                {(grade.size === 'S' || grade.size === 'XL') && (
-                  <text
-                    x={grade.labelPos.x}
-                    y={grade.labelPos.y}
-                    fill="var(--text-on-dark-muted)"
-                    fontSize="12"
-                    fontWeight="500"
-                  >
-                    {grade.size}
-                  </text>
-                )}
-              </g>
-            ))}
-          </g>
-
-          {/* Layer 2: Precomputed 1.0 cm seam allowance offset */}
-          <g className="animate-g1-marks">
-            <path
-              d={PATTERN_F04.seamAllowancePath}
-              fill="none"
-              stroke="var(--text-on-dark)"
-              strokeOpacity={seamOn ? 0.55 : 0}
-              strokeWidth="1"
-              strokeDasharray="6 4"
-              vectorEffect="non-scaling-stroke"
-              className="transition-opacity duration-200"
-            />
-          </g>
+        {/* Precomputed 1.0 cm seam allowance offset */}
+        <g className="animate-g1-marks">
+          <path
+            d={PATTERN_F04.seamAllowancePath}
+            fill="none"
+            stroke="var(--text-on-dark)"
+            strokeOpacity={0.55}
+            strokeWidth="1"
+            strokeDasharray="6 4"
+            vectorEffect="non-scaling-stroke"
+          />
+        </g>
 
           {/* Base block: Shirt Front F04 cutting line (continuous closed path via pathLength=1) */}
           <path
@@ -126,9 +73,9 @@ export function PatternDrawing() {
             vectorEffect="non-scaling-stroke"
           />
 
-          {/* Layer 3: Grainline arrow & 6 triangular notches */}
-          <g className="transition-opacity duration-200" opacity={grainOn ? 1 : 0}>
-            <g stroke="var(--text-on-dark)" strokeWidth="1.25" fill="none">
+        {/* Grainline arrow & 6 triangular notches */}
+        <g>
+          <g stroke="var(--text-on-dark)" strokeWidth="1.25" fill="none">
               <line
                 x1={PATTERN_F04.grainline.x}
                 y1={PATTERN_F04.grainline.y1}
@@ -232,43 +179,6 @@ export function PatternDrawing() {
             </text>
           </g>
         </svg>
-      </div>
-
-      {/* Interactive toggles directly below drawing (16px gap), aligned to left column edge, live caption on same row */}
-      <div className="animate-g1-hero-cta mt-4 flex flex-wrap items-center justify-between gap-3 pt-1">
-        <div
-          className="inline-flex flex-wrap gap-1.5"
-          role="group"
-          aria-label="Pattern drawing layers"
-        >
-          {(
-            [
-              { id: 'seam', label: 'Seam allowance', pressed: seamOn },
-              { id: 'grading', label: 'Size grading', pressed: gradingOn },
-              { id: 'grain', label: 'Grain and notches', pressed: grainOn },
-            ] as const
-          ).map((btn) => (
-            <button
-              key={btn.id}
-              type="button"
-              aria-pressed={btn.pressed}
-              onClick={() => toggleLayer(btn.id)}
-              className={cn(
-                'min-h-[40px] rounded-[6px] border px-3.5 text-[13px] font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
-                btn.pressed
-                  ? 'border-gold bg-ink-soft text-on-dark'
-                  : 'border-on-dark-line bg-transparent text-on-dark-muted hover:border-on-dark-muted hover:text-on-dark'
-              )}
-            >
-              {btn.label}
-            </button>
-          ))}
-        </div>
-
-        <p aria-live="polite" className="text-[13px] text-on-dark-muted tabular-nums">
-          {activeCaption}
-        </p>
-      </div>
     </div>
   );
 }

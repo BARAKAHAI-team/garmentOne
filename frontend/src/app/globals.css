@@ -160,7 +160,7 @@
   font-stretch: 82%;
   font-variation-settings: "wdth" 82;
   font-kerning: normal;
-  font-size: clamp(2.85rem, 1.85rem + 4.4vw, 5.75rem);
+  font-size: clamp(3.25rem, 2rem + 5.4vw, 6.5rem);
   line-height: 0.95;
   letter-spacing: -0.022em;
   text-wrap: balance;
