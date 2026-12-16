@@ -68,35 +68,45 @@ const QUICK_PROMPTS: QuickPrompt[] = [
 function matchFreeTextReply(input: string): { reply: string; action?: ChatAction } {
   const q = input.toLowerCase();
 
-  if (q.includes('calc') || q.includes('consum') || q.includes('metre') || q.includes('fabric') || q.includes('cost')) {
-    return {
-      reply: QUICK_PROMPTS[0].reply,
-      action: QUICK_PROMPTS[0].action,
-    };
+  if (
+    q.includes('calc') ||
+    q.includes('consum') ||
+    q.includes('metre') ||
+    q.includes('fabric') ||
+    q.includes('cost')
+  ) {
+    return { reply: QUICK_PROMPTS[0].reply, action: QUICK_PROMPTS[0].action };
   }
-  if (q.includes('pdf') || q.includes('cdr') || q.includes('ai') || q.includes('format') || q.includes('pattern') || q.includes('block')) {
-    return {
-      reply: QUICK_PROMPTS[1].reply,
-      action: QUICK_PROMPTS[1].action,
-    };
+  if (
+    q.includes('pdf') ||
+    q.includes('cdr') ||
+    q.includes('ai') ||
+    q.includes('format') ||
+    q.includes('pattern') ||
+    q.includes('block')
+  ) {
+    return { reply: QUICK_PROMPTS[1].reply, action: QUICK_PROMPTS[1].action };
   }
-  if (q.includes('job') || q.includes('custom') || q.includes('grad') || q.includes('quote') || q.includes('tech pack')) {
-    return {
-      reply: QUICK_PROMPTS[2].reply,
-      action: QUICK_PROMPTS[2].action,
-    };
+  if (
+    q.includes('job') ||
+    q.includes('custom') ||
+    q.includes('grad') ||
+    q.includes('quote') ||
+    q.includes('tech pack')
+  ) {
+    return { reply: QUICK_PROMPTS[2].reply, action: QUICK_PROMPTS[2].action };
   }
   if (q.includes('print') || q.includes('brown') || q.includes('plot') || q.includes('sheet')) {
-    return {
-      reply: QUICK_PROMPTS[3].reply,
-      action: QUICK_PROMPTS[3].action,
-    };
+    return { reply: QUICK_PROMPTS[3].reply, action: QUICK_PROMPTS[3].action };
   }
-  if (q.includes('shop') || q.includes('shirt') || q.includes('kurta') || q.includes('ship') || q.includes('order')) {
-    return {
-      reply: QUICK_PROMPTS[4].reply,
-      action: QUICK_PROMPTS[4].action,
-    };
+  if (
+    q.includes('shop') ||
+    q.includes('shirt') ||
+    q.includes('kurta') ||
+    q.includes('ship') ||
+    q.includes('order')
+  ) {
+    return { reply: QUICK_PROMPTS[4].reply, action: QUICK_PROMPTS[4].action };
   }
 
   return {
@@ -118,18 +128,22 @@ export function LandingChatbot() {
     {
       id: 'welcome',
       sender: 'assistant',
-      text: 'Hello. Choose a ready-to-send question below or type what you need help with.',
+      text: 'Pick a quick question below or write your own enquiry.',
     },
   ]);
 
   const launcherRef = React.useRef<HTMLButtonElement | null>(null);
-  const endRef = React.useRef<HTMLDivElement | null>(null);
+  const threadRef = React.useRef<HTMLDivElement | null>(null);
   const inputRef = React.useRef<HTMLInputElement | null>(null);
   const msgSeqRef = React.useRef(0);
 
+  // Only scroll to bottom after the user sends a message (keeps initial welcome top-aligned cleanly)
   React.useEffect(() => {
-    if (!open) return;
-    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    if (!open || messages.length <= 1) return;
+    const container = threadRef.current;
+    if (container) {
+      container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+    }
   }, [messages, open]);
 
   React.useEffect(() => {
@@ -141,10 +155,8 @@ export function LandingChatbot() {
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    const focusTimer = window.setTimeout(() => inputRef.current?.focus(), 60);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
-      window.clearTimeout(focusTimer);
     };
   }, [open]);
 
@@ -185,24 +197,25 @@ export function LandingChatbot() {
   };
 
   const remainingPrompts = QUICK_PROMPTS.filter((p) => !usedPrompts.includes(p.id));
+  const hasDraft = inputValue.trim().length > 0;
 
   return (
-    <div className="fixed bottom-5 right-5 z-40">
+    <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end">
       {open && (
         <section
           aria-label="Garments One assistant chat"
-          className="animate-g1-panel-in mb-3 flex w-[372px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-[10px] border border-line bg-paper shadow-[var(--shadow-floating)]"
+          className="animate-g1-panel-in mb-3 flex max-h-[min(560px,calc(100vh-104px))] w-[392px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-[10px] border border-line bg-paper shadow-[var(--shadow-floating)]"
         >
-          {/* Header */}
-          <div className="flex items-center justify-between gap-3 bg-ink px-4 py-3 text-on-dark">
+          {/* Header: Gold monkey on dark ink badge for crisp 12:1 contrast */}
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-on-dark-line bg-ink px-4 py-3 text-on-dark">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-paper p-1">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gold/50 bg-ink-soft p-1">
                 <Image
                   src="/chatbot-avatar.png"
                   alt=""
                   width={36}
                   height={36}
-                  className="h-8 w-8 object-contain"
+                  className="h-7 w-7 object-contain"
                 />
               </div>
               <div>
@@ -210,7 +223,7 @@ export function LandingChatbot() {
                   Garments One Desk
                 </h2>
                 <p className="mt-0.5 text-[12px] text-on-dark-muted">
-                  Patterns, costing and jobs
+                  Patterns, costing and custom jobs
                 </p>
               </div>
             </div>
@@ -229,7 +242,10 @@ export function LandingChatbot() {
           </div>
 
           {/* Conversation thread */}
-          <div className="max-h-[360px] space-y-3 overflow-y-auto bg-cream p-4">
+          <div
+            ref={threadRef}
+            className="flex-1 space-y-3 overflow-y-auto bg-cream p-4 [scrollbar-color:var(--line)_transparent] [scrollbar-width:thin]"
+          >
             {messages.map((msg) => (
               <div
                 key={msg.id}
@@ -240,7 +256,7 @@ export function LandingChatbot() {
               >
                 <div
                   className={cn(
-                    'max-w-[88%] rounded-[6px] px-3.5 py-2.5 text-[14px] leading-relaxed',
+                    'max-w-[90%] rounded-[6px] px-3.5 py-2.5 text-[14px] leading-relaxed',
                     msg.sender === 'user'
                       ? 'bg-ink text-on-dark'
                       : 'border border-line bg-paper text-ink'
@@ -273,19 +289,19 @@ export function LandingChatbot() {
               </div>
             ))}
 
-            {/* Ready-to-send text messages */}
+            {/* Ready-to-send text prompts */}
             {remainingPrompts.length > 0 && (
               <div className="pt-1">
                 <p className="mb-2 text-[12px] font-medium text-muted">
-                  Ready to send
+                  {messages.length > 1 ? 'More questions' : 'Ready to send'}
                 </p>
-                <div className="flex flex-col items-start gap-2">
+                <div className="flex flex-col items-stretch gap-1.5">
                   {remainingPrompts.map((prompt) => (
                     <button
                       key={prompt.id}
                       type="button"
                       onClick={() => sendMessage(prompt.label, prompt)}
-                      className="rounded-[6px] border border-line bg-paper px-3 py-2 text-left text-[13px] font-medium text-ink transition-colors duration-150 hover:border-ink hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold cursor-pointer"
+                      className="rounded-[6px] border border-line bg-paper px-3 py-2 text-left text-[13px] font-medium text-ink transition-colors duration-150 hover:border-ink hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold cursor-pointer"
                     >
                       {prompt.label}
                     </button>
@@ -293,14 +309,12 @@ export function LandingChatbot() {
                 </div>
               </div>
             )}
-
-            <div ref={endRef} />
           </div>
 
           {/* Input composer */}
           <form
             onSubmit={handleSubmit}
-            className="flex items-center gap-2 border-t border-line bg-paper p-3"
+            className="flex shrink-0 items-center gap-2 border-t border-line bg-paper p-3"
           >
             <input
               ref={inputRef}
@@ -314,8 +328,13 @@ export function LandingChatbot() {
             <button
               type="submit"
               aria-label="Send message"
-              disabled={!inputValue.trim()}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[6px] bg-gold text-ink transition-colors duration-150 hover:bg-gold-hover disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold cursor-pointer disabled:cursor-not-allowed"
+              disabled={!hasDraft}
+              className={cn(
+                'flex h-11 w-11 shrink-0 items-center justify-center rounded-[6px] border transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
+                hasDraft
+                  ? 'border-gold bg-gold text-ink hover:bg-gold-hover cursor-pointer'
+                  : 'border-line bg-cream text-muted cursor-not-allowed'
+              )}
             >
               <Send className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
             </button>
@@ -323,25 +342,37 @@ export function LandingChatbot() {
         </section>
       )}
 
-      {/* Floating launcher with transparent monkey avatar on crisp white surface */}
-      <div className="flex justify-end">
-        <button
-          ref={launcherRef}
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          aria-expanded={open}
-          aria-label={open ? 'Close chat assistant' : 'Open Garments One assistant'}
-          className="flex h-14 w-14 items-center justify-center rounded-full border border-line bg-paper shadow-[var(--shadow-floating)] transition-colors duration-150 hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold cursor-pointer"
-        >
-          <Image
-            src="/chatbot-avatar.png"
-            alt="Garments One Assistant"
-            width={44}
-            height={44}
-            className="h-10 w-10 object-contain"
-          />
-        </button>
-      </div>
+      {/* High-contrast Ink + Gold Launcher Pill with Transparent Monkey Avatar */}
+      <button
+        ref={launcherRef}
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-label={open ? 'Close chat assistant' : 'Open Garments One assistant'}
+        className={cn(
+          'group inline-flex h-14 items-center gap-2.5 rounded-full border-2 border-gold bg-ink pl-2.5 pr-4 text-on-dark shadow-[var(--shadow-floating)] transition-colors duration-150 hover:bg-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold cursor-pointer',
+          open && 'h-12 w-12 justify-center p-0'
+        )}
+      >
+        {open ? (
+          <X className="h-5 w-5 text-gold" strokeWidth={1.75} aria-hidden="true" />
+        ) : (
+          <>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink-soft p-1 transition-transform duration-150 group-hover:scale-105">
+              <Image
+                src="/chatbot-avatar.png"
+                alt=""
+                width={36}
+                height={36}
+                className="h-8 w-8 object-contain"
+              />
+            </span>
+            <span className="text-[14px] font-semibold tracking-[-0.01em] text-on-dark">
+              Studio Desk
+            </span>
+          </>
+        )}
+      </button>
     </div>
   );
 }
