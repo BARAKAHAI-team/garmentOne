@@ -1,11 +1,14 @@
-# Garments One — Documentation
+# Garments One documentation
 
-| Doc | What it covers |
-|-----|----------------|
-| [SETUP.md](./SETUP.md) | First-time setup: prerequisites, Supabase project, env files |
-| [RUNNING.md](./RUNNING.md) | How to run, build, lint and verify both services |
-| [ARCHITECTURE.md](./ARCHITECTURE.md) | Repo layout, layering rules, auth flow |
-| [ENVIRONMENT.md](./ENVIRONMENT.md) | Every environment variable and the secrets policy |
-| [API.md](./API.md) | REST API conventions and endpoint reference |
-| [CONTRIBUTING.md](./CONTRIBUTING.md) | Branching, commits, PR checklist |
-| [ROADMAP.md](./ROADMAP.md) | Delivery phases and status |
+| Guide | Purpose |
+| --- | --- |
+| [Quick start](../README.md) | Run the demo without credentials |
+| [Setup](SETUP.md) | Configure Supabase, Cloudinary, sign-in and the first admin |
+| [Journal](JOURNAL.md) | Write posts, place images, moderate comments and update rates |
+| [Running](RUNNING.md) | Build, tests and troubleshooting |
+| [Architecture](ARCHITECTURE.md) | Integration decisions and data flow |
+| [Environment](ENVIRONMENT.md) | Configuration and secrets |
+| [API](API.md) | Routes, payloads and responses |
+| [Scope](ROADMAP.md) | Project boundary and integration notes |
+| [Demo assets](DEMO_ASSETS.md) | Sample photography sources |
+| [Contributing](CONTRIBUTING.md) | Team workflow |

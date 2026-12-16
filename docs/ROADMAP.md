@@ -1,11 +1,7 @@
-# Roadmap
+# Delivery scope
 
-| Phase | Scope | Status |
-|-------|-------|--------|
-| 0 | TECH-01: frontend + backend scaffold, env loading, health endpoint, docs | Done |
-| 1 | UI/UX: Home, Community, Blog, Designs, B2B, Profiles, Search, Auth, Admin shell | Next |
-| 2 | Frontend functionality: navigation, search, filters, forms, responsive behaviour | |
-| 3 | Backend: auth, users, database, Q&A, blogs, B2B, designs | |
-| 4 | Marketplace: free/paid downloads, payments, invoices, commissions | |
-| 5 | Admin panel: users, content, designs, B2B, payments, reports, SEO | |
-| 6 | Integration and testing: mobile, security, performance, permissions | |
+The supplied TECH-01 project contained Express and Next.js scaffolding, environment helpers, Supabase clients, bearer-token verification and an API health check.
+
+This delivery covers the PIP journal and market rates, the reader comment extension, and the minimum sign-in and admin navigation these features need. Cloudinary replaces the planned R2 path only for these images. The journal is available independently of commerce and order processing.
+
+Before launch, connect real providers, promote a verified admin, complete the [live checks](SETUP.md) and publish approved content. The reusable module entry points are described in [Architecture](ARCHITECTURE.md).
