@@ -100,8 +100,8 @@ export default function AccountOrderDetailPage() {
         </div>
       </div>
 
-      {/* 4-step animated horizontal status tracker */}
-      <div className="rounded-[6px] border border-line bg-white p-6 shadow-[var(--shadow-card)]">
+      {/* 4-step horizontal status tracker */}
+      <div className="rounded-[10px] border border-line bg-paper p-6">
         <h2 className="mb-5 text-[15px] font-extrabold text-ink">Order progress</h2>
         <ProgressSteps steps={STATUS_STEPS} currentIndex={currentStepIdx} />
       </div>

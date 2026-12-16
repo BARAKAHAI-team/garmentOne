@@ -12,9 +12,9 @@ export function EmptyState({
   onAction?: () => void;
 }) {
   return (
-    <div className="rounded-[6px] border border-line bg-white px-6 py-12 text-center">
-      <h3 className="text-[18px] font-extrabold text-ink">{title}</h3>
-      <p className="mx-auto mt-2 max-w-md text-[14px] text-muted">{description}</p>
+    <div className="rounded-[10px] border border-line bg-paper px-6 py-12 text-center">
+      <h3 className="text-[20px] font-semibold text-ink">{title}</h3>
+      <p className="mx-auto mt-2 max-w-md text-[15px] text-muted">{description}</p>
       {actionLabel && onAction && (
         <div className="mt-5">
           <Button variant="secondary" onClick={onAction}>
@@ -36,9 +36,9 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className="rounded-[6px] border border-line bg-white px-6 py-10 text-center"
+      className="rounded-[10px] border border-line bg-paper px-6 py-10 text-center"
     >
-      <p className="text-[15px] font-bold text-error">{message}</p>
+      <p className="text-[15px] font-medium text-error">{message}</p>
       {onRetry && (
         <div className="mt-4">
           <Button variant="secondary" size="sm" onClick={onRetry}>

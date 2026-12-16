@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Suspense } from 'react';
 import {
-  ArrowUpRight,
   ClipboardList,
   FileText,
   LayoutDashboard,
@@ -61,9 +60,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <AdminGate>
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
             <aside className="lg:col-span-3">
-              <div className="rounded-[6px] border border-line bg-white p-4 shadow-[var(--shadow-card)]">
-                <p className="mb-3 px-2 text-[11px] font-extrabold uppercase tracking-[0.1em] text-gold-text">
-                  Admin Studio
+              <div className="rounded-[10px] border border-line bg-paper p-4">
+                <p className="mb-3 px-2 text-[13px] font-semibold text-gold-text">
+                  Admin studio
                 </p>
                 <Suspense fallback={<div className="h-48 rounded-[4px] bg-placeholder" />}>
                   <AdminNavLinks />
@@ -72,10 +71,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 <div className="mt-4 hidden border-t border-line pt-3 lg:block">
                   <Link
                     href="/"
-                    className="inline-flex items-center gap-1.5 px-2 py-1 text-[13px] font-bold text-muted transition-colors hover:text-ink"
+                    className="inline-flex items-center px-2 py-1 text-[13px] font-medium text-gold-text underline underline-offset-4 transition-colors hover:text-ink"
                   >
-                    <span>View storefront</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.7} aria-hidden="true" />
+                    View storefront
                   </Link>
                 </div>
               </div>

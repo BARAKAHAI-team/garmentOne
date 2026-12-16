@@ -122,12 +122,13 @@ export function ProductDetailClient({ product }: { product: Product }) {
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
       {/* Gallery */}
-      <div className="lg:col-span-6">
-        <div className="overflow-hidden rounded-[6px] border border-line bg-white">
+      <div className="lg:sticky lg:top-24 lg:self-start lg:col-span-6">
+        <div className="overflow-hidden rounded-[10px] border border-line bg-paper">
           <ProductImage
             src={gallery[activeThumb] ?? null}
             alt={product.name}
             type={product.illustration}
+            aspectRatio="4/5"
             sizes="(max-width: 1024px) 100vw, 50vw"
             priority
           />
@@ -142,11 +143,11 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 onClick={() => setActiveThumb(idx)}
                 aria-label={`View photo ${idx + 1}`}
                 className={cn(
-                  'overflow-hidden rounded-[4px] border bg-white transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
+                  'overflow-hidden rounded-[6px] border bg-paper transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
                   activeThumb === idx ? 'border-ink' : 'border-line hover:border-ink'
                 )}
               >
-                <ProductImage src={img} alt="" type={product.illustration} />
+                <ProductImage src={img} alt="" type={product.illustration} aspectRatio="4/5" />
               </button>
             ))}
           </div>
@@ -155,8 +156,8 @@ export function ProductDetailClient({ product }: { product: Product }) {
 
       {/* Details & variants */}
       <div className="lg:col-span-6">
-        <p className="text-[13px] font-bold text-muted">{product.categoryLabel}</p>
-        <h1 className="mt-2 text-[32px] font-black leading-[1.1] tracking-[-0.03em] text-ink md:text-[40px]">
+        <p className="text-[14px] font-medium text-muted">{product.categoryLabel}</p>
+        <h1 className="font-heading-section mt-2 text-ink">
           {product.name}
         </h1>
 
@@ -311,10 +312,10 @@ export function ProductDetailClient({ product }: { product: Product }) {
         description={product.sizeChart.note}
         maxWidthClassName="max-w-[540px]"
       >
-        <div className="overflow-x-auto rounded-[4px] border border-line">
-          <table className="w-full border-collapse text-left text-[14px]">
+        <div className="overflow-x-auto rounded-[6px] border border-line">
+          <table className="w-full border-collapse text-left text-[14px] tabular-nums">
             <thead>
-              <tr className="border-b border-line bg-cream text-[12px] font-bold uppercase text-muted">
+              <tr className="border-b border-line bg-cream text-[13px] font-medium text-muted">
                 <th className="px-4 py-2.5">Size</th>
                 <th className="px-4 py-2.5">Chest ({product.sizeChart.unit})</th>
                 <th className="px-4 py-2.5">Waist ({product.sizeChart.unit})</th>
@@ -327,7 +328,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
             <tbody>
               {product.sizeChart.rows.map((row) => (
                 <tr key={row.size} className="border-b border-line last:border-b-0">
-                  <td className="px-4 py-2.5 font-bold text-ink">{row.size}</td>
+                  <td className="px-4 py-2.5 font-semibold text-ink">{row.size}</td>
                   <td className="px-4 py-2.5 text-muted">{row.chest}</td>
                   <td className="px-4 py-2.5 text-muted">{row.waist}</td>
                   <td className="px-4 py-2.5 text-muted">{row.length}</td>

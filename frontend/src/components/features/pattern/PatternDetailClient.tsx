@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Bookmark } from 'lucide-react';
 import { ProductImage } from '@/components/ui/ProductImage';
+import { PatternSheetPreview } from '@/components/graphics/PatternBlockDrawing';
 import { Button } from '@/components/ui/Button';
 import { Price } from '@/components/ui/Price';
 import { Notice } from '@/components/ui/Price';
@@ -102,14 +103,19 @@ export function PatternDetailClient({ pattern }: { pattern: Pattern }) {
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
       {/* Gallery column */}
       <div className="lg:col-span-6">
-        <div className="overflow-hidden rounded-[6px] border border-line bg-white">
-          <ProductImage
-            src={gallery[activeThumb] ?? null}
-            alt={pattern.title}
-            type={pattern.illustration}
-            sizes="(max-width: 1024px) 100vw, 50vw"
-            priority
-          />
+        <div className="overflow-hidden rounded-[10px] border border-line bg-paper">
+          {gallery[activeThumb] && gallery[activeThumb]!.startsWith('https://') ? (
+            <ProductImage
+              src={gallery[activeThumb]}
+              alt={pattern.title}
+              type={pattern.illustration}
+              aspectRatio="4/5"
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              priority
+            />
+          ) : (
+            <PatternSheetPreview pattern={pattern} className="border-b-0" />
+          )}
         </div>
 
         {gallery.length > 1 && (
@@ -121,11 +127,16 @@ export function PatternDetailClient({ pattern }: { pattern: Pattern }) {
                 onClick={() => setActiveThumb(idx)}
                 aria-label={`View preview ${idx + 1}`}
                 className={cn(
-                  'overflow-hidden rounded-[4px] border bg-white transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
+                  'overflow-hidden rounded-[6px] border bg-paper transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
                   activeThumb === idx ? 'border-ink' : 'border-line hover:border-ink'
                 )}
               >
-                <ProductImage src={img} alt="" type={pattern.illustration} />
+                <ProductImage
+                  src={img && img.startsWith('https://') ? img : null}
+                  alt=""
+                  type={pattern.illustration}
+                  aspectRatio="4/5"
+                />
               </button>
             ))}
           </div>
@@ -134,11 +145,11 @@ export function PatternDetailClient({ pattern }: { pattern: Pattern }) {
 
       {/* Details column */}
       <div className="lg:col-span-6">
-        <p className="text-[13px] font-bold text-muted">
-          {pattern.categoryLabel} · {pattern.formats.join(', ')}
+        <p className="text-[14px] font-medium text-muted">
+          {pattern.categoryLabel}, {pattern.formats.join(', ')}
         </p>
 
-        <h1 className="mt-2 text-[32px] font-black leading-[1.1] tracking-[-0.03em] text-ink md:text-[40px]">
+        <h1 className="font-heading-section mt-2 text-ink">
           {pattern.title}
         </h1>
 

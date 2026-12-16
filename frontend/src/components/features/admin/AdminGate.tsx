@@ -19,7 +19,7 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
 
   if (status === 'unauthenticated') {
     return (
-      <div className="mx-auto my-8 max-w-lg rounded-[6px] border border-line bg-white p-8 text-center shadow-[var(--shadow-card)]">
+      <div className="mx-auto my-8 max-w-lg rounded-[10px] border border-line bg-paper p-8 text-center">
         <h1 className="text-[24px] font-black tracking-[-0.02em] text-ink">Admin sign in</h1>
         <p className="mt-2 text-[14px] text-muted">
           Sign in with your administrator Google account to manage patterns, products, news posts, orders and jobs.
@@ -38,7 +38,7 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
 
   if (!isAdmin) {
     return (
-      <div className="mx-auto my-8 max-w-lg rounded-[6px] border border-line bg-white p-8 text-center shadow-[var(--shadow-card)]">
+      <div className="mx-auto my-8 max-w-lg rounded-[10px] border border-line bg-paper p-8 text-center">
         <h1 className="text-[24px] font-black tracking-[-0.02em] text-ink">
           Admin access required
         </h1>

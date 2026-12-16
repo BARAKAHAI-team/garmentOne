@@ -92,15 +92,15 @@ export default function AccountJobDetailPage() {
 
         <div className="grid grid-cols-1 gap-4 border-t border-line pt-4 text-[14px] sm:grid-cols-3">
           <div>
-            <p className="text-[12px] font-bold uppercase text-muted">Contact</p>
+            <p className="text-[13px] font-medium text-muted">Contact</p>
             <p className="mt-1 font-medium text-ink">{job.name}</p>
           </div>
           <div>
-            <p className="text-[12px] font-bold uppercase text-muted">Phone / WhatsApp</p>
-            <p className="mt-1 font-medium text-ink">{job.phone}</p>
+            <p className="text-[13px] font-medium text-muted">Phone or WhatsApp</p>
+            <p className="mt-1 font-medium text-ink tabular-nums">{job.phone}</p>
           </div>
           <div>
-            <p className="text-[12px] font-bold uppercase text-muted">Email</p>
+            <p className="text-[13px] font-medium text-muted">Email</p>
             <p className="mt-1 font-medium text-ink">{job.email}</p>
           </div>
         </div>

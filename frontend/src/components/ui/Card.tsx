@@ -18,15 +18,14 @@ export function Card({
       ? 'bg-cream border-line text-ink'
       : tone === 'ink'
         ? 'bg-ink border-on-dark-line text-on-dark'
-        : 'bg-white border-line text-ink';
+        : 'bg-paper border-line text-ink';
 
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-[6px] border shadow-[var(--shadow-card)]',
+        'overflow-hidden rounded-[10px] border',
         toneClass,
-        interactive &&
-          'transition-all duration-200 hover:-translate-y-1 hover:border-ink/45 hover:shadow-[var(--shadow-card-hover)]',
+        interactive && 'transition-[border-color] duration-150 hover:border-ink',
         className
       )}
       {...props}

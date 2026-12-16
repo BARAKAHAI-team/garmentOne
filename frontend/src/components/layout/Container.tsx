@@ -8,7 +8,7 @@ export function Container({
   className?: string;
 }) {
   return (
-    <div className={cn('mx-auto w-full max-w-[1200px] px-[16px] min-[600px]:px-[22px]', className)}>
+    <div className={cn('mx-auto w-full max-w-[1280px] px-5 md:px-6', className)}>
       {children}
     </div>
   );
@@ -16,7 +16,7 @@ export function Container({
 
 export function Section({
   children,
-  tone = 'white',
+  tone = 'cream',
   className,
   id,
 }: {
@@ -26,14 +26,14 @@ export function Section({
   id?: string;
 }) {
   const bg =
-    tone === 'cream'
-      ? 'bg-cream border-y border-line'
+    tone === 'white'
+      ? 'bg-paper border-y border-line'
       : tone === 'ink'
         ? 'bg-ink text-on-dark'
-        : 'bg-white';
+        : 'bg-cream';
 
   return (
-    <section id={id} className={cn('py-[44px] md:py-[64px]', bg, className)}>
+    <section id={id} className={cn('py-[64px] md:py-[96px] lg:py-[112px]', bg, className)}>
       <Container>{children}</Container>
     </section>
   );

@@ -19,18 +19,18 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="flex flex-col gap-1.5">
         {label && (
-          <label htmlFor={inputId} className="text-[13px] font-bold text-ink">
+          <label htmlFor={inputId} className="text-[14px] font-medium text-ink">
             {label}
           </label>
         )}
         <div
           className={cn(
-            'flex h-11 w-full items-center rounded-[4px] border bg-white transition-colors duration-150 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink',
-            error ? 'border-error' : 'border-input-border focus-within:border-ink'
+            'flex h-12 w-full items-center overflow-hidden rounded-[6px] border bg-paper transition-[border-color] duration-150 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold',
+            error ? 'border-error' : 'border-line focus-within:border-ink'
           )}
         >
           {prefixText && (
-            <span className="flex h-full items-center border-r border-input-border bg-cream px-3 text-[14px] font-medium text-muted select-none">
+            <span className="flex h-full items-center border-r border-line bg-cream px-3 text-[14px] font-medium text-muted select-none tabular-nums">
               {prefixText}
             </span>
           )}
@@ -40,19 +40,19 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             aria-invalid={Boolean(error)}
             aria-describedby={describedBy}
             className={cn(
-              'h-full w-full bg-transparent px-3 text-[15px] text-ink placeholder:text-muted focus:outline-none disabled:cursor-not-allowed disabled:opacity-60',
+              'h-full w-full bg-transparent px-3 text-[16px] text-ink placeholder:text-muted focus:outline-none disabled:cursor-not-allowed disabled:opacity-60',
               className
             )}
             {...props}
           />
         </div>
         {error && (
-          <p id={errorId} role="alert" className="text-[12px] font-medium text-error">
+          <p id={errorId} role="alert" className="text-[13px] font-medium text-error">
             {error}
           </p>
         )}
         {!error && helperText && (
-          <p id={helperId} className="text-[12px] text-muted">
+          <p id={helperId} className="text-[13px] text-muted">
             {helperText}
           </p>
         )}

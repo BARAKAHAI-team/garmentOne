@@ -3,9 +3,6 @@
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import { PostCard } from './PostCard';
-import { ProductImage } from '@/components/ui/ProductImage';
 import { CardGridSkeleton } from '@/components/ui/Skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/StateViews';
 import { getPosts } from '@/lib/data';
@@ -60,33 +57,27 @@ export function JournalCatalogClient({ initialPosts }: { initialPosts: Post[] })
     };
   }, [activeCategory, retryToken]);
 
-  const featured = posts.find((p) => p.featured) ?? posts[0];
-  const rest = featured ? posts.filter((p) => p.id !== featured.id) : posts;
-
   return (
     <div>
-      <nav aria-label="Journal categories" className="mb-8 border-b border-line">
-        <div className="flex flex-wrap gap-6">
+      <nav aria-label="Journal categories" className="mb-10 border-b border-line">
+        <div className="flex flex-wrap gap-6" role="tablist">
           {CATEGORIES.map((cat) => {
             const active = activeCategory === cat.value;
             return (
               <button
                 key={cat.value}
                 type="button"
+                role="tab"
+                aria-selected={active}
                 onClick={() => selectCategory(cat.value)}
                 className={cn(
-                  'relative pb-3 text-[14px] font-bold transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
-                  active ? 'text-ink' : 'text-muted hover:text-ink'
+                  'min-h-[44px] border-b-2 -mb-px pb-3 pt-2 text-[15px] font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
+                  active
+                    ? 'border-gold text-ink'
+                    : 'border-transparent text-muted hover:text-ink'
                 )}
               >
                 {cat.label}
-                {active && (
-                  <motion.span
-                    layoutId="journal-category-tab"
-                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute bottom-[-1px] left-0 right-0 h-[2px] bg-gold-deep"
-                  />
-                )}
               </button>
             );
           })}
@@ -105,48 +96,44 @@ export function JournalCatalogClient({ initialPosts }: { initialPosts: Post[] })
           onAction={() => selectCategory('all')}
         />
       ) : (
-        <div className="space-y-8">
-          {featured && (
-            <article className="overflow-hidden rounded-[6px] border border-line bg-white transition-colors duration-150 hover:border-ink">
-              <div className="grid grid-cols-1 lg:grid-cols-12">
-                <Link href={`/journal/${featured.slug}`} className="lg:col-span-5">
-                  <ProductImage
-                    src={featured.image}
-                    alt={featured.title}
-                    type={featured.illustration}
-                    className="h-full"
-                  />
-                </Link>
-                <div className="flex flex-col justify-center p-6 lg:col-span-7">
-                  <p className="text-[13px] font-medium text-muted">
-                    {featured.category} · {formatDate(featured.publishedAt)} · {featured.readTimeMinutes} min read
-                  </p>
-                  <h2 className="mt-2 text-[24px] font-black leading-[1.15] tracking-[-0.02em] text-ink md:text-[28px]">
-                    <Link href={`/journal/${featured.slug}`} className="hover:text-gold-text">
-                      {featured.title}
-                    </Link>
-                  </h2>
-                  <p className="mt-3 text-[15px] leading-relaxed text-muted">{featured.excerpt}</p>
-                  <div className="mt-5">
-                    <Link
-                      href={`/journal/${featured.slug}`}
-                      className="text-[14px] font-bold text-gold-text hover:underline underline-offset-4"
-                    >
-                      Read article
-                    </Link>
-                  </div>
+        <div className="divide-y divide-line border-y border-line">
+          {posts.map((post) => (
+            <article
+              key={post.id}
+              className="grid grid-cols-1 gap-4 py-7 transition-colors duration-150 md:grid-cols-12 md:gap-8"
+            >
+              <div className="flex flex-col gap-1 text-[14px] text-muted md:col-span-3">
+                <time dateTime={post.publishedAt} className="tabular-nums text-ink">
+                  {formatDate(post.publishedAt)}
+                </time>
+                <span className="font-medium text-gold-text">{post.category}</span>
+                <span className="tabular-nums">{post.readTimeMinutes} min read</span>
+              </div>
+
+              <div className="md:col-span-9">
+                <h2 className="font-heading-line text-ink">
+                  <Link
+                    href={`/journal/${post.slug}`}
+                    className="underline decoration-transparent decoration-2 underline-offset-[6px] transition-colors duration-150 hover:text-gold-text hover:decoration-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                  >
+                    {post.title}
+                  </Link>
+                </h2>
+                <p className="mt-2.5 max-w-[62ch] text-[16px] leading-[1.6] text-muted">
+                  {post.excerpt}
+                </p>
+                <div className="mt-4 flex flex-wrap items-center gap-6 text-[14px]">
+                  <span className="text-muted">By {post.author}</span>
+                  <Link
+                    href={`/journal/${post.slug}`}
+                    className="font-medium text-gold-text underline underline-offset-4 transition-colors duration-150 hover:text-ink"
+                  >
+                    Read article
+                  </Link>
                 </div>
               </div>
             </article>
-          )}
-
-          {rest.length > 0 && (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {rest.map((post) => (
-                <PostCard key={post.id} post={post} />
-              ))}
-            </div>
-          )}
+          ))}
         </div>
       )}
     </div>

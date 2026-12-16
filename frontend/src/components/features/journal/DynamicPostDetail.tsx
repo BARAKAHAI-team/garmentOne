@@ -49,9 +49,9 @@ export function DynamicPostDetail({
 
   if (loading) {
     return (
-      <div className="py-[44px] md:py-[64px]">
+      <div className="py-[64px] md:py-[96px]">
         <Container>
-          <div className="mx-auto max-w-prose space-y-4">
+          <div className="max-w-[62ch] space-y-4">
             <Skeleton className="h-5 w-48" />
             <Skeleton className="h-10 w-full" />
             <Skeleton className="h-72 w-full" />
@@ -65,9 +65,9 @@ export function DynamicPostDetail({
     return (
       <div className="py-[64px]">
         <Container>
-          <div className="mx-auto max-w-lg rounded-[6px] border border-line bg-white p-8 text-center">
-            <h1 className="text-[28px] font-black text-ink">Article not found</h1>
-            <p className="mt-2 text-[14px] text-muted">
+          <div className="mx-auto max-w-lg rounded-[10px] border border-line bg-paper p-8 text-center">
+            <h1 className="font-heading-section text-ink">Article not found</h1>
+            <p className="mt-2 text-[15px] text-muted">
               This journal post could not be found or is unpublished.
             </p>
             <div className="mt-6 flex justify-center gap-3">
@@ -83,47 +83,47 @@ export function DynamicPostDetail({
 
   return (
     <>
-      <article className="py-[44px] md:py-[64px]">
+      <article className="py-[64px] md:py-[96px]">
         <Container>
           <Breadcrumbs
             items={[
               { label: 'Home', href: '/' },
-              { label: 'Industry Journal', href: '/journal' },
+              { label: 'Industry journal', href: '/journal' },
               { label: post.title },
             ]}
           />
 
-          <div className="mx-auto max-w-prose">
-            <p className="text-[13px] font-bold text-muted">
-              {post.category} · {formatDate(post.publishedAt)} · {post.readTimeMinutes} min read
+          <div className="max-w-[62ch]">
+            <p className="text-[14px] font-medium text-muted tabular-nums">
+              {post.category}, <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>, {post.readTimeMinutes} min read
             </p>
 
-            <h1 className="mt-3 text-[32px] font-black leading-[1.1] tracking-[-0.03em] text-ink md:text-[40px]">
-              {post.title}
-            </h1>
+            <h1 className="font-heading-section mt-3 text-ink">{post.title}</h1>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
-              <p className="text-[14px] font-medium text-muted">By {post.author}</p>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
+              <p className="text-[15px] text-muted">By {post.author}</p>
               <ShareArticleButton title={post.title} />
             </div>
 
-            <div className="mt-6 overflow-hidden rounded-[6px] border border-line">
-              <ProductImage
-                src={post.image}
-                alt={post.title}
-                type={post.illustration}
-                sizes="(max-width: 768px) 100vw, 700px"
-                priority
-              />
-            </div>
+            {post.image && post.image.startsWith('https://') && (
+              <div className="mt-8 overflow-hidden border border-line">
+                <ProductImage
+                  src={post.image}
+                  alt={post.title}
+                  type={post.illustration}
+                  sizes="(max-width: 768px) 100vw, 720px"
+                  priority
+                />
+              </div>
+            )}
 
-            <div className="mt-8 space-y-6 text-[18px] leading-[1.7] text-ink">
+            <div className="font-journal-prose mt-8 space-y-6 text-[19px] leading-[1.7] text-ink">
               {post.body.map((block, idx) => {
                 if (block.type === 'heading') {
                   return (
                     <h2
                       key={idx}
-                      className="pt-2 text-[24px] font-extrabold leading-[1.2] tracking-[-0.02em] text-ink"
+                      className="font-heading-line pt-4 text-ink"
                     >
                       {block.text}
                     </h2>
@@ -134,7 +134,7 @@ export function DynamicPostDetail({
                 }
                 if (block.type === 'list') {
                   return (
-                    <ul key={idx} className="list-disc space-y-2 pl-6">
+                    <ul key={idx} className="list-disc space-y-2.5 pl-6">
                       {block.items.map((item) => (
                         <li key={item}>{item}</li>
                       ))}
@@ -144,11 +144,11 @@ export function DynamicPostDetail({
                 return (
                   <blockquote
                     key={idx}
-                    className="border-l-4 border-gold bg-cream px-5 py-4 text-[17px] leading-[1.6] text-ink"
+                    className="border-l-2 border-gold pl-5 py-1 text-[19px] italic leading-[1.65] text-ink"
                   >
                     <p>{block.text}</p>
                     {block.attribution && (
-                      <footer className="mt-2 text-[13px] font-bold text-muted">
+                      <footer className="mt-2 font-sans text-[14px] not-italic text-muted">
                         — {block.attribution}
                       </footer>
                     )}
@@ -161,11 +161,9 @@ export function DynamicPostDetail({
       </article>
 
       {related.length > 0 && (
-        <Section tone="cream">
-          <h2 className="text-[24px] font-black tracking-[-0.02em] text-ink">
-            Related articles
-          </h2>
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Section tone="white">
+          <h2 className="font-heading-section text-ink">Related articles</h2>
+          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((item) => (
               <PostCard key={item.id} post={item} />
             ))}

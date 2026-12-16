@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { ArrowRight, Newspaper, Package, Plus, Scissors } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { Button, buttonClasses } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Price';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -115,10 +115,12 @@ export default function AdminDashboardPage() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="rounded-[6px] border border-line bg-white p-4 shadow-[var(--shadow-card)] transition-all duration-150 hover:-translate-y-0.5 hover:border-ink/40"
+                className="rounded-[10px] border border-line bg-paper p-4 transition-colors duration-150 hover:border-ink"
               >
-                <p className="text-[12px] font-bold text-muted">{item.label}</p>
-                <p className="mt-1.5 text-[28px] font-black leading-none text-ink">{item.count}</p>
+                <p className="text-[13px] font-medium text-muted">{item.label}</p>
+                <p className="mt-1.5 text-[28px] font-semibold leading-none text-ink tabular-nums">
+                  {item.count}
+                </p>
               </Link>
             ))}
           </div>
@@ -127,79 +129,69 @@ export default function AdminDashboardPage() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {[
               {
-                title: 'Patterns & Design Files',
+                title: 'Patterns and design files',
                 desc: 'Create patterns, set free/paid pricing, upload thumbnails and private PDF/AI/CDR/XLSX files.',
                 href: '/admin/patterns',
-                icon: Scissors,
               },
               {
-                title: 'Store Products & Variants',
+                title: 'Store products and variants',
                 desc: 'Add apparel, upload product photos, configure sizes, colours, stock counts and size charts.',
                 href: '/admin/products',
-                icon: Package,
               },
               {
-                title: 'News & Industry Blog',
+                title: 'News and industry journal',
                 desc: 'Publish guides, pattern-room checklists and sourcing updates with cover images.',
                 href: '/admin/journal',
-                icon: Newspaper,
               },
-            ].map((card) => {
-              const Icon = card.icon;
-              return (
-                <Link
-                  key={card.href}
-                  href={card.href}
-                  className="group flex flex-col justify-between rounded-[6px] border border-line bg-white p-5 shadow-[var(--shadow-card)] transition-all duration-150 hover:-translate-y-0.5 hover:border-ink/40"
-                >
-                  <div>
-                    <div className="flex h-10 w-10 items-center justify-center rounded-[6px] border border-notice-border bg-gold-tint text-gold-text">
-                      <Icon className="h-5 w-5" strokeWidth={1.7} aria-hidden="true" />
-                    </div>
-                    <h2 className="mt-4 text-[16px] font-extrabold text-ink">{card.title}</h2>
-                    <p className="mt-1.5 text-[13px] leading-relaxed text-muted">{card.desc}</p>
-                  </div>
-                  <span className="mt-4 inline-flex items-center gap-1 text-[13px] font-bold text-gold-text group-hover:text-ink">
-                    <span>Open manager</span>
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" strokeWidth={1.75} aria-hidden="true" />
-                  </span>
-                </Link>
-              );
-            })}
+            ].map((card) => (
+              <Link
+                key={card.href}
+                href={card.href}
+                className="group flex flex-col justify-between rounded-[10px] border border-line bg-paper p-5 transition-colors duration-150 hover:border-ink"
+              >
+                <div>
+                  <h2 className="text-[17px] font-semibold text-ink">{card.title}</h2>
+                  <p className="mt-1.5 text-[14px] leading-relaxed text-muted">{card.desc}</p>
+                </div>
+                <span className="mt-4 text-[14px] font-medium text-gold-text underline underline-offset-4 group-hover:text-ink">
+                  Open manager
+                </span>
+              </Link>
+            ))}
           </div>
 
           {/* Recent activity */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <div className="rounded-[6px] border border-line bg-white p-5 shadow-[var(--shadow-card)]">
+            <div className="rounded-[10px] border border-line bg-paper p-5">
               <div className="flex items-center justify-between">
-                <h2 className="text-[16px] font-extrabold text-ink">Recent orders</h2>
-                <Link href="/admin/orders" className="text-[13px] font-bold text-gold-text hover:underline">
+                <h2 className="text-[17px] font-semibold text-ink">Recent orders</h2>
+                <Link href="/admin/orders" className="text-[14px] font-medium text-gold-text underline underline-offset-4 hover:text-ink">
                   View all
                 </Link>
               </div>
               {stats.recentOrders.length === 0 ? (
-                <p className="mt-4 text-[13px] text-muted">No orders recorded in Supabase yet.</p>
+                <p className="mt-4 text-[14px] text-muted">No orders recorded in Supabase yet.</p>
               ) : (
-                <ul className="mt-4 divide-y divide-line text-[13px]">
+                <ul className="mt-4 divide-y divide-line text-[14px] tabular-nums">
                   {stats.recentOrders.map((o) => (
                     <li key={o.id} className="flex items-center justify-between py-2.5">
                       <div>
-                        <p className="font-bold text-ink">{o.orderNumber}</p>
-                        <p className="text-[12px] text-muted">
-                          {formatDate(o.createdAt)} · {o.status}
+                        <p className="font-semibold text-ink">{o.orderNumber}</p>
+                        <p className="text-[13px] text-muted">
+                          {formatDate(o.createdAt)}, {o.status}
                         </p>
                       </div>
-                      <span className="font-extrabold text-ink">{formatINR(o.total)}</span>
+                      <span className="font-semibold text-ink">{formatINR(o.total)}</span>
                     </li>
                   ))}
                 </ul>
               )}
             </div>
 
-            <div className="rounded-[6px] border border-line bg-white p-5 shadow-[var(--shadow-card)]">
+            <div className="rounded-[10px] border border-line bg-paper p-5">
               <div className="flex items-center justify-between">
-                <h2 className="text-[16px] font-extrabold text-ink">Recent job enquiries</h2>
-                <Link href="/admin/jobs" className="text-[13px] font-bold text-gold-text hover:underline">
+                <h2 className="text-[17px] font-semibold text-ink">Recent job enquiries</h2>
+                <Link href="/admin/jobs" className="text-[14px] font-medium text-gold-text underline underline-offset-4 hover:text-ink">
                   View all
                 </Link>
               </div>

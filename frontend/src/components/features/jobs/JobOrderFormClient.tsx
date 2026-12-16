@@ -247,38 +247,38 @@ function JobOrderFormContent() {
                 setDragging(false);
                 appendFiles(e.dataTransfer.files);
               }}
-              className={cn(
-                'rounded-[4px] border border-dashed p-5 text-center transition-colors duration-150',
-                dragging ? 'border-ink bg-cream' : 'border-input-border bg-white'
-              )}
-            >
-              <input
-                ref={fileInputRef}
-                type="file"
-                multiple
-                accept={JOB_UPLOAD_CONFIG.acceptAttribute}
-                onChange={(e) => {
-                  appendFiles(e.target.files);
-                  e.target.value = '';
-                }}
-                className="sr-only"
-                id="job-file-input"
-              />
-              <Upload className="mx-auto h-5 w-5 text-muted" strokeWidth={1.5} aria-hidden="true" />
-              <p className="mt-2 text-[14px] text-ink">
-                Drag files here or{' '}
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="font-bold text-gold-text underline underline-offset-4 cursor-pointer"
-                >
-                  choose from device
-                </button>
-              </p>
-              <p className="mt-1 text-[12px] text-muted">
-                PDF, JPG, PNG, XLSX, XLS, DOC, DOCX · Max 10 MB per file · Up to 5 files
-              </p>
-            </div>
+                className={cn(
+                  'rounded-[6px] border border-dashed p-5 text-center transition-colors duration-150',
+                  dragging ? 'border-ink bg-cream' : 'border-line bg-paper'
+                )}
+              >
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  multiple
+                  accept={JOB_UPLOAD_CONFIG.acceptAttribute}
+                  onChange={(e) => {
+                    appendFiles(e.target.files);
+                    e.target.value = '';
+                  }}
+                  className="sr-only"
+                  id="job-file-input"
+                />
+                <Upload className="mx-auto h-5 w-5 text-muted" strokeWidth={1.5} aria-hidden="true" />
+                <p className="mt-2 text-[15px] text-ink">
+                  Drag files here or{' '}
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="font-medium text-gold-text underline underline-offset-4 cursor-pointer"
+                  >
+                    choose from device
+                  </button>
+                </p>
+                <p className="mt-1 text-[13px] text-muted tabular-nums">
+                  PDF, JPG, PNG, XLSX, XLS, DOC, DOCX, up to 10 MB per file, maximum 5 files
+                </p>
+              </div>
 
             {fileError && (
               <p role="alert" className="mt-2 text-[12px] font-medium text-error">
@@ -319,15 +319,15 @@ function JobOrderFormContent() {
 
       {/* Right: how it works */}
       <aside className="space-y-4 lg:col-span-5">
-        <div className="rounded-[6px] border border-line bg-cream-warm p-6 text-ink shadow-[var(--shadow-card)]">
-          <h2 className="text-[22px] font-black tracking-[-0.02em] text-ink">
+        <div className="rounded-[10px] border border-line bg-cream p-6 text-ink">
+          <h2 className="font-heading-line text-ink">
             How it works
           </h2>
-          <ol className="mt-5 space-y-4">
+          <ol className="mt-5 divide-y divide-line border-y border-line">
             {HOW_IT_WORKS.map((step, idx) => (
-              <li key={step} className="flex items-start gap-3 text-[14px] text-ink">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border border-notice-border bg-gold-tint text-[12px] font-extrabold text-gold-text">
-                  {idx + 1}
+              <li key={step} className="flex items-start gap-3 py-3.5 text-[15px] text-ink">
+                <span className="font-medium text-gold-text tabular-nums">
+                  {idx + 1}.
                 </span>
                 <span>{step}</span>
               </li>

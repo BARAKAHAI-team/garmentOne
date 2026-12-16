@@ -62,10 +62,10 @@ export default function AccountJobsPage() {
           description="Submit a tech pack or measurement brief to request pattern making or grading."
         />
       ) : (
-        <div className="overflow-x-auto rounded-[6px] border border-line bg-white">
-          <table className="w-full min-w-[540px] border-collapse text-left text-[14px]">
+        <div className="overflow-x-auto rounded-[10px] border border-line bg-paper">
+          <table className="w-full min-w-[540px] border-collapse text-left text-[14px] tabular-nums">
             <thead>
-              <tr className="border-b border-line bg-cream text-[12px] font-bold uppercase text-muted">
+              <tr className="border-b border-line bg-cream text-[13px] font-medium text-muted">
                 <th className="px-4 py-3">Job ID</th>
                 <th className="px-4 py-3">Service</th>
                 <th className="px-4 py-3">Submitted</th>

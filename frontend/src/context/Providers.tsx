@@ -2,7 +2,6 @@
 
 import { Suspense } from 'react';
 import dynamic from 'next/dynamic';
-import { MotionConfig } from 'framer-motion';
 import { ToastProvider } from '@/context/ToastProvider';
 import { AuthProvider } from '@/context/AuthProvider';
 import { BagProvider } from '@/context/BagProvider';
@@ -14,19 +13,17 @@ const LoginModal = dynamic(
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
-    <MotionConfig reducedMotion="user">
-      <ToastProvider>
-        <AuthProvider>
-          <BagProvider>
-            <WishlistProvider>
-              {children}
-              <Suspense fallback={null}>
-                <LoginModal />
-              </Suspense>
-            </WishlistProvider>
-          </BagProvider>
-        </AuthProvider>
-      </ToastProvider>
-    </MotionConfig>
+    <ToastProvider>
+      <AuthProvider>
+        <BagProvider>
+          <WishlistProvider>
+            {children}
+            <Suspense fallback={null}>
+              <LoginModal />
+            </Suspense>
+          </WishlistProvider>
+        </BagProvider>
+      </AuthProvider>
+    </ToastProvider>
   );
 }

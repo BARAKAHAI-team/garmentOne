@@ -2,10 +2,8 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { ArrowRight, Check, Copy, RotateCcw } from 'lucide-react';
+import { Check, Copy, RotateCcw } from 'lucide-react';
 import { buttonClasses } from '@/components/ui/Button';
-import { AnimatedNumber } from '@/components/motion/MotionPrimitives';
 import { useToast } from '@/context/ToastProvider';
 import { formatINR, formatIndianNumber } from '@/lib/format';
 import { cn } from '@/lib/cn';
@@ -26,10 +24,10 @@ interface Preset {
 }
 
 const PRESETS: Preset[] = [
-  { label: "Men's Shirt", fabricType: 'woven', qty: '500', cons: '1.75', waste: '5', rate: '135' },
-  { label: 'Jersey T-Shirt', fabricType: 'knit', qty: '1000', cons: '0.28', waste: '7', rate: '365' },
-  { label: 'Cotton Kurta', fabricType: 'woven', qty: '300', cons: '2.25', waste: '6', rate: '115' },
-  { label: 'Twill Trouser', fabricType: 'woven', qty: '400', cons: '1.35', waste: '5', rate: '190' },
+  { label: "Men's shirt", fabricType: 'woven', qty: '500', cons: '1.75', waste: '5', rate: '135' },
+  { label: 'Jersey T-shirt', fabricType: 'knit', qty: '1000', cons: '0.28', waste: '7', rate: '365' },
+  { label: 'Cotton kurta', fabricType: 'woven', qty: '300', cons: '2.25', waste: '6', rate: '115' },
+  { label: 'Twill trouser', fabricType: 'woven', qty: '400', cons: '1.35', waste: '5', rate: '190' },
 ];
 
 function parseSafe(raw: string): number {
@@ -46,7 +44,7 @@ function clampSlider(val: number, min: number, max: number): number {
 export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
   const { showToast } = useToast();
   const [fabricType, setFabricType] = useState<FabricType>('woven');
-  const [activePreset, setActivePreset] = useState<string>("Men's Shirt");
+  const [activePreset, setActivePreset] = useState<string>("Men's shirt");
   const [qtyInput, setQtyInput] = useState('500');
   const [consInput, setConsInput] = useState('1.75');
   const [wasteInput, setWasteInput] = useState('5');
@@ -65,9 +63,6 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
   const perPiece = qty > 0 ? totalCost / qty : 0;
   const unit = fabricType === 'woven' ? 'm' : 'kg';
 
-  const baseShare = totalFabric > 0 ? (baseFabric / totalFabric) * 100 : 100;
-  const wasteShare = totalFabric > 0 ? (wastageFabric / totalFabric) * 100 : 0;
-
   const applyPreset = (preset: Preset) => {
     setActivePreset(preset.label);
     setFabricType(preset.fabricType);
@@ -78,7 +73,7 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
   };
 
   const handleCopyEstimate = async () => {
-    const summary = `Garments One Fabric Estimate (${fabricType === 'woven' ? 'Woven' : 'Knitted'}): ${formatIndianNumber(qty)} pcs · ${formatIndianNumber(Number(totalFabric.toFixed(2)))} ${unit} total (${wastage}% wastage) · ${formatINR(Math.round(totalCost))} total · ${formatINR(perPiece, true)}/pc`;
+    const summary = `Garments One Fabric Estimate (${fabricType === 'woven' ? 'Woven' : 'Knitted'}): ${formatIndianNumber(qty)} pcs, ${formatIndianNumber(Number(totalFabric.toFixed(2)))} ${unit} total (${wastage}% wastage), ${formatINR(Math.round(totalCost))} total, ${formatINR(perPiece, true)} per piece`;
     try {
       await navigator.clipboard.writeText(summary);
       setCopied(true);
@@ -90,23 +85,24 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
   };
 
   return (
-    <div className="overflow-hidden rounded-[6px] border border-line bg-white shadow-[var(--shadow-card)]">
-      {/* Top Preset & Mode Bar */}
+    <div className="overflow-hidden rounded-[10px] border border-line bg-paper">
+      {/* Top Preset & Unit Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line bg-cream px-5 py-4 md:px-7">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-[12px] font-bold text-muted">Presets:</span>
+          <span className="mr-1 text-[13px] font-medium text-muted">Presets</span>
           {PRESETS.map((preset) => {
             const active = activePreset === preset.label;
             return (
               <button
                 key={preset.label}
                 type="button"
+                aria-pressed={active}
                 onClick={() => applyPreset(preset)}
                 className={cn(
-                  'rounded-[6px] border px-3 py-1.5 text-[12px] font-bold transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
+                  'min-h-[36px] rounded-[6px] border px-3 text-[13px] font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
                   active
-                    ? 'border-notice-border bg-gold-tint text-gold-text'
-                    : 'border-line bg-white text-ink hover:border-ink/40'
+                    ? 'border-ink bg-paper text-ink'
+                    : 'border-line bg-transparent text-muted hover:border-ink hover:text-ink'
                 )}
               >
                 {preset.label}
@@ -118,8 +114,8 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
         {/* Woven / Knit segmented toggle */}
         <div
           role="group"
-          aria-label="Fabric type"
-          className="inline-flex rounded-[6px] border border-line bg-cream-warm p-1"
+          aria-label="Fabric unit type"
+          className="inline-flex rounded-[6px] border border-line bg-paper p-0.5"
         >
           {(
             [
@@ -132,23 +128,19 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
               <button
                 key={option.id}
                 type="button"
+                aria-pressed={active}
                 onClick={() => {
                   setFabricType(option.id);
                   setActivePreset('');
                 }}
                 className={cn(
-                  'relative rounded-[4px] px-3.5 py-1.5 text-[12px] font-bold transition-colors duration-150 cursor-pointer',
-                  active ? 'text-ink' : 'text-muted hover:text-ink'
+                  'rounded-[6px] px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
+                  active
+                    ? 'bg-ink text-on-dark'
+                    : 'bg-transparent text-muted hover:text-ink'
                 )}
               >
-                {active && (
-                  <motion.span
-                    layoutId={compact ? 'calc-mode-compact' : 'calc-mode-full'}
-                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 rounded-[4px] border border-line bg-white shadow-[var(--shadow-card)]"
-                  />
-                )}
-                <span className="relative z-10">{option.label}</span>
+                {option.label}
               </button>
             );
           })}
@@ -162,10 +154,10 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
           {/* Quantity */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-4">
-              <label htmlFor="calc-qty-num" className="text-[14px] font-bold text-ink">
+              <label htmlFor="calc-qty-num" className="text-[14px] font-medium text-ink">
                 Order quantity
               </label>
-              <div className="flex h-10 items-center overflow-hidden rounded-[6px] border border-input-border bg-white focus-within:border-ink">
+              <div className="flex h-12 items-center overflow-hidden rounded-[6px] border border-line bg-paper focus-within:border-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold">
                 <input
                   id="calc-qty-num"
                   type="number"
@@ -177,9 +169,9 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
                     setQtyInput(e.target.value);
                     setActivePreset('');
                   }}
-                  className="h-full w-20 bg-transparent px-2.5 text-right text-[14px] font-extrabold tabular-nums text-ink focus:outline-none"
+                  className="h-full w-24 bg-transparent px-3 text-right text-[16px] font-semibold tabular-nums text-ink focus:outline-none"
                 />
-                <span className="border-l border-line bg-cream px-2.5 py-2 text-[12px] font-bold text-muted">
+                <span className="border-l border-line bg-cream px-3 py-3 text-[13px] font-medium text-muted">
                   pcs
                 </span>
               </div>
@@ -202,10 +194,10 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
           {/* Consumption per piece */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-4">
-              <label htmlFor="calc-cons-num" className="text-[14px] font-bold text-ink">
+              <label htmlFor="calc-cons-num" className="text-[14px] font-medium text-ink">
                 Base consumption per garment
               </label>
-              <div className="flex h-10 items-center overflow-hidden rounded-[6px] border border-input-border bg-white focus-within:border-ink">
+              <div className="flex h-12 items-center overflow-hidden rounded-[6px] border border-line bg-paper focus-within:border-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold">
                 <input
                   id="calc-cons-num"
                   type="number"
@@ -217,9 +209,9 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
                     setConsInput(e.target.value);
                     setActivePreset('');
                   }}
-                  className="h-full w-20 bg-transparent px-2.5 text-right text-[14px] font-extrabold tabular-nums text-ink focus:outline-none"
+                  className="h-full w-24 bg-transparent px-3 text-right text-[16px] font-semibold tabular-nums text-ink focus:outline-none"
                 />
-                <span className="border-l border-line bg-cream px-2.5 py-2 text-[12px] font-bold text-muted">
+                <span className="border-l border-line bg-cream px-3 py-3 text-[13px] font-medium text-muted">
                   {unit}
                 </span>
               </div>
@@ -243,10 +235,10 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <label htmlFor="calc-waste-num" className="text-[14px] font-bold text-ink">
+                <label htmlFor="calc-waste-num" className="text-[14px] font-medium text-ink">
                   Cutting wastage
                 </label>
-                <div className="flex h-10 items-center overflow-hidden rounded-[6px] border border-input-border bg-white focus-within:border-ink">
+                <div className="flex h-12 items-center overflow-hidden rounded-[6px] border border-line bg-paper focus-within:border-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold">
                   <input
                     id="calc-waste-num"
                     type="number"
@@ -258,9 +250,9 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
                       setWasteInput(e.target.value);
                       setActivePreset('');
                     }}
-                    className="h-full w-16 bg-transparent px-2 text-right text-[14px] font-extrabold tabular-nums text-ink focus:outline-none"
+                    className="h-full w-20 bg-transparent px-2.5 text-right text-[16px] font-semibold tabular-nums text-ink focus:outline-none"
                   />
-                  <span className="border-l border-line bg-cream px-2.5 py-2 text-[12px] font-bold text-muted">
+                  <span className="border-l border-line bg-cream px-3 py-3 text-[13px] font-medium text-muted">
                     %
                   </span>
                 </div>
@@ -284,11 +276,11 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
 
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <label htmlFor="calc-rate-num" className="text-[14px] font-bold text-ink">
+                <label htmlFor="calc-rate-num" className="text-[14px] font-medium text-ink">
                   Fabric rate
                 </label>
-                <div className="flex h-10 items-center overflow-hidden rounded-[6px] border border-input-border bg-white focus-within:border-ink">
-                  <span className="border-r border-line bg-cream px-2.5 py-2 text-[12px] font-bold text-muted">
+                <div className="flex h-12 items-center overflow-hidden rounded-[6px] border border-line bg-paper focus-within:border-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold">
+                  <span className="border-r border-line bg-cream px-3 py-3 text-[13px] font-medium text-muted">
                     ₹
                   </span>
                   <input
@@ -301,9 +293,9 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
                       setRateInput(e.target.value);
                       setActivePreset('');
                     }}
-                    className="h-full w-20 bg-transparent px-2.5 text-right text-[14px] font-extrabold tabular-nums text-ink focus:outline-none"
+                    className="h-full w-20 bg-transparent px-2.5 text-right text-[16px] font-semibold tabular-nums text-ink focus:outline-none"
                   />
-                  <span className="border-l border-line bg-cream px-2 py-2 text-[12px] font-bold text-muted">
+                  <span className="border-l border-line bg-cream px-2.5 py-3 text-[13px] font-medium text-muted">
                     /{unit}
                   </span>
                 </div>
@@ -312,88 +304,72 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-            <p className="max-w-md text-[12px] leading-relaxed text-muted">
-              Estimate varies by marker efficiency, roll width/GSM, size ratio and shrinkage.
+            <p className="max-w-md text-[13px] leading-relaxed text-muted">
+              Estimate assumes constant roll width and excludes end-bit shrinkage allowances.
             </p>
             <button
               type="button"
               onClick={() => applyPreset(PRESETS[0])}
-              className="inline-flex items-center gap-1.5 text-[12px] font-bold text-muted transition-colors hover:text-ink cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-1.5 text-[14px] font-medium text-muted transition-colors duration-150 hover:text-ink cursor-pointer"
             >
-              <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.7} aria-hidden="true" />
+              <RotateCcw className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               Reset
             </button>
           </div>
         </div>
 
-        {/* Warm Linen/Parchment Output Panel (replaces heavy black rectangle) */}
-        <div className="flex flex-col justify-between border-t border-line bg-cream-warm bg-drafting-grid-light p-6 text-ink md:p-7 lg:col-span-5 lg:border-l lg:border-t-0">
+        {/* Hairline Output Panel */}
+        <div className="flex flex-col justify-between border-t border-line bg-cream p-6 text-ink md:p-7 lg:col-span-5 lg:border-l lg:border-t-0">
           <div className="space-y-6">
             <div>
-              <p className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-gold-text">
-                Total fabric required
-              </p>
-              <p className="mt-1.5 text-[38px] font-black leading-none tracking-tight text-ink">
-                <AnimatedNumber
-                  value={totalFabric}
-                  format={(v) => `${formatIndianNumber(Number(v.toFixed(2)))} ${unit}`}
-                />
+              <p className="text-[14px] font-medium text-muted">Total fabric required</p>
+              <p className="font-heading-section mt-2 text-ink tabular-nums">
+                {formatIndianNumber(Number(totalFabric.toFixed(2)))} {unit}
               </p>
 
-              {/* Net vs Wastage visual split bar */}
-              <div className="mt-4">
-                <div className="flex h-2.5 w-full overflow-hidden rounded-[4px] bg-line">
-                  <div
-                    className="bg-ink transition-all duration-200"
-                    style={{ width: `${baseShare}%` }}
-                  />
-                  <div
-                    className="bg-gold transition-all duration-200"
-                    style={{ width: `${wasteShare}%` }}
-                  />
+              <dl className="mt-4 grid grid-cols-2 gap-4 border-t border-line pt-4 text-[14px] tabular-nums">
+                <div>
+                  <dt className="text-[13px] text-muted">Net yardage</dt>
+                  <dd className="mt-0.5 font-semibold text-ink">
+                    {formatIndianNumber(Number(baseFabric.toFixed(1)))} {unit}
+                  </dd>
                 </div>
-                <div className="mt-2 flex justify-between text-[12px] font-medium tabular-nums text-muted">
-                  <span>
-                    Net: {formatIndianNumber(Number(baseFabric.toFixed(1)))} {unit}
-                  </span>
-                  <span>
-                    Wastage ({wastage}%): {formatIndianNumber(Number(wastageFabric.toFixed(1)))} {unit}
-                  </span>
+                <div>
+                  <dt className="text-[13px] text-muted">Cutting wastage ({wastage}%)</dt>
+                  <dd className="mt-0.5 font-semibold text-ink">
+                    {formatIndianNumber(Number(wastageFabric.toFixed(1)))} {unit}
+                  </dd>
                 </div>
-              </div>
+              </dl>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-[6px] border border-line bg-white p-4 shadow-[var(--shadow-card)]">
-                <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-muted">
-                  Total fabric cost
-                </p>
-                <p className="mt-1 text-[20px] font-black text-ink sm:text-[22px]">
-                  <AnimatedNumber value={totalCost} format={(v) => formatINR(Math.round(v))} />
+              <div className="rounded-[10px] border border-line bg-paper p-4">
+                <p className="text-[13px] text-muted">Total fabric cost</p>
+                <p className="mt-1 text-[22px] font-semibold text-ink tabular-nums">
+                  {formatINR(Math.round(totalCost))}
                 </p>
               </div>
 
-              <div className="rounded-[6px] border border-notice-border bg-white p-4 shadow-[var(--shadow-card)]">
-                <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-gold-text">
-                  Cost per piece
-                </p>
-                <p className="mt-1 text-[20px] font-black text-ink sm:text-[22px]">
-                  <AnimatedNumber value={perPiece} format={(v) => formatINR(v, true)} />
+              <div className="rounded-[10px] border border-line bg-paper p-4">
+                <p className="text-[13px] text-gold-text">Cost per piece</p>
+                <p className="mt-1 text-[22px] font-semibold text-ink tabular-nums">
+                  {formatINR(perPiece, true)}
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="mt-6 flex flex-wrap gap-2.5 border-t border-line pt-5">
+          <div className="mt-6 flex flex-wrap gap-3 border-t border-line pt-5">
             <button
               type="button"
               onClick={handleCopyEstimate}
               className={buttonClasses({ variant: 'secondary', size: 'sm', className: 'flex-1' })}
             >
               {copied ? (
-                <Check className="h-4 w-4 text-gold-text" strokeWidth={1.8} aria-hidden="true" />
+                <Check className="h-4 w-4 text-gold-text" strokeWidth={1.5} aria-hidden="true" />
               ) : (
-                <Copy className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
+                <Copy className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               )}
               <span>{copied ? 'Copied' : 'Copy estimate'}</span>
             </button>
@@ -403,8 +379,7 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
                 href="/calculator"
                 className={buttonClasses({ variant: 'primary', size: 'sm', className: 'flex-1' })}
               >
-                <span>Full calculator</span>
-                <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                Full calculator
               </Link>
             )}
           </div>

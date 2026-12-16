@@ -45,7 +45,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           <div
             key={toast.id}
             role="status"
-            className="pointer-events-auto animate-g1-toast-in flex items-center justify-between gap-3 rounded-[4px] bg-ink px-4 py-3 text-[13px] font-medium text-on-dark"
+            className="pointer-events-auto animate-g1-toast-in flex items-center justify-between gap-3 rounded-[6px] border border-on-dark-line bg-ink px-4 py-3 text-[14px] font-medium text-on-dark shadow-[var(--shadow-floating)]"
           >
             <span>{toast.message}</span>
             <button

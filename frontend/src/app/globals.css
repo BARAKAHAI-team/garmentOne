@@ -1,16 +1,47 @@
 @import "tailwindcss";
 
+:root {
+  /* Core cutting-table design tokens (mapped directly to brand values) */
+  --ink-900: #171717;
+  --ink-800: #242320;
+  --ink-700: #34322d;
+
+  --gold-500: #e9b92e;
+  --gold-600: #c99400;
+  --gold-100: #fdf6dc;
+  --gold-800: #7a5900;
+
+  --cream-50: #fffdf6;
+  --cream-100: #faf5e6;
+  --paper: #ffffff;
+  --placeholder: #f4efe2;
+
+  --text-900: #171717;
+  --text-600: #686868;
+  --text-on-dark: #ffffff;
+  --text-on-dark-muted: #d4d1c9;
+  --text-on-dark-subtle: #a8a49c;
+
+  --line: #e9e5d9;
+  --line-dark: #34322d;
+  --input-border: #dcd7ca;
+
+  /* Floating layers only (dropdown menu, modal, drawer, toast) */
+  --shadow-floating: 0 18px 38px -12px rgba(23, 23, 23, 0.16), 0 4px 12px -2px rgba(23, 23, 23, 0.06);
+}
+
 @theme inline {
   --color-ink: #171717;
   --color-ink-soft: #242320;
   --color-gold: #e9b92e;
-  --color-gold-hover: #f6d978;
+  --color-gold-hover: #c99400;
   --color-gold-deep: #c99400;
   --color-gold-text: #7a5900;
   --color-gold-tint: #fdf6dc;
   --color-muted: #686868;
   --color-cream: #fffdf6;
   --color-cream-warm: #faf5e6;
+  --color-paper: #ffffff;
   --color-line: #e9e5d9;
   --color-white: #ffffff;
   --color-placeholder: #f4efe2;
@@ -30,12 +61,15 @@
   --color-tagline-dark: #aaaaaa;
   --color-overlay: rgba(23, 23, 23, 0.58);
 
-  --shadow-card: 0 2px 10px -2px rgba(23, 23, 23, 0.05), 0 1px 3px 0 rgba(23, 23, 23, 0.04);
-  --shadow-card-hover: 0 18px 38px -12px rgba(23, 23, 23, 0.14), 0 4px 12px -2px rgba(23, 23, 23, 0.06);
-  --shadow-gold: 0 8px 22px -6px rgba(233, 185, 46, 0.55);
-  --shadow-modal: 0 24px 60px -12px rgba(23, 23, 23, 0.28);
+  --shadow-floating: 0 18px 38px -12px rgba(23, 23, 23, 0.16), 0 4px 12px -2px rgba(23, 23, 23, 0.06);
+  /* Legacy alias mapped to zero elevation for cards, and floating shadow for modals/menus */
+  --shadow-card: none;
+  --shadow-card-hover: var(--shadow-floating);
+  --shadow-modal: var(--shadow-floating);
 
-  --font-sans: var(--font-inter), Arial, sans-serif;
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
+  --font-display: var(--font-archivo), "Arial Narrow", Arial, sans-serif;
+  --font-serif: var(--font-serif), Georgia, serif;
 }
 
 @layer base {
@@ -44,10 +78,10 @@
   }
 
   body {
-    background-color: var(--color-white);
-    color: var(--color-ink);
-    font-family: var(--font-inter), Arial, sans-serif;
-    font-size: 15px;
+    background-color: var(--cream-50);
+    color: var(--text-900);
+    font-family: var(--font-hanken), system-ui, sans-serif;
+    font-size: 16px;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
   }
@@ -57,14 +91,24 @@
   h3,
   h4 {
     color: inherit;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--gold-500);
+    outline-offset: 2px;
   }
 
   input[type="range"].g1-slider {
     -webkit-appearance: none;
     appearance: none;
-    height: 6px;
-    border-radius: 3px;
-    background: var(--color-line);
+    height: 4px;
+    border-radius: 6px;
+    background: var(--line);
     outline: none;
   }
 
@@ -74,45 +118,100 @@
     width: 18px;
     height: 18px;
     border-radius: 6px;
-    background: var(--color-white);
-    border: 2.5px solid var(--color-gold-deep);
-    box-shadow: 0 1px 4px rgba(23, 23, 23, 0.16);
+    background: var(--paper);
+    border: 2px solid var(--ink-900);
     cursor: pointer;
-    transition: transform 150ms ease, border-color 150ms ease;
+    transition: border-color 150ms ease, background-color 150ms ease;
   }
 
   input[type="range"].g1-slider::-webkit-slider-thumb:hover {
-    transform: scale(1.08);
-    border-color: var(--color-ink);
+    border-color: var(--gold-600);
+    background: var(--gold-100);
   }
 
   input[type="range"].g1-slider::-moz-range-thumb {
     width: 18px;
     height: 18px;
     border-radius: 6px;
-    background: var(--color-white);
-    border: 2.5px solid var(--color-gold-deep);
-    box-shadow: 0 1px 4px rgba(23, 23, 23, 0.16);
+    background: var(--paper);
+    border: 2px solid var(--ink-900);
     cursor: pointer;
   }
 }
 
-/* Atelier drafting grid texture for hero & technical callouts */
-.bg-drafting-grid-dark {
-  background-image:
-    linear-gradient(to right, rgba(233, 185, 46, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(233, 185, 46, 0.07) 1px, transparent 1px);
-  background-size: 32px 32px;
+/* Typographic scale classes */
+.font-display-hero {
+  font-family: var(--font-archivo), "Arial Narrow", Arial, sans-serif;
+  font-weight: 600;
+  font-variation-settings: "wdth" 82;
+  font-size: clamp(3.25rem, 2rem + 5.6vw, 6.75rem);
+  line-height: 0.94;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
-.bg-drafting-grid-light {
-  background-image:
-    linear-gradient(to right, rgba(23, 23, 23, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(23, 23, 23, 0.035) 1px, transparent 1px);
-  background-size: 28px 28px;
+.font-heading-section {
+  font-family: var(--font-archivo), "Arial Narrow", Arial, sans-serif;
+  font-weight: 600;
+  font-variation-settings: "wdth" 88;
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
-/* Motion keyframes */
+.font-heading-line {
+  font-family: var(--font-archivo), "Arial Narrow", Arial, sans-serif;
+  font-weight: 600;
+  font-variation-settings: "wdth" 86;
+  font-size: clamp(1.625rem, 1.15rem + 1.5vw, 2.35rem);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+}
+
+.font-journal-prose {
+  font-family: var(--font-serif), Georgia, serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Cutting-mat grid used exclusively behind the hero drawing column */
+.bg-cutting-mat-hero {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 78% at 58% 50%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 75% 78% at 58% 50%, #000 35%, transparent 100%);
+}
+
+/* CSS-only hero load sequence & floating layer motion */
+@keyframes g1-cutline-draw {
+  from {
+    stroke-dashoffset: var(--cutline-len, 1100);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes g1-hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @keyframes g1-fade-in {
   from {
     opacity: 0;
@@ -125,11 +224,11 @@
 @keyframes g1-panel-in {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.99);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
@@ -145,11 +244,11 @@
 @keyframes g1-toast-in {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.98);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
@@ -163,20 +262,36 @@
   }
 }
 
+.animate-g1-cutline {
+  stroke-dasharray: var(--cutline-len, 1100);
+  stroke-dashoffset: var(--cutline-len, 1100);
+  animation: g1-cutline-draw 1.2s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+.animate-g1-hero-line-1 {
+  opacity: 0;
+  animation: g1-hero-rise 520ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+.animate-g1-hero-line-2 {
+  opacity: 0;
+  animation: g1-hero-rise 520ms cubic-bezier(0.22, 0.61, 0.36, 1) 90ms forwards;
+}
+
 .animate-g1-fade-in {
-  animation: g1-fade-in 180ms ease-out;
+  animation: g1-fade-in 160ms ease-out;
 }
 
 .animate-g1-panel-in {
-  animation: g1-panel-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: g1-panel-in 160ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 .animate-g1-drawer-in {
-  animation: g1-drawer-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: g1-drawer-in 160ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 .animate-g1-toast-in {
-  animation: g1-toast-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: g1-toast-in 160ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 .animate-g1-skeleton {
@@ -186,6 +301,17 @@
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .animate-g1-cutline {
+    stroke-dashoffset: 0 !important;
+    stroke-dasharray: none !important;
+  }
+
+  .animate-g1-hero-line-1,
+  .animate-g1-hero-line-2 {
+    opacity: 1 !important;
+    transform: none !important;
   }
 
   *,

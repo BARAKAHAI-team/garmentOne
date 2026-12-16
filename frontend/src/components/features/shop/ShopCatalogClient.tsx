@@ -2,7 +2,6 @@
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
 import { SlidersHorizontal } from 'lucide-react';
 import { ProductCard } from './ProductCard';
 import { Button } from '@/components/ui/Button';
@@ -185,18 +184,13 @@ export function ShopCatalogClient({ initialProducts }: { initialProducts: Produc
                 type="button"
                 onClick={() => updateParams({ category: cat.value })}
                 className={cn(
-                  'relative pb-3 text-[14px] font-bold transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
-                  active ? 'text-ink' : 'text-muted hover:text-ink'
+                  'min-h-[44px] border-b-2 -mb-px pb-3 pt-2 text-[15px] font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
+                  active
+                    ? 'border-gold text-ink'
+                    : 'border-transparent text-muted hover:text-ink'
                 )}
               >
                 {cat.label}
-                {active && (
-                  <motion.span
-                    layoutId="shop-category-tab"
-                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute bottom-[-1px] left-0 right-0 h-[2px] bg-gold-deep"
-                  />
-                )}
               </button>
             );
           })}
@@ -205,12 +199,12 @@ export function ShopCatalogClient({ initialProducts }: { initialProducts: Produc
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         <aside className="hidden lg:col-span-3 lg:block">
-          <div className="rounded-[6px] border border-line bg-white p-5">{filterPanel}</div>
+          <div className="rounded-[10px] border border-line bg-paper p-5">{filterPanel}</div>
         </aside>
 
         <div className="lg:col-span-9">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-[14px] font-medium text-muted">
+            <p className="text-[14px] font-medium text-muted tabular-nums">
               {loading
                 ? 'Updating results...'
                 : `${products.length} ${products.length === 1 ? 'product' : 'products'} found`}

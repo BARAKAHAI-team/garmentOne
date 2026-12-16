@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
 import { SlidersHorizontal } from 'lucide-react';
 import { PatternCard } from './PatternCard';
 import { Button } from '@/components/ui/Button';
@@ -215,20 +214,13 @@ export function PatternCatalogClient({
           <Link
             href="/patterns"
             className={cn(
-              'relative pb-3 text-[14px] font-bold transition-colors duration-150',
+              'border-b-2 -mb-px pb-3 pt-2 text-[15px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
               !fixedCategory && activeCategory === 'all'
-                ? 'text-ink'
-                : 'text-muted hover:text-ink'
+                ? 'border-gold text-ink'
+                : 'border-transparent text-muted hover:text-ink'
             )}
           >
             All patterns
-            {!fixedCategory && activeCategory === 'all' && (
-              <motion.span
-                layoutId="pattern-category-tab"
-                transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                className="absolute bottom-[-1px] left-0 right-0 h-[2px] bg-gold-deep"
-              />
-            )}
           </Link>
           {categories.map((cat) => {
             const isActive = fixedCategory === cat.slug || activeCategory === cat.slug;
@@ -237,18 +229,13 @@ export function PatternCatalogClient({
                 key={cat.slug}
                 href={`/patterns/${cat.slug}`}
                 className={cn(
-                  'relative pb-3 text-[14px] font-bold transition-colors duration-150',
-                  isActive ? 'text-ink' : 'text-muted hover:text-ink'
+                  'border-b-2 -mb-px pb-3 pt-2 text-[15px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
+                  isActive
+                    ? 'border-gold text-ink'
+                    : 'border-transparent text-muted hover:text-ink'
                 )}
               >
                 {cat.name}
-                {isActive && (
-                  <motion.span
-                    layoutId="pattern-category-tab"
-                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute bottom-[-1px] left-0 right-0 h-[2px] bg-gold-deep"
-                  />
-                )}
               </Link>
             );
           })}
@@ -258,13 +245,13 @@ export function PatternCatalogClient({
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         {/* Desktop left filter column */}
         <aside className="hidden lg:col-span-3 lg:block">
-          <div className="rounded-[6px] border border-line bg-white p-5">{filterPanel}</div>
+          <div className="rounded-[10px] border border-line bg-paper p-5">{filterPanel}</div>
         </aside>
 
         {/* Main listing */}
         <div className="lg:col-span-9">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-[14px] font-medium text-muted">
+            <p className="text-[14px] font-medium text-muted tabular-nums">
               {loading
                 ? 'Updating results...'
                 : `${patterns.length} ${patterns.length === 1 ? 'pattern' : 'patterns'} found`}

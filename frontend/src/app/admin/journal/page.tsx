@@ -253,7 +253,7 @@ export default function AdminJournalPage() {
           onAction={openNew}
         />
       ) : (
-        <div className="divide-y divide-line rounded-[6px] border border-line bg-white shadow-[var(--shadow-card)]">
+        <div className="divide-y divide-line rounded-[10px] border border-line bg-paper">
           {posts.map((post) => (
             <div
               key={post.id}

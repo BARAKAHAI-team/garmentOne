@@ -20,7 +20,7 @@ import type {
 } from '@/types';
 
 async function serverRestSelect<T>(path: string): Promise<T[]> {
-  cacheLife('seconds');
+  cacheLife('minutes');
 
   if (!publicEnv.supabaseUrl || !publicEnv.supabaseAnonKey) {
     return [];

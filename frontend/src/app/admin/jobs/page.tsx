@@ -124,7 +124,7 @@ export default function AdminJobsPage() {
           description="Enquiries submitted on /jobs/new by signed-in users will appear here."
         />
       ) : (
-        <div className="divide-y divide-line rounded-[6px] border border-line bg-white shadow-[var(--shadow-card)]">
+        <div className="divide-y divide-line rounded-[10px] border border-line bg-paper">
           {jobs.map((job) => (
             <div
               key={job.id}

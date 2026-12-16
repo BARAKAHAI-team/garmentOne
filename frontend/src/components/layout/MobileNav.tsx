@@ -2,15 +2,6 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import {
-  Calculator,
-  FileSpreadsheet,
-  Heart,
-  LayoutDashboard,
-  Newspaper,
-  Scissors,
-  ShoppingBag,
-} from 'lucide-react';
 import { Drawer } from '@/components/ui/Drawer';
 import { Button, buttonClasses } from '@/components/ui/Button';
 import { useAuth, useRequireAuth } from '@/context/AuthProvider';
@@ -18,11 +9,11 @@ import { useBag } from '@/context/BagProvider';
 import { cn } from '@/lib/cn';
 
 const NAV_LINKS = [
-  { href: '/patterns', label: 'Patterns & Kits', icon: Scissors },
-  { href: '/calculator', label: 'Calculator', icon: Calculator },
-  { href: '/jobs/new', label: 'Custom Jobs', icon: FileSpreadsheet },
-  { href: '/shop', label: 'Shop', icon: ShoppingBag },
-  { href: '/journal', label: 'Industry Journal', icon: Newspaper },
+  { href: '/patterns', label: 'Patterns' },
+  { href: '/calculator', label: 'Calculator' },
+  { href: '/jobs/new', label: 'Custom Jobs' },
+  { href: '/shop', label: 'Shop' },
+  { href: '/journal', label: 'Journal' },
 ];
 
 export function MobileNav({
@@ -47,76 +38,75 @@ export function MobileNav({
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange} title="Navigation" side="left">
-      <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
+      <nav aria-label="Mobile navigation" className="flex flex-col divide-y divide-line">
         {NAV_LINKS.map((item) => {
-          const Icon = item.icon;
           const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
           return (
             <Link
               key={item.href}
               href={item.href}
               onClick={() => onOpenChange(false)}
+              aria-current={active ? 'page' : undefined}
               className={cn(
-                'flex h-11 items-center gap-3 rounded-[6px] px-3 text-[15px] font-bold transition-colors duration-150',
-                active
-                  ? 'border border-line bg-cream text-ink'
-                  : 'text-ink hover:bg-cream'
+                'flex min-h-[48px] items-center justify-between py-3 text-[18px] font-medium transition-colors duration-150',
+                active ? 'text-gold-text' : 'text-ink hover:text-gold-text'
               )}
             >
-              <Icon className="h-4 w-4 text-muted" strokeWidth={1.7} aria-hidden="true" />
               <span>{item.label}</span>
+              {active && <span className="h-2 w-2 rounded-full bg-gold" aria-hidden="true" />}
             </Link>
           );
         })}
 
-        <div className="my-3 border-t border-line pt-3">
-          <button
-            type="button"
-            onClick={() => navigateProtected('/account/wishlist')}
-            className="flex h-11 w-full items-center gap-3 rounded-[6px] px-3 text-left text-[15px] font-bold text-ink transition-colors duration-150 hover:bg-cream cursor-pointer"
-          >
-            <Heart className="h-4 w-4 text-muted" strokeWidth={1.7} aria-hidden="true" />
-            <span>Saved wishlist</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => navigateProtected('/bag')}
-            className="flex h-11 w-full items-center gap-3 rounded-[6px] px-3 text-left text-[15px] font-bold text-ink transition-colors duration-150 hover:bg-cream cursor-pointer"
-          >
-            <ShoppingBag className="h-4 w-4 text-muted" strokeWidth={1.7} aria-hidden="true" />
-            <span>
-              Bag
-              {bagCount > 0 && (
-                <sup className="ml-0.5 -top-1.5 text-[11px] font-black text-gold-text">
-                  {bagCount}
-                </sup>
-              )}
+        <button
+          type="button"
+          onClick={() => navigateProtected('/bag')}
+          className="flex min-h-[48px] w-full items-center justify-between py-3 text-left text-[18px] font-medium text-ink hover:text-gold-text cursor-pointer"
+        >
+          <span>Bag</span>
+          {bagCount > 0 && (
+            <span className="tabular-nums text-[15px] font-semibold text-gold-text">
+              {bagCount}
             </span>
-          </button>
-        </div>
+          )}
+        </button>
 
-        <div className="space-y-2 border-t border-line pt-4">
-          {status === 'authenticated' && user ? (
-            <div className="space-y-2">
-              {isAdmin && (
-                <Link
-                  href="/admin"
-                  onClick={() => onOpenChange(false)}
-                  className={buttonClasses({ variant: 'gold-outline', className: 'w-full' })}
-                >
-                  <LayoutDashboard className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
-                  Admin Dashboard
-                </Link>
-              )}
+        <button
+          type="button"
+          onClick={() => navigateProtected('/account/wishlist')}
+          className="flex min-h-[48px] w-full items-center py-3 text-left text-[18px] font-medium text-ink hover:text-gold-text cursor-pointer"
+        >
+          <span>Wishlist</span>
+        </button>
+
+        {isAdmin && (
+          <Link
+            href="/admin"
+            onClick={() => onOpenChange(false)}
+            className="flex min-h-[48px] items-center justify-between py-3 text-[18px] font-medium text-gold-text"
+          >
+            <span>Admin dashboard</span>
+          </Link>
+        )}
+      </nav>
+
+      <div className="mt-6 border-t border-line pt-5">
+        {status === 'authenticated' && user ? (
+          <div className="space-y-3">
+            <div>
+              <p className="text-[15px] font-semibold text-ink">{user.name}</p>
+              <p className="text-[13px] text-muted">{user.email || user.phone}</p>
+            </div>
+            <div className="flex flex-col gap-2">
               <Link
                 href="/account"
                 onClick={() => onOpenChange(false)}
-                className={buttonClasses({ variant: 'primary', className: 'w-full' })}
+                className={buttonClasses({ variant: 'secondary', className: 'w-full' })}
               >
-                Account ({user.name.split(' ')[0]})
+                My account
               </Link>
               <Button
-                variant="ghost"
+                variant="danger-text"
                 className="w-full"
                 onClick={() => {
                   logout();
@@ -126,20 +116,20 @@ export function MobileNav({
                 Sign out
               </Button>
             </div>
-          ) : (
-            <Button
-              variant="primary"
-              className="w-full"
-              onClick={() => {
-                onOpenChange(false);
-                openLogin();
-              }}
-            >
-              Sign in
-            </Button>
-          )}
-        </div>
-      </nav>
+          </div>
+        ) : (
+          <Button
+            variant="primary"
+            className="w-full"
+            onClick={() => {
+              onOpenChange(false);
+              openLogin();
+            }}
+          >
+            Sign in
+          </Button>
+        )}
+      </div>
     </Drawer>
   );
 }

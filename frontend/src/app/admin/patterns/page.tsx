@@ -324,7 +324,7 @@ export default function AdminPatternsPage() {
           onAction={openNew}
         />
       ) : (
-        <div className="divide-y divide-line rounded-[6px] border border-line bg-white shadow-[var(--shadow-card)]">
+        <div className="divide-y divide-line rounded-[10px] border border-line bg-paper">
           {filtered.map((p) => (
             <div
               key={p.id}

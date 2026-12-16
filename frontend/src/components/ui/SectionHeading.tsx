@@ -1,9 +1,7 @@
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
 export function SectionHeading({
-  kicker,
   title,
   description,
   actionLabel,
@@ -27,19 +25,9 @@ export function SectionHeading({
       )}
     >
       <div className="max-w-2xl">
-        {kicker && (
-          <p
-            className={cn(
-              'mb-1.5 text-[12px] font-extrabold uppercase tracking-[0.12em]',
-              dark ? 'text-gold' : 'text-gold-text'
-            )}
-          >
-            {kicker}
-          </p>
-        )}
         <h2
           className={cn(
-            'text-[28px] font-black leading-[1.1] tracking-[-0.03em] md:text-[34px]',
+            'font-heading-section',
             dark ? 'text-on-dark' : 'text-ink'
           )}
         >
@@ -48,7 +36,7 @@ export function SectionHeading({
         {description && (
           <p
             className={cn(
-              'mt-2.5 text-[15px] leading-relaxed',
+              'mt-3 text-[16px] leading-[1.6]',
               dark ? 'text-on-dark-muted' : 'text-muted'
             )}
           >
@@ -61,18 +49,13 @@ export function SectionHeading({
         <Link
           href={actionHref}
           className={cn(
-            'group inline-flex items-center gap-1.5 text-[14px] font-bold whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4',
+            'inline-flex items-center text-[15px] font-medium underline underline-offset-4 whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4',
             dark
-              ? 'text-gold hover:text-gold-hover focus-visible:outline-gold'
-              : 'text-gold-text hover:text-ink focus-visible:outline-ink'
+              ? 'text-gold hover:text-on-dark focus-visible:outline-gold'
+              : 'text-gold-text hover:text-ink focus-visible:outline-gold'
           )}
         >
-          <span>{actionLabel}</span>
-          <ArrowRight
-            className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1"
-            strokeWidth={1.75}
-            aria-hidden="true"
-          />
+          {actionLabel}
         </Link>
       )}
     </div>

@@ -4,11 +4,10 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { AnimatePresence, motion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { ArrowRight, CheckCircle2, X } from 'lucide-react';
+import { CheckCircle2, X } from 'lucide-react';
 import { Input } from '@/components/ui/Input';
 import { useAuth } from '@/context/AuthProvider';
 import { useToast } from '@/context/ToastProvider';
@@ -258,139 +257,57 @@ function LoginModalContent() {
 
   return (
     <div className="px-6 py-6 sm:px-7">
-      <AnimatePresence mode="wait">
-        {step === 'phone' && (
-          <motion.div
-            key="step-phone"
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            className="space-y-5"
+      {step === 'phone' && (
+        <div className="animate-g1-fade-in space-y-5">
+          <button
+            type="button"
+            disabled={pendingSubmit}
+            onClick={handleGoogleLogin}
+            className="flex h-12 w-full items-center justify-center gap-3 rounded-[10px] border border-line bg-paper px-4 text-[15px] font-semibold text-ink transition-colors duration-150 hover:border-ink hover:bg-cream disabled:opacity-50 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
           >
-            <button
-              type="button"
-              disabled={pendingSubmit}
-              onClick={handleGoogleLogin}
-              className="group flex h-12 w-full items-center justify-center gap-3 rounded-[6px] border border-input-border bg-white px-4 text-[15px] font-bold text-ink shadow-[var(--shadow-card)] transition-all duration-150 hover:border-ink hover:bg-cream active:scale-[0.99] disabled:opacity-50 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-            >
-              <GoogleLogoSvg />
-              <span>{pendingSubmit ? 'Redirecting to Google...' : 'Continue with Google'}</span>
-            </button>
-            {googleError && (
-              <p role="alert" className="text-[12px] font-medium text-error">
-                {googleError}
-              </p>
-            )}
+            <GoogleLogoSvg />
+            <span>{pendingSubmit ? 'Redirecting to Google...' : 'Continue with Google'}</span>
+          </button>
+          {googleError && (
+            <p role="alert" className="text-[13px] font-medium text-error">
+              {googleError}
+            </p>
+          )}
 
-            <div className="flex items-center gap-3">
-              <span className="h-px flex-1 bg-line" />
-              <span className="text-[12px] font-medium text-muted">or</span>
-              <span className="h-px flex-1 bg-line" />
-            </div>
+          <div className="flex items-center gap-3">
+            <span className="h-px flex-1 bg-line" />
+            <span className="text-[13px] text-muted">or</span>
+            <span className="h-px flex-1 bg-line" />
+          </div>
 
-            <form onSubmit={phoneForm.handleSubmit(onSubmitPhone)} noValidate className="space-y-4">
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="login-mobile-input" className="text-[13px] font-bold text-ink">
-                  Mobile number
-                </label>
-                <div
-                  className={cn(
-                    'flex h-12 w-full items-center overflow-hidden rounded-[6px] border bg-white transition-all duration-150 focus-within:ring-2 focus-within:ring-gold/40',
-                    phoneError
-                      ? 'border-error'
-                      : 'border-input-border focus-within:border-ink'
-                  )}
-                >
-                  <span className="flex h-full items-center border-r border-input-border bg-cream px-3.5 text-[14px] font-extrabold text-ink select-none">
-                    +91
-                  </span>
-                  <input
-                    id="login-mobile-input"
-                    type="tel"
-                    inputMode="numeric"
-                    maxLength={10}
-                    placeholder="10-digit number"
-                    aria-invalid={Boolean(phoneError)}
-                    className="h-full w-full bg-transparent px-3.5 text-[15px] font-semibold text-ink placeholder:text-muted/70 focus:outline-none"
-                    {...phoneForm.register('phone')}
-                  />
-                </div>
-                {phoneError && (
-                  <p role="alert" className="text-[12px] font-medium text-error">
-                    {phoneError}
-                  </p>
+          <form onSubmit={phoneForm.handleSubmit(onSubmitPhone)} noValidate className="space-y-4">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="login-mobile-input" className="text-[14px] font-medium text-ink">
+                Mobile number
+              </label>
+              <div
+                className={cn(
+                  'flex h-12 w-full items-center overflow-hidden rounded-[6px] border bg-paper transition-colors duration-150 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold',
+                  phoneError ? 'border-error' : 'border-line focus-within:border-ink'
                 )}
-              </div>
-
-              <button
-                type="submit"
-                disabled={pendingSubmit}
-                className="group flex h-12 w-full items-center justify-center gap-2 rounded-[6px] bg-gradient-to-b from-gold-hover via-gold to-gold-deep/90 px-5 text-[15px] font-extrabold text-ink border border-gold-deep/35 shadow-[var(--shadow-gold)] transition-all duration-150 hover:brightness-[1.03] active:scale-[0.99] disabled:opacity-50 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
               >
-                <span>{pendingSubmit ? 'Sending...' : 'Send OTP'}</span>
-                <ArrowRight
-                  className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
-                  strokeWidth={2}
-                  aria-hidden="true"
+                <span className="flex h-full items-center border-r border-line bg-cream px-3.5 text-[14px] font-medium text-ink tabular-nums select-none">
+                  +91
+                </span>
+                <input
+                  id="login-mobile-input"
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
+                  placeholder="10-digit number"
+                  aria-invalid={Boolean(phoneError)}
+                  className="h-full w-full bg-transparent px-3.5 text-[16px] text-ink tabular-nums placeholder:text-muted focus:outline-none"
+                  {...phoneForm.register('phone')}
                 />
-              </button>
-            </form>
-          </motion.div>
-        )}
-
-        {step === 'otp' && (
-          <motion.form
-            key="step-otp"
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            onSubmit={handleVerifyOtp}
-            noValidate
-            className="space-y-5"
-          >
-            <div className="flex items-center justify-between text-[14px]">
-              <span className="font-medium text-ink">
-                Code sent to <strong>+91 {phoneDigits}</strong>
-              </span>
-              <button
-                type="button"
-                onClick={() => setStep('phone')}
-                className="text-[13px] font-bold text-gold-text hover:text-ink underline underline-offset-4 cursor-pointer"
-              >
-                Change
-              </button>
-            </div>
-
-            <div>
-              <div className="grid grid-cols-6 gap-2">
-                {otpDigits.map((digit, index) => (
-                  <input
-                    key={index}
-                    ref={(el) => {
-                      otpRefs.current[index] = el;
-                    }}
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={6}
-                    autoFocus={index === 0}
-                    aria-label={`OTP digit ${index + 1}`}
-                    value={digit}
-                    onChange={(e) => handleOtpChange(index, e.target.value)}
-                    onKeyDown={(e) => handleOtpKeyDown(index, e)}
-                    className={cn(
-                      'h-12 w-full rounded-[6px] border text-center text-[18px] font-black text-ink transition-all duration-150 focus:border-ink focus:ring-2 focus:ring-gold/40 focus:outline-none',
-                      digit
-                        ? 'border-ink bg-cream'
-                        : 'border-input-border bg-white'
-                    )}
-                  />
-                ))}
               </div>
-              {otpError && (
-                <p role="alert" className="mt-2 text-[12px] font-medium text-error">
-                  {otpError}
+              {phoneError && (
+                <p role="alert" className="text-[13px] font-medium text-error">
+                  {phoneError}
                 </p>
               )}
             </div>
@@ -398,68 +315,122 @@ function LoginModalContent() {
             <button
               type="submit"
               disabled={pendingSubmit}
-              className="flex h-12 w-full items-center justify-center rounded-[6px] bg-gradient-to-b from-gold-hover via-gold to-gold-deep/90 px-5 text-[15px] font-extrabold text-ink border border-gold-deep/35 shadow-[var(--shadow-gold)] transition-all duration-150 hover:brightness-[1.03] active:scale-[0.99] disabled:opacity-50 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              className="flex h-12 w-full items-center justify-center rounded-[10px] bg-gold px-5 text-[15px] font-semibold text-ink transition-colors duration-150 hover:bg-gold-hover disabled:opacity-50 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
-              {pendingSubmit ? 'Verifying...' : 'Verify'}
+              {pendingSubmit ? 'Sending...' : 'Send OTP'}
             </button>
+          </form>
+        </div>
+      )}
 
-            <div className="flex items-center justify-between text-[13px]">
-              <span className="text-muted">Any 6 digits accepted in preview</span>
-              {countdown > 0 ? (
-                <span className="font-medium text-muted">Resend ({countdown}s)</span>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleResend}
-                  className="font-bold text-gold-text hover:text-ink underline underline-offset-4 cursor-pointer"
-                >
-                  Resend
-                </button>
-              )}
-            </div>
-          </motion.form>
-        )}
-
-        {step === 'profile' && (
-          <motion.form
-            key="step-profile"
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            onSubmit={profileForm.handleSubmit(onSubmitProfile)}
-            noValidate
-            className="space-y-4"
-          >
-            <div className="flex items-center gap-2 text-[13px] font-bold text-ink">
-              <CheckCircle2 className="h-4 w-4 text-gold-deep" strokeWidth={1.8} aria-hidden="true" />
-              <span>Mobile verified. Complete your profile:</span>
-            </div>
-
-            <Input
-              label="Full name"
-              placeholder="Your name"
-              error={profileForm.formState.errors.name?.message}
-              {...profileForm.register('name')}
-            />
-            <Input
-              label="Email"
-              type="email"
-              placeholder="name@company.com"
-              error={profileForm.formState.errors.email?.message}
-              {...profileForm.register('email')}
-            />
-
+      {step === 'otp' && (
+        <form
+          onSubmit={handleVerifyOtp}
+          noValidate
+          className="animate-g1-fade-in space-y-5"
+        >
+          <div className="flex items-center justify-between text-[14px]">
+            <span className="text-ink tabular-nums">
+              Code sent to <strong>+91 {phoneDigits}</strong>
+            </span>
             <button
-              type="submit"
-              disabled={pendingSubmit}
-              className="flex h-12 w-full items-center justify-center rounded-[6px] bg-gradient-to-b from-gold-hover via-gold to-gold-deep/90 px-5 text-[15px] font-extrabold text-ink border border-gold-deep/35 shadow-[var(--shadow-gold)] transition-all duration-150 hover:brightness-[1.03] active:scale-[0.99] disabled:opacity-50 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              type="button"
+              onClick={() => setStep('phone')}
+              className="text-[14px] font-medium text-gold-text underline underline-offset-4 hover:text-ink cursor-pointer"
             >
-              {pendingSubmit ? 'Saving...' : 'Continue'}
+              Change
             </button>
-          </motion.form>
-        )}
-      </AnimatePresence>
+          </div>
+
+          <div>
+            <div className="grid grid-cols-6 gap-2">
+              {otpDigits.map((digit, index) => (
+                <input
+                  key={index}
+                  ref={(el) => {
+                    otpRefs.current[index] = el;
+                  }}
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  autoFocus={index === 0}
+                  aria-label={`OTP digit ${index + 1}`}
+                  value={digit}
+                  onChange={(e) => handleOtpChange(index, e.target.value)}
+                  onKeyDown={(e) => handleOtpKeyDown(index, e)}
+                  className={cn(
+                    'h-12 w-full rounded-[6px] border text-center text-[18px] font-semibold text-ink tabular-nums transition-colors duration-150 focus:border-ink focus:outline-2 focus:outline-offset-2 focus:outline-gold',
+                    digit ? 'border-ink bg-cream' : 'border-line bg-paper'
+                  )}
+                />
+              ))}
+            </div>
+            {otpError && (
+              <p role="alert" className="mt-2 text-[13px] font-medium text-error">
+                {otpError}
+              </p>
+            )}
+          </div>
+
+          <button
+            type="submit"
+            disabled={pendingSubmit}
+            className="flex h-12 w-full items-center justify-center rounded-[10px] bg-gold px-5 text-[15px] font-semibold text-ink transition-colors duration-150 hover:bg-gold-hover disabled:opacity-50 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          >
+            {pendingSubmit ? 'Verifying...' : 'Verify'}
+          </button>
+
+          <div className="flex items-center justify-between text-[13px]">
+            <span className="text-muted">Any 6 digits accepted in preview</span>
+            {countdown > 0 ? (
+              <span className="text-muted tabular-nums">Resend ({countdown}s)</span>
+            ) : (
+              <button
+                type="button"
+                onClick={handleResend}
+                className="font-medium text-gold-text underline underline-offset-4 hover:text-ink cursor-pointer"
+              >
+                Resend
+              </button>
+            )}
+          </div>
+        </form>
+      )}
+
+      {step === 'profile' && (
+        <form
+          onSubmit={profileForm.handleSubmit(onSubmitProfile)}
+          noValidate
+          className="animate-g1-fade-in space-y-4"
+        >
+          <div className="flex items-center gap-2 text-[14px] font-medium text-ink">
+            <CheckCircle2 className="h-4 w-4 text-gold-text" strokeWidth={1.5} aria-hidden="true" />
+            <span>Mobile verified. Complete your profile:</span>
+          </div>
+
+          <Input
+            label="Full name"
+            placeholder="Your name"
+            error={profileForm.formState.errors.name?.message}
+            {...profileForm.register('name')}
+          />
+          <Input
+            label="Email"
+            type="email"
+            placeholder="name@company.com"
+            error={profileForm.formState.errors.email?.message}
+            {...profileForm.register('email')}
+          />
+
+          <button
+            type="submit"
+            disabled={pendingSubmit}
+            className="flex h-12 w-full items-center justify-center rounded-[10px] bg-gold px-5 text-[15px] font-semibold text-ink transition-colors duration-150 hover:bg-gold-hover disabled:opacity-50 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          >
+            {pendingSubmit ? 'Saving...' : 'Continue'}
+          </button>
+        </form>
+      )}
     </div>
   );
 }
@@ -475,17 +446,17 @@ export function LoginModal() {
       }}
     >
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-overlay backdrop-blur-[3px] animate-g1-fade-in" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-overlay animate-g1-fade-in" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-32px)] max-w-[400px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[6px] border border-line bg-white shadow-[var(--shadow-modal)] max-h-[92vh] overflow-y-auto animate-g1-panel-in focus:outline-none"
+          className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-32px)] max-w-[400px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[10px] border border-line bg-paper shadow-[var(--shadow-floating)] max-h-[92vh] overflow-y-auto animate-g1-panel-in focus:outline-none"
         >
           <div className="relative border-b border-line bg-cream px-6 py-5 text-ink sm:px-7">
             <Dialog.Close
               aria-label="Close sign in dialog"
-              className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-[4px] border border-line bg-white text-muted transition-colors duration-150 hover:border-ink hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink cursor-pointer"
+              className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-[6px] border border-transparent text-muted transition-colors duration-150 hover:border-line hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold cursor-pointer"
             >
-              <X className="h-4 w-4" strokeWidth={1.75} />
+              <X className="h-5 w-5" strokeWidth={1.5} />
             </Dialog.Close>
 
             <Image
@@ -495,7 +466,7 @@ export function LoginModal() {
               height={598}
               className="h-[26px] w-auto object-contain"
             />
-            <Dialog.Title className="mt-2 text-[22px] font-black tracking-[-0.02em] text-ink">
+            <Dialog.Title className="mt-2.5 text-[22px] font-semibold tracking-[-0.01em] text-ink">
               Sign in
             </Dialog.Title>
           </div>

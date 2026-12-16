@@ -1,22 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
 import { Container, Section } from '@/components/layout/Container';
 import { buttonClasses } from '@/components/ui/Button';
-import { FeatureTile } from '@/components/ui/FeatureTile';
 import { SectionHeading } from '@/components/ui/SectionHeading';
-import { HeroAtelierGraphic } from '@/components/graphics/HeroAtelierGraphic';
-import {
-  ApparelStoreAtelierIcon,
-  CalculatorAtelierIcon,
-  CustomJobsAtelierIcon,
-  PatternsAtelierIcon,
-} from '@/components/graphics/AtelierIcons';
+import { PatternDrawing } from '@/components/graphics/PatternDrawing';
 import { HomePatternShowcase } from '@/components/features/home/HomePatternShowcase';
 import { HomeShopShowcase } from '@/components/features/home/HomeShopShowcase';
 import { HomeJournalShowcase } from '@/components/features/home/HomeJournalShowcase';
 import { FabricCalculator } from '@/components/features/calculator/FabricCalculator';
-import { Reveal, StaggerGrid, StaggerItem } from '@/components/motion/MotionPrimitives';
 import {
   getPatternCategories,
   getPatterns,
@@ -25,41 +16,33 @@ import {
 } from '@/lib/supabase/serverCatalog';
 
 export const metadata: Metadata = {
-  title: 'Garments One | Patterns, Production Tools and Apparel Commerce',
+  title: 'Garments One | Pattern Blocks, Costing and Apparel Studio',
   description:
-    'Ready-to-use garment patterns, fabric consumption calculator, custom job orders, clothing store and apparel industry journal.',
+    'Ready-to-cut graded garment patterns, woven and knit fabric calculator, custom job orders, studio apparel and trade journal.',
 };
 
 const PLATFORM_AREAS = [
   {
-    icon: <PatternsAtelierIcon className="h-5 w-5" />,
-    meta: '01',
-    title: 'Patterns & Digital Kits',
-    description: 'Download graded A0/A4 blocks, AI/CDR vectors and Excel measurement specs.',
+    title: 'Patterns and digital kits',
+    description: 'Download graded A0 and A4 blocks, AI and CDR vectors and Excel measurement specs.',
     linkLabel: 'Explore downloads',
     href: '/patterns',
   },
   {
-    icon: <CalculatorAtelierIcon className="h-5 w-5" />,
-    meta: '02',
-    title: 'Fabric Calculator',
-    description: 'Calculate woven meterage or knitted weight and per-garment fabric cost.',
+    title: 'Fabric calculator',
+    description: 'Estimate woven meterage or knitted weight and per-garment fabric cost.',
     linkLabel: 'Open calculator',
     href: '/calculator',
   },
   {
-    icon: <CustomJobsAtelierIcon className="h-5 w-5" />,
-    meta: '03',
-    title: 'Custom Job Orders',
+    title: 'Custom job orders',
     description: 'Upload tech packs, sketches and size charts for pattern making or grading.',
-    linkLabel: 'Start an enquiry',
+    linkLabel: 'Submit an enquiry',
     href: '/jobs/new',
   },
   {
-    icon: <ApparelStoreAtelierIcon className="h-5 w-5" />,
-    meta: '04',
-    title: 'Clothing Store',
-    description: 'Order studio workwear, combed jersey tees and woven essentials.',
+    title: 'Clothing store',
+    description: 'Order studio workwear, combed jersey tees and woven shirting.',
     linkLabel: 'Shop collection',
     href: '/shop',
   },
@@ -67,31 +50,31 @@ const PLATFORM_AREAS = [
 
 const JOB_STEPS = [
   {
-    step: '01',
-    title: 'Upload brief & reference files',
+    step: 'Step 1',
+    title: 'Upload brief and reference files',
     detail: 'Attach tech packs, sample photos, fabric GSM and target size range.',
   },
   {
-    step: '02',
-    title: 'Instant Job ID issued',
-    detail: 'Receive a tracking reference (GO-YYYY-XXXXXX) linked to your account.',
+    step: 'Step 2',
+    title: 'Job ID issued',
+    detail: 'Receive a tracking reference linked to your account.',
   },
   {
-    step: '03',
+    step: 'Step 3',
     title: 'Pattern master review',
     detail: 'Our drafting team confirms seam allowances, shrinkage and grade rules.',
   },
   {
-    step: '04',
-    title: 'Approve scope & delivery',
-    detail: 'Finalise quotation and receive production-ready CAD or plotted sheets.',
+    step: 'Step 4',
+    title: 'Approve scope and delivery',
+    detail: 'Finalise quotation and receive production CAD files or plotted sheets.',
   },
 ];
 
 const HERO_SPECS = [
-  'Graded A0 & A4 PDF · AI · CDR · XLSX',
-  'Optional 90 GSM Brown-Sheet Print',
-  'Woven & Knit Costing Engine',
+  { label: 'Files', value: 'A0 and A4 PDF, AI, CDR, XLSX' },
+  { label: 'Print', value: 'Optional 90 GSM brown-sheet' },
+  { label: 'Costing', value: 'Woven and knit consumption' },
 ];
 
 export default async function HomePage() {
@@ -107,184 +90,188 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* 1. Atelier Hero */}
-      <section className="relative overflow-hidden bg-ink bg-drafting-grid-dark py-[48px] text-on-dark md:py-[76px]">
+      {/* 1. The Cutting Table Hero */}
+      <section className="relative flex min-h-[min(88svh,860px)] items-center overflow-x-clip bg-ink py-[64px] text-on-dark md:py-[72px]">
+        {/* Cutting-mat grid strictly behind the right drawing column */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-24 top-1/2 h-[420px] w-[420px] -translate-y-1/2 rounded-[6px] bg-radial from-gold/15 via-gold/5 to-transparent blur-2xl"
+          className="bg-cutting-mat-hero pointer-events-none absolute inset-y-0 right-0 hidden w-[56%] lg:block"
         />
 
         <Container className="relative">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-8">
             <div className="lg:col-span-6">
-              <h1 className="text-[clamp(38px,5vw,62px)] font-black leading-[1.03] tracking-[-0.04em] text-on-dark">
-                From <span className="text-gold">pattern</span> to production.
+              <h1 className="font-display-hero text-on-dark">
+                <span className="animate-g1-hero-line-1 block">From pattern</span>
+                <span className="animate-g1-hero-line-2 block">to production.</span>
               </h1>
 
-              <p className="mt-5 max-w-[540px] text-[16px] leading-[1.65] text-on-dark-muted">
-                Ready-to-cut garment blocks, woven and knit consumption planning, custom pattern grading enquiries and studio apparel in one workspace.
+              <p className="mt-6 max-w-[52ch] text-[19px] leading-[1.5] text-on-dark-muted">
+                Ready-to-cut blocks, woven and knit consumption costing, custom grading and studio apparel in one workspace.
               </p>
 
-              <div className="mt-7 flex flex-wrap gap-3">
-                <Link href="/patterns" className={buttonClasses({ variant: 'primary', size: 'lg' })}>
-                  <span>Explore Patterns</span>
-                  <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-7">
+                <Link
+                  href="/patterns"
+                  className={buttonClasses({
+                    variant: 'primary',
+                    size: 'lg',
+                    className: 'w-full sm:w-auto',
+                  })}
+                >
+                  Explore patterns
                 </Link>
-                <Link href="/jobs/new" className={buttonClasses({ variant: 'outline-dark', size: 'lg' })}>
-                  Submit a Job Order
+                <Link
+                  href="/jobs/new"
+                  className="inline-flex min-h-[44px] items-center text-[16px] font-medium text-on-dark underline decoration-on-dark/50 underline-offset-[6px] transition-colors duration-150 hover:decoration-gold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
+                >
+                  Submit a job order
                 </Link>
               </div>
 
-              <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2 border-t border-on-dark-line pt-5 text-[12px] font-medium text-on-dark-subtle">
+              <dl className="mt-14 grid grid-cols-1 gap-5 border-t border-on-dark-line pt-6 sm:grid-cols-3 sm:gap-6">
                 {HERO_SPECS.map((spec) => (
-                  <span key={spec} className="inline-flex items-center gap-2">
-                    <span className="h-1.5 w-1.5 rounded-[1px] bg-gold" aria-hidden="true" />
-                    {spec}
-                  </span>
+                  <div key={spec.label}>
+                    <dt className="text-[13px] text-on-dark-muted">{spec.label}</dt>
+                    <dd className="mt-1 text-[14px] font-medium text-on-dark tabular-nums">
+                      {spec.value}
+                    </dd>
+                  </div>
                 ))}
-              </div>
+              </dl>
             </div>
 
-            <div className="lg:col-span-6">
-              <HeroAtelierGraphic />
+            {/* Drawing bleeds right past container edge on wide viewports */}
+            <div className="lg:col-span-6 lg:-mr-10 xl:-mr-20">
+              <PatternDrawing />
             </div>
           </div>
         </Container>
       </section>
 
-      {/* 2. Platform Toolkit */}
+      {/* 2. Platform Workspace Overview */}
       <Section tone="white">
-        <Reveal>
-          <SectionHeading
-            title="Everything your garment business needs"
-            description="Practical tools for designers, sample masters, merchandisers and apparel founders."
-          />
-        </Reveal>
+        <SectionHeading
+          title="Built for sample rooms and production lines"
+          description="Four practical tools for pattern makers, merchandisers, tailors and apparel teams."
+        />
 
-        <StaggerGrid className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid grid-cols-1 divide-y divide-line border-y border-line lg:grid-cols-4 lg:divide-x lg:divide-y-0">
           {PLATFORM_AREAS.map((area) => (
-            <StaggerItem key={area.href}>
-              <FeatureTile
-                icon={area.icon}
-                meta={area.meta}
-                title={area.title}
-                description={area.description}
-                href={area.href}
-                linkLabel={area.linkLabel}
-              />
-            </StaggerItem>
+            <div
+              key={area.href}
+              className="flex flex-col justify-between py-6 lg:px-6 lg:first:pl-0 lg:last:pr-0"
+            >
+              <div>
+                <h3 className="text-[22px] font-semibold leading-[1.25] tracking-[-0.01em] text-ink">
+                  {area.title}
+                </h3>
+                <p className="mt-2.5 text-[15px] leading-[1.6] text-muted">
+                  {area.description}
+                </p>
+              </div>
+              <div className="mt-5">
+                <Link
+                  href={area.href}
+                  className="inline-flex min-h-[44px] items-center text-[15px] font-medium text-gold-text underline underline-offset-4 transition-colors duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                >
+                  {area.linkLabel}
+                </Link>
+              </div>
+            </div>
           ))}
-        </StaggerGrid>
+        </div>
       </Section>
 
-      {/* 3. Interactive Pattern Library Showcase */}
+      {/* 3. Production Blocks Index & Featured Pattern Grid */}
       <Section tone="cream">
-        <Reveal>
-          <SectionHeading
-            title="Production blocks by garment line"
-            description="Browse graded slopers, vector templates and Excel BOM sheets with instant digital access or brown-sheet courier prints."
-            actionLabel="View full catalog"
-            actionHref="/patterns"
-          />
-        </Reveal>
-
-        <div className="mt-8">
-          <HomePatternShowcase categories={categories} patterns={allPatterns} />
-        </div>
+        <HomePatternShowcase categories={categories} patterns={allPatterns} />
       </Section>
 
       {/* 4. Fabric Calculator Workbench */}
       <Section tone="white">
-        <Reveal>
-          <SectionHeading
-            title="Fabric consumption & costing calculator"
-            description="Adjust order quantity, per-piece consumption, cutting wastage and fabric rate to preview net vs wastage yardage live."
-            actionLabel="Open full calculator"
-            actionHref="/calculator"
-          />
-        </Reveal>
+        <SectionHeading
+          title="Fabric consumption and costing calculator"
+          description="Adjust order quantity, per-piece consumption, cutting wastage and fabric rate to preview net and wastage yardage."
+          actionLabel="Open full calculator"
+          actionHref="/calculator"
+        />
 
-        <Reveal delay={0.08} className="mt-8">
+        <div className="mt-10">
           <FabricCalculator compact />
-        </Reveal>
+        </div>
       </Section>
 
-      {/* 5. Custom Job Atelier Banner — warm linen surface instead of black rectangle */}
+      {/* 5. Custom Job Orders */}
       <Section tone="cream">
-        <Reveal>
-          <div className="overflow-hidden rounded-[6px] border border-line bg-cream-warm bg-drafting-grid-light p-6 text-ink shadow-[var(--shadow-card)] md:p-10">
-            <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-              <div className="lg:col-span-5">
-                <h2 className="text-[28px] font-black leading-[1.12] tracking-[-0.03em] text-ink md:text-[34px]">
-                  Need bespoke drafting or size grading?
-                </h2>
-                <p className="mt-3 text-[15px] leading-relaxed text-muted">
-                  Send your tech pack, sample measurements or reference photos. Every enquiry gets a tracked Job ID and direct review by our technical team.
-                </p>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <Link href="/jobs/new" className={buttonClasses({ variant: 'primary' })}>
-                    <span>Submit a job order</span>
-                    <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                  </Link>
-                  <Link href="/account/jobs" className={buttonClasses({ variant: 'secondary' })}>
-                    Track existing job
-                  </Link>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-7">
-                {JOB_STEPS.map((item) => (
-                  <div
-                    key={item.step}
-                    className="rounded-[6px] border border-line bg-white p-4 shadow-[var(--shadow-card)] transition-colors duration-150 hover:border-gold-deep/60"
-                  >
-                    <span className="inline-flex rounded-[4px] border border-notice-border bg-gold-tint px-2 py-0.5 text-[11px] font-extrabold tracking-[0.08em] text-gold-text">
-                      STEP {item.step}
-                    </span>
-                    <h3 className="mt-2.5 text-[15px] font-extrabold text-ink">
-                      {item.title}
-                    </h3>
-                    <p className="mt-1 text-[13px] leading-relaxed text-muted">
-                      {item.detail}
-                    </p>
-                  </div>
-                ))}
+        <div className="rounded-[10px] border border-line bg-paper p-6 md:p-10">
+          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-5">
+              <h2 className="font-heading-section text-ink">
+                Need bespoke drafting or size grading?
+              </h2>
+              <p className="mt-4 text-[16px] leading-[1.6] text-muted">
+                Send your tech pack, sample measurements or reference photos. Every enquiry gets a tracked Job ID and direct review by our pattern masters.
+              </p>
+              <div className="mt-7 flex flex-wrap items-center gap-6">
+                <Link href="/jobs/new" className={buttonClasses({ variant: 'primary', size: 'lg' })}>
+                  Submit a job order
+                </Link>
+                <Link
+                  href="/account/jobs"
+                  className="inline-flex min-h-[44px] items-center text-[15px] font-medium text-gold-text underline underline-offset-4 transition-colors duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                >
+                  Track existing job
+                </Link>
               </div>
             </div>
+
+            <ol className="divide-y divide-line border-y border-line lg:col-span-7">
+              {JOB_STEPS.map((item) => (
+                <li
+                  key={item.step}
+                  className="grid grid-cols-1 gap-2 py-4 sm:grid-cols-12 sm:gap-4"
+                >
+                  <span className="text-[14px] font-medium text-gold-text tabular-nums sm:col-span-3">
+                    {item.step}
+                  </span>
+                  <div className="sm:col-span-9">
+                    <h3 className="text-[17px] font-semibold text-ink">{item.title}</h3>
+                    <p className="mt-1 text-[15px] leading-[1.55] text-muted">{item.detail}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
-        </Reveal>
+        </div>
       </Section>
 
       {/* 6. From the Shop */}
       <Section tone="white">
-        <Reveal>
-          <SectionHeading
-            title="Studio essentials & finished garments"
-            description="Combed ring-spun tees, Oxford shirting, cotton kurtas and cutting-room workwear."
-            actionLabel="View all products"
-            actionHref="/shop"
-          />
-        </Reveal>
+        <SectionHeading
+          title="Studio essentials and finished garments"
+          description="Combed ring-spun tees, Oxford shirting, cotton kurtas and cutting-room workwear."
+          actionLabel="View all products"
+          actionHref="/shop"
+        />
 
-        <Reveal delay={0.05} className="mt-8">
+        <div className="mt-10">
           <HomeShopShowcase initialProducts={featuredProducts} />
-        </Reveal>
+        </div>
       </Section>
 
       {/* 7. Industry Journal */}
       <Section tone="cream">
-        <Reveal>
-          <SectionHeading
-            title="Pattern room & production insights"
-            description="Marker efficiency studies, shrinkage checklists and domestic fabric sourcing notes."
-            actionLabel="All articles"
-            actionHref="/journal"
-          />
-        </Reveal>
+        <SectionHeading
+          title="Pattern room and production insights"
+          description="Marker efficiency studies, shrinkage checklists and domestic fabric sourcing notes."
+          actionLabel="All articles"
+          actionHref="/journal"
+        />
 
-        <Reveal delay={0.05} className="mt-8">
+        <div className="mt-10">
           <HomeJournalShowcase initialPosts={latestPosts} />
-        </Reveal>
+        </div>
       </Section>
     </>
   );

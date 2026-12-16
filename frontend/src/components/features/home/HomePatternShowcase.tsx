@@ -1,23 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { PatternCard } from '@/components/features/pattern/PatternCard';
-import { Card } from '@/components/ui/Card';
-import { ProductImage } from '@/components/ui/ProductImage';
-import { buttonClasses } from '@/components/ui/Button';
+import { PatternBlockDrawing } from '@/components/graphics/PatternBlockDrawing';
 import { getPatternCategories, getPatterns } from '@/lib/data';
 import { cn } from '@/lib/cn';
 import type { Pattern, PatternCategory, PatternCategorySlug } from '@/types';
-
-const CATEGORY_THUMBNAILS: Record<PatternCategorySlug, string> = {
-  mens: '/images/cat-mens.jpg',
-  womens: '/images/cat-womens.jpg',
-  kids: '/images/cat-kids.jpg',
-  innerwear: '/images/cat-activewear.jpg',
-};
 
 export function HomePatternShowcase({
   categories: initialCategories,
@@ -29,6 +18,7 @@ export function HomePatternShowcase({
   const [selectedTab, setSelectedTab] = useState<'all' | PatternCategorySlug>('all');
   const [categories, setCategories] = useState<PatternCategory[]>(initialCategories);
   const [patterns, setPatterns] = useState<Pattern[]>(initialPatterns);
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   useEffect(() => {
     let active = true;
@@ -44,6 +34,24 @@ export function HomePatternShowcase({
     };
   }, []);
 
+  const lineStats = useMemo(() => {
+    const map = new Map<PatternCategorySlug, { count: number; sizeSummary: string }>();
+    for (const cat of categories) {
+      const matches = patterns.filter((p) => p.category === cat.slug);
+      const firstSize = matches[0]?.sizesCovered.split('(')[0].trim() ?? '';
+      map.set(cat.slug, { count: matches.length, sizeSummary: firstSize });
+    }
+    return map;
+  }, [categories, patterns]);
+
+  const tabs = useMemo(
+    () => [
+      { id: 'all' as const, label: 'Featured' },
+      ...categories.map((c) => ({ id: c.slug, label: c.name })),
+    ],
+    [categories]
+  );
+
   const displayedPatterns = useMemo(() => {
     if (selectedTab === 'all') {
       const featured = patterns.filter((p) => p.featured);
@@ -52,75 +60,114 @@ export function HomePatternShowcase({
     return patterns.filter((p) => p.category === selectedTab).slice(0, 4);
   }, [patterns, selectedTab]);
 
+  const handleTabKeyDown = (e: React.KeyboardEvent, idx: number) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') {
+      return;
+    }
+    e.preventDefault();
+    let nextIdx = idx;
+    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+    if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+    if (e.key === 'Home') nextIdx = 0;
+    if (e.key === 'End') nextIdx = tabs.length - 1;
+    const target = tabs[nextIdx];
+    if (target) {
+      setSelectedTab(target.id);
+      tabRefs.current[nextIdx]?.focus();
+    }
+  };
+
   return (
-    <div className="space-y-8">
-      {/* Category visual cards with real studio thumbnails */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {categories.map((cat) => (
-          <Card key={cat.slug} interactive className="group flex flex-col">
+    <div className="space-y-16 md:space-y-20">
+      {/* §6 Garment-line index: sticky left editorial intro + hairline list rows */}
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="lg:col-span-4 lg:sticky lg:top-24 lg:self-start">
+          <h2 className="font-heading-section text-ink">
+            Production blocks by garment line
+          </h2>
+          <p className="mt-4 text-[16px] leading-[1.6] text-muted">
+            Browse graded slopers, vector templates and Excel BOM sheets with instant digital access or brown-sheet prints.
+          </p>
+          <div className="mt-6">
             <Link
-              href={`/patterns/${cat.slug}`}
-              className="block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              href="/patterns"
+              className="inline-flex min-h-[44px] items-center text-[15px] font-medium text-gold-text underline underline-offset-4 transition-colors duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
             >
-              <ProductImage
-                src={CATEGORY_THUMBNAILS[cat.slug]}
-                alt={cat.name}
-                type={cat.illustration}
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-              />
+              View full catalog
             </Link>
-            <div className="flex flex-1 flex-col p-4">
-              <h3 className="text-[17px] font-extrabold text-ink">
-                <Link href={`/patterns/${cat.slug}`} className="hover:text-gold-text">
-                  {cat.name}
+          </div>
+        </div>
+
+        <div className="lg:col-span-8">
+          <div className="divide-y divide-line border-y border-line">
+            {categories.map((cat) => {
+              const stat = lineStats.get(cat.slug);
+              const metaLine =
+                stat && stat.count > 0
+                  ? `${stat.count} ${stat.count === 1 ? 'block' : 'blocks'}${stat.sizeSummary ? `, ${stat.sizeSummary}` : ''}`
+                  : null;
+
+              return (
+                <Link
+                  key={cat.slug}
+                  href={`/patterns/${cat.slug}`}
+                  className="group flex items-center justify-between gap-6 px-3 py-6 transition-colors duration-150 hover:bg-paper focus-visible:bg-paper focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-gold sm:px-5"
+                >
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-heading-line inline-block text-ink underline decoration-transparent decoration-2 underline-offset-[6px] transition-colors duration-150 group-hover:decoration-gold group-focus-visible:decoration-gold">
+                      {cat.name}
+                    </h3>
+                    <p className="mt-2 max-w-xl text-[15px] leading-[1.6] text-muted">
+                      {cat.description}
+                    </p>
+                    {metaLine && (
+                      <p className="mt-2 text-[14px] text-ink tabular-nums">{metaLine}</p>
+                    )}
+                  </div>
+
+                  <div className="shrink-0 text-ink transition-colors duration-150 group-hover:text-gold-text group-focus-visible:text-gold-text">
+                    <PatternBlockDrawing
+                      type={cat.illustration}
+                      className="h-14 w-14 sm:h-[72px] sm:w-[72px]"
+                    />
+                  </div>
                 </Link>
-              </h3>
-              <p className="mt-1.5 flex-1 text-[13px] text-muted">{cat.description}</p>
-              <Link
-                href={`/patterns/${cat.slug}`}
-                className="mt-4 inline-flex items-center gap-1 text-[13px] font-bold text-gold-text group-hover:text-ink"
-              >
-                <span>Explore line</span>
-                <ArrowRight
-                  className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1"
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                />
-              </Link>
-            </div>
-          </Card>
-        ))}
+              );
+            })}
+          </div>
+        </div>
       </div>
 
-      {/* Interactive animated filter tabs for featured patterns */}
-      <div className="space-y-5 pt-2">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-3">
-          <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Filter featured patterns">
-            {[
-              { id: 'all' as const, label: 'Featured' },
-              ...categories.map((c) => ({ id: c.slug, label: c.name })),
-            ].map((tab) => {
+      {/* §7 Featured patterns: underline tabs + 4:5 pattern sheet grid */}
+      <div className="border-t border-line pt-12">
+        <div className="flex flex-col justify-between gap-4 border-b border-line pb-0 sm:flex-row sm:items-end">
+          <div
+            role="tablist"
+            aria-label="Filter featured patterns"
+            className="flex flex-wrap gap-6"
+          >
+            {tabs.map((tab, idx) => {
               const active = selectedTab === tab.id;
               return (
                 <button
                   key={tab.id}
+                  ref={(el) => {
+                    tabRefs.current[idx] = el;
+                  }}
                   type="button"
                   role="tab"
                   aria-selected={active}
+                  tabIndex={active ? 0 : -1}
                   onClick={() => setSelectedTab(tab.id)}
+                  onKeyDown={(e) => handleTabKeyDown(e, idx)}
                   className={cn(
-                    'relative rounded-[6px] px-3.5 py-2 text-[13px] font-bold transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
-                    active ? 'text-ink' : 'text-muted hover:text-ink'
+                    'min-h-[44px] border-b-2 -mb-px pb-3 pt-2 text-[15px] font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
+                    active
+                      ? 'border-gold text-ink'
+                      : 'border-transparent text-muted hover:text-ink'
                   )}
                 >
-                  {active && (
-                    <motion.span
-                      layoutId="home-pattern-tab"
-                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className="absolute inset-0 rounded-[6px] border border-notice-border bg-gold-tint"
-                    />
-                  )}
-                  <span className="relative z-10">{tab.label}</span>
+                  {tab.label}
                 </button>
               );
             })}
@@ -128,23 +175,20 @@ export function HomePatternShowcase({
 
           <Link
             href={selectedTab === 'all' ? '/patterns' : `/patterns/${selectedTab}`}
-            className={buttonClasses({ variant: 'secondary', size: 'sm' })}
+            className="inline-flex min-h-[44px] items-center pb-2 text-[15px] font-medium text-gold-text underline underline-offset-4 transition-colors duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold sm:pb-3"
           >
-            Browse all {selectedTab === 'all' ? 'patterns' : 'in category'}
+            Browse all patterns
           </Link>
         </div>
 
-        <motion.div
-          key={selectedTab}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+        <div
+          role="tabpanel"
+          className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
         >
           {displayedPatterns.map((pattern) => (
             <PatternCard key={pattern.id} pattern={pattern} />
           ))}
-        </motion.div>
+        </div>
       </div>
     </div>
   );

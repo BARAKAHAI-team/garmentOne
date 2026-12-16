@@ -1,7 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
-import { Badge } from '@/components/ui/Badge';
 import { ProductImage } from '@/components/ui/ProductImage';
 import { formatDate } from '@/lib/format';
 import type { Post } from '@/types';
@@ -13,44 +11,42 @@ export function PostCard({ post }: { post: Post }) {
     <Card interactive className="group flex h-full flex-col">
       <Link
         href={href}
-        className="block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        className="block border-b border-line focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-gold"
       >
         <ProductImage
           src={post.image}
           alt={post.title}
           type={post.illustration}
+          aspectRatio="4/3"
         />
       </Link>
 
       <div className="flex flex-1 flex-col p-4">
-        <div className="flex items-center justify-between gap-2">
-          <Badge variant="gold">{post.category}</Badge>
-          <span className="text-[12px] font-medium text-muted">{formatDate(post.publishedAt)}</span>
+        <div className="flex items-center justify-between gap-2 text-[13px] text-muted">
+          <span className="font-medium text-gold-text">{post.category}</span>
+          <time dateTime={post.publishedAt} className="tabular-nums">
+            {formatDate(post.publishedAt)}
+          </time>
         </div>
 
-        <h3 className="mt-2.5 text-[17px] font-extrabold leading-snug text-ink">
+        <h3 className="mt-2 text-[18px] font-semibold leading-snug text-ink">
           <Link
             href={href}
-            className="transition-colors duration-150 hover:text-gold-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className="transition-colors duration-150 hover:text-gold-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
           >
             {post.title}
           </Link>
         </h3>
 
-        <p className="mt-1.5 flex-1 text-[13px] leading-relaxed text-muted">{post.excerpt}</p>
+        <p className="mt-2 flex-1 text-[14px] leading-relaxed text-muted">{post.excerpt}</p>
 
         <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
-          <span className="text-[12px] font-medium text-muted">{post.author}</span>
+          <span className="text-[13px] text-muted">{post.author}</span>
           <Link
             href={href}
-            className="inline-flex items-center gap-1 text-[13px] font-bold text-gold-text transition-colors duration-150 group-hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className="text-[14px] font-medium text-gold-text underline underline-offset-4 transition-colors duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
           >
-            <span>Read</span>
-            <ArrowRight
-              className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
-              strokeWidth={1.75}
-              aria-hidden="true"
-            />
+            Read article
           </Link>
         </div>
       </div>

@@ -1,33 +1,65 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Archivo, Hanken_Grotesk, Source_Serif_4 } from 'next/font/google';
 import './globals.css';
 import { Providers } from '@/context/Providers';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 
-const inter = Inter({
-  variable: '--font-inter',
+const archivo = Archivo({
+  variable: '--font-archivo',
   subsets: ['latin'],
-  weight: ['400', '500', '700', '800', '900'],
+  axes: ['wdth'],
   display: 'swap',
+  adjustFontFallback: true,
+  fallback: ['Arial Narrow', 'Arial', 'sans-serif'],
+});
+
+const hanken = Hanken_Grotesk({
+  variable: '--font-hanken',
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  display: 'swap',
+  adjustFontFallback: true,
+  fallback: ['system-ui', 'sans-serif'],
+});
+
+const sourceSerif = Source_Serif_4({
+  variable: '--font-serif',
+  subsets: ['latin'],
+  axes: ['opsz'],
+  display: 'swap',
+  adjustFontFallback: true,
+  fallback: ['Georgia', 'serif'],
 });
 
 export const metadata: Metadata = {
   title: {
-    default: 'Garments One | The Garment Industry Hub',
+    default: 'Garments One | Pattern Blocks, Costing and Apparel Studio',
     template: '%s | Garments One',
   },
   description:
-    'Ready-to-use garment patterns, fabric consumption calculator, custom job orders, clothing store and apparel industry journal.',
+    'Ready-to-cut graded garment patterns, woven and knit consumption calculator, custom job orders, studio apparel and trade journal.',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${inter.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col bg-white text-ink">
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      className={`${archivo.variable} ${hanken.variable} ${sourceSerif.variable} h-full antialiased`}
+    >
+      <body className="flex min-h-full flex-col bg-cream text-ink">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[6px] focus:bg-paper focus:px-4 focus:py-2.5 focus:text-[14px] focus:font-semibold focus:text-ink focus:outline-2 focus:outline-offset-2 focus:outline-gold"
+        >
+          Skip to main content
+        </a>
         <Providers>
           <Header />
-          <main className="flex-1">{children}</main>
+          <main id="main-content" className="flex-1">
+            {children}
+          </main>
           <Footer />
         </Providers>
       </body>

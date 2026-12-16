@@ -1,20 +1,23 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
-import { Bookmark, Download, ShoppingBag } from 'lucide-react';
+import { Heart } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
-import { Badge } from '@/components/ui/Badge';
-import { ProductImage } from '@/components/ui/ProductImage';
 import { Button } from '@/components/ui/Button';
 import { Price } from '@/components/ui/Price';
+import { PatternSheetPreview } from '@/components/graphics/PatternBlockDrawing';
 import { useBag } from '@/context/BagProvider';
 import { useWishlist } from '@/context/WishlistProvider';
 import { useRequireAuth } from '@/context/AuthProvider';
 import { useToast } from '@/context/ToastProvider';
 import { claimFreePatternDownload } from '@/lib/data';
-import { cn } from '@/lib/cn';
 import type { Pattern } from '@/types';
+
+function isUploadedRemoteImage(src: string | null | undefined): src is string {
+  return Boolean(src && src.startsWith('https://'));
+}
 
 export function PatternCard({ pattern }: { pattern: Pattern }) {
   const { addItem } = useBag();
@@ -25,6 +28,7 @@ export function PatternCard({ pattern }: { pattern: Pattern }) {
 
   const href = `/patterns/${pattern.category}/${pattern.slug}`;
   const wishlisted = isWishlisted(pattern.id);
+  const sizeSummary = pattern.sizesCovered.split('(')[0].trim();
 
   const handleWishlist = () => {
     requireAuth(() => {
@@ -34,7 +38,7 @@ export function PatternCard({ pattern }: { pattern: Pattern }) {
         slug: pattern.slug,
         category: pattern.category,
         title: pattern.title,
-        subtitle: `${pattern.categoryLabel} · ${pattern.formats.join(', ')}`,
+        subtitle: `${pattern.categoryLabel}, ${pattern.formats.join(', ')}`,
         price: pattern.price,
         isFree: pattern.isFree,
         illustration: pattern.illustration,
@@ -50,9 +54,9 @@ export function PatternCard({ pattern }: { pattern: Pattern }) {
           const result = await claimFreePatternDownload(pattern);
           if (result.downloadUrl) {
             window.open(result.downloadUrl, '_blank', 'noopener,noreferrer');
-            showToast(`Downloading ${result.fileName}. Also saved in Account > Downloads.`);
+            showToast(`Downloading ${result.fileName}. Saved in Account downloads.`);
           } else {
-            showToast(`Saved ${result.fileName} to Account > Downloads.`);
+            showToast(`Saved ${result.fileName} to Account downloads.`);
           }
         } catch {
           showToast('Could not start download. Try again.');
@@ -80,90 +84,82 @@ export function PatternCard({ pattern }: { pattern: Pattern }) {
   };
 
   return (
-    <Card interactive className="group flex h-full flex-col">
-      <Link
-        href={href}
-        className="block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-      >
-        <ProductImage
-          src={pattern.image}
-          alt={pattern.title}
-          type={pattern.illustration}
-        />
-      </Link>
+    <Card interactive className="relative flex h-full flex-col">
+      <div className="relative">
+        <Link
+          href={href}
+          className="block focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-gold"
+        >
+          {isUploadedRemoteImage(pattern.image) ? (
+            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-none border-b border-line bg-cream">
+              <Image
+                src={pattern.image}
+                alt={pattern.title}
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                className="object-cover"
+              />
+            </div>
+          ) : (
+            <PatternSheetPreview pattern={pattern} />
+          )}
+        </Link>
+
+        <button
+          type="button"
+          onClick={handleWishlist}
+          aria-pressed={wishlisted}
+          aria-label={
+            wishlisted
+              ? `Remove ${pattern.title} from wishlist`
+              : `Save ${pattern.title} to wishlist`
+          }
+          className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-[6px] border border-line bg-paper/95 text-ink transition-colors duration-150 hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold cursor-pointer"
+        >
+          <Heart
+            className="h-5 w-5"
+            strokeWidth={1.5}
+            fill={wishlisted ? 'var(--gold-500)' : 'none'}
+            aria-hidden="true"
+          />
+        </button>
+      </div>
 
       <div className="flex flex-1 flex-col p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-[12px] font-bold text-muted">{pattern.categoryLabel}</span>
-          <div className="flex flex-wrap gap-1">
-            {pattern.formats.map((fmt) => (
-              <Badge key={fmt} variant="outline" className="px-1.5 py-0 text-[10px]">
-                {fmt}
-              </Badge>
-            ))}
-          </div>
-        </div>
-
-        <h3 className="mt-2 text-[17px] font-extrabold leading-snug text-ink">
+        <h3 className="text-[17px] font-semibold leading-snug text-ink">
           <Link
             href={href}
-            className="transition-colors duration-150 hover:text-gold-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className="transition-colors duration-150 hover:text-gold-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
           >
             {pattern.title}
           </Link>
         </h3>
 
-        <p className="mt-1.5 flex-1 text-[13px] leading-relaxed text-muted">
-          {pattern.shortDescription}
+        <p className="mt-1.5 text-[14px] text-muted tabular-nums">
+          {pattern.categoryLabel}, {sizeSummary}
         </p>
 
-        <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
-          <Price amount={pattern.price} isFree={pattern.isFree} />
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleWishlist}
-              aria-label={
-                wishlisted
-                  ? `Remove ${pattern.title} from wishlist`
-                  : `Save ${pattern.title} to wishlist`
-              }
-              aria-pressed={wishlisted}
-              className={cn(
-                'flex h-10 w-10 items-center justify-center rounded-[6px] border transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
-                wishlisted
-                  ? 'border-gold-deep bg-gold-tint text-gold-text'
-                  : 'border-line bg-white text-muted hover:border-ink hover:text-ink'
-              )}
-            >
-              <Bookmark
-                className="h-4 w-4"
-                strokeWidth={1.6}
-                fill={wishlisted ? 'currentColor' : 'none'}
-                aria-hidden="true"
-              />
-            </button>
-
-            <Button
-              size="sm"
-              variant={pattern.isFree ? 'secondary' : 'primary'}
-              disabled={downloading}
-              onClick={handlePrimaryAction}
-            >
-              {pattern.isFree ? (
-                <>
-                  <Download className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                  {downloading ? 'Preparing...' : 'Download'}
-                </>
-              ) : (
-                <>
-                  <ShoppingBag className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                  Add to bag
-                </>
-              )}
-            </Button>
+        <div className="mt-auto pt-4">
+          <div className="flex items-baseline justify-between gap-2 border-t border-line pt-3">
+            <Price amount={pattern.price} isFree={pattern.isFree} />
+            <span className="text-[13px] text-muted">
+              {pattern.hasPrintOption ? 'Brown-sheet print' : 'Digital download'}
+            </span>
           </div>
+
+          <Button
+            variant={pattern.isFree ? 'secondary' : 'primary'}
+            size="sm"
+            disabled={downloading}
+            onClick={handlePrimaryAction}
+            className="mt-3 w-full"
+          >
+            {pattern.isFree
+              ? downloading
+                ? 'Preparing...'
+                : 'Download pattern'
+              : 'Add to bag'}
+          </Button>
         </div>
       </div>
     </Card>

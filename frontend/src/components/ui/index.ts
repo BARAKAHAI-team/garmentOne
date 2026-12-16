@@ -4,7 +4,6 @@ export { Breadcrumbs, type BreadcrumbItem } from './Breadcrumbs';
 export { Button, buttonClasses, type ButtonProps, type ButtonSize, type ButtonVariant } from './Button';
 export { Card, type CardProps } from './Card';
 export { Drawer } from './Drawer';
-export { FeatureTile } from './FeatureTile';
 export { Input, type InputProps } from './Input';
 export { Modal } from './Modal';
 export { Notice, Price, StatusText } from './Price';

@@ -13,7 +13,7 @@ export function Logo({ className }: LogoProps) {
       href="/"
       aria-label="Garments One home"
       className={cn(
-        'inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink',
+        'inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold',
         className
       )}
     >
@@ -22,6 +22,8 @@ export function Logo({ className }: LogoProps) {
         alt="Garments One Research & Development Pvt. Ltd."
         width={3189}
         height={598}
+        sizes="(max-width: 768px) 180px, 224px"
+        quality={95}
         priority
         className="h-[34px] w-auto object-contain md:h-[40px]"
       />

@@ -109,10 +109,10 @@ export default function AdminOrdersPage() {
           description="Customer orders placed after checkout integration will appear here."
         />
       ) : (
-        <div className="overflow-x-auto rounded-[6px] border border-line bg-white shadow-[var(--shadow-card)]">
-          <table className="w-full min-w-[600px] border-collapse text-left text-[14px]">
+        <div className="overflow-x-auto rounded-[10px] border border-line bg-paper">
+          <table className="w-full min-w-[600px] border-collapse text-left text-[14px] tabular-nums">
             <thead>
-              <tr className="border-b border-line bg-cream text-[12px] font-bold uppercase text-muted">
+              <tr className="border-b border-line bg-cream text-[13px] font-medium text-muted">
                 <th className="px-4 py-3">Order</th>
                 <th className="px-4 py-3">Date</th>
                 <th className="px-4 py-3">Items</th>

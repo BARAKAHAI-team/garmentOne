@@ -4,18 +4,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import {
-  ChevronDown,
-  FileText,
-  FolderDown,
-  Heart,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  Package,
-  UserRound,
-} from 'lucide-react';
+import { ChevronDown, Heart, Menu, ShoppingBag, UserRound } from 'lucide-react';
 import { Container } from './Container';
 import { Logo } from './Logo';
 import { useAuth, useRequireAuth } from '@/context/AuthProvider';
@@ -38,7 +27,7 @@ function DesktopNavLinks({ active }: { active: boolean }) {
   return (
     <nav
       aria-label="Primary navigation"
-      className="hidden flex-1 items-center justify-center gap-1 lg:flex"
+      className="hidden flex-1 items-center justify-center gap-7 lg:flex"
     >
       {NAV_LINKS.map((item) => {
         const isCurrent =
@@ -47,19 +36,15 @@ function DesktopNavLinks({ active }: { active: boolean }) {
           <Link
             key={item.href}
             href={item.href}
+            aria-current={isCurrent ? 'page' : undefined}
             className={cn(
-              'relative rounded-[6px] px-3.5 py-2 text-[14px] font-bold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
-              isCurrent ? 'text-ink' : 'text-muted hover:bg-cream hover:text-ink'
+              'py-2 text-[15px] font-medium transition-colors duration-150 underline decoration-2 underline-offset-[6px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
+              isCurrent
+                ? 'text-ink decoration-gold'
+                : 'text-ink decoration-transparent hover:text-gold-text hover:decoration-gold-text'
             )}
           >
             {item.label}
-            {isCurrent && (
-              <motion.span
-                layoutId="header-nav-pill"
-                transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                className="absolute bottom-0.5 left-3.5 right-3.5 h-[2px] bg-gold-deep"
-              />
-            )}
           </Link>
         );
       })}
@@ -71,37 +56,18 @@ function DesktopNavFallback() {
   return (
     <nav
       aria-label="Primary navigation"
-      className="hidden flex-1 items-center justify-center gap-1 lg:flex"
+      className="hidden flex-1 items-center justify-center gap-7 lg:flex"
     >
       {NAV_LINKS.map((item) => (
         <Link
           key={item.href}
           href={item.href}
-          className="rounded-[6px] px-3.5 py-2 text-[14px] font-bold text-muted hover:bg-cream hover:text-ink"
+          className="py-2 text-[15px] font-medium text-ink underline decoration-transparent decoration-2 underline-offset-[6px] hover:text-gold-text"
         >
           {item.label}
         </Link>
       ))}
     </nav>
-  );
-}
-
-function ToteBagIcon({ className = 'h-[19px] w-[19px]' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <path
-        d="M5.2 8.5h13.6l1.1 11.2a1.5 1.5 0 0 1-1.5 1.65H5.6a1.5 1.5 0 0 1-1.5-1.65L5.2 8.5Z"
-        stroke="currentColor"
-        strokeWidth="1.65"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M8.5 8.5V6.6a3.5 3.5 0 1 1 7 0v1.9"
-        stroke="currentColor"
-        strokeWidth="1.65"
-        strokeLinecap="round"
-      />
-    </svg>
   );
 }
 
@@ -147,7 +113,7 @@ export function Header() {
   const wishlistCount = isAuthenticated && wishlistHydrated ? wishlistItems.length : 0;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-line bg-paper">
       <Container className="flex h-[72px] items-center justify-between gap-4">
         <div className="shrink-0">
           <Logo variant="light" />
@@ -157,23 +123,23 @@ export function Header() {
           <DesktopNavLinks active />
         </Suspense>
 
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={handleWishlistClick}
             aria-label={`Saved wishlist (${wishlistCount})`}
-            className="relative flex h-10 w-10 items-center justify-center rounded-[6px] text-ink transition-colors duration-150 hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink cursor-pointer"
+            className="relative flex h-11 w-11 items-center justify-center rounded-[6px] text-ink transition-colors duration-150 hover:text-gold-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold cursor-pointer"
           >
             <Heart
-              className="h-[19px] w-[19px]"
-              strokeWidth={1.65}
-              fill={wishlistCount > 0 ? 'var(--color-gold)' : 'none'}
+              className="h-5 w-5"
+              strokeWidth={1.5}
+              fill={wishlistCount > 0 ? 'var(--gold-500)' : 'none'}
               aria-hidden="true"
             />
             {wishlistCount > 0 && (
-              <sup className="absolute right-1.5 top-1.5 text-[10px] font-black leading-none text-gold-text">
+              <span className="absolute right-1.5 top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-ink px-1 text-[11px] font-semibold leading-none text-paper tabular-nums">
                 {wishlistCount}
-              </sup>
+              </span>
             )}
           </button>
 
@@ -181,33 +147,23 @@ export function Header() {
             type="button"
             onClick={handleBagClick}
             aria-label={`Shopping bag (${bagCount} items)`}
-            className="inline-flex h-10 items-center gap-1.5 rounded-[6px] px-3 text-[13px] font-bold text-ink transition-colors duration-150 hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink cursor-pointer whitespace-nowrap"
+            className="relative inline-flex h-11 items-center gap-2 rounded-[6px] px-2.5 text-[15px] font-medium text-ink transition-colors duration-150 hover:text-gold-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold cursor-pointer whitespace-nowrap"
           >
-            <ToteBagIcon className="h-[19px] w-[19px]" />
-            <span className="hidden sm:inline">
-              Bag
-              {bagCount > 0 && (
-                <sup className="ml-0.5 -top-1.5 text-[11px] font-black text-gold-text">
-                  {bagCount}
-                </sup>
-              )}
-            </span>
+            <ShoppingBag className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+            <span className="hidden sm:inline">Bag</span>
             {bagCount > 0 && (
-              <sup className="-ml-1 -top-1.5 text-[10px] font-black text-gold-text sm:hidden">
+              <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-ink px-1 text-[11px] font-semibold leading-none text-paper tabular-nums">
                 {bagCount}
-              </sup>
+              </span>
             )}
           </button>
-
-          <span className="mx-1.5 hidden h-5 w-px bg-line sm:block" aria-hidden="true" />
 
           {isAdmin && (
             <Link
               href="/admin"
-              className="hidden h-9 items-center gap-1.5 rounded-[6px] border border-notice-border bg-gold-tint px-3 text-[12px] font-extrabold text-gold-text transition-colors duration-150 hover:bg-gold hover:text-ink sm:inline-flex"
+              className="hidden h-8 items-center rounded-[6px] border border-gold-text/30 bg-gold-tint px-2.5 text-[13px] font-medium text-gold-text transition-colors duration-150 hover:border-gold-text hover:text-ink sm:inline-flex"
             >
-              <LayoutDashboard className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
-              <span>Admin</span>
+              Admin
             </Link>
           )}
 
@@ -218,103 +174,91 @@ export function Header() {
                 aria-expanded={accountMenuOpen}
                 aria-haspopup="menu"
                 onClick={() => setAccountMenuOpen((o) => !o)}
-                className="inline-flex h-10 items-center gap-2 rounded-[6px] px-3 text-[13px] font-bold text-ink transition-colors duration-150 hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink cursor-pointer"
+                className="inline-flex h-11 items-center gap-1.5 rounded-[6px] px-2.5 text-[15px] font-medium text-ink transition-colors duration-150 hover:text-gold-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold cursor-pointer"
               >
-                <UserRound className="h-[18px] w-[18px]" strokeWidth={1.65} aria-hidden="true" />
+                <UserRound className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
                 <span className="max-w-[96px] truncate">{user.name.split(' ')[0]}</span>
                 <ChevronDown
                   className={cn(
-                    'h-3.5 w-3.5 text-muted transition-transform duration-150',
+                    'h-4 w-4 text-muted transition-transform duration-150',
                     accountMenuOpen && 'rotate-180'
                   )}
-                  strokeWidth={1.7}
+                  strokeWidth={1.5}
                   aria-hidden="true"
                 />
               </button>
 
-              <AnimatePresence>
-                {accountMenuOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 6, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 4, scale: 0.98 }}
-                    transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                    role="menu"
-                    className="absolute right-0 mt-2 w-56 rounded-[6px] border border-line bg-white py-1.5 shadow-[var(--shadow-card-hover)]"
+              {accountMenuOpen && (
+                <div
+                  role="menu"
+                  className="animate-g1-panel-in absolute right-0 mt-2 w-56 rounded-[10px] border border-line bg-paper py-1.5 shadow-[var(--shadow-floating)]"
+                >
+                  <div className="border-b border-line px-4 py-2.5">
+                    <p className="truncate text-[14px] font-semibold text-ink">{user.name}</p>
+                    <p className="truncate text-[13px] text-muted">{user.email}</p>
+                  </div>
+                  <Link
+                    role="menuitem"
+                    href="/account"
+                    onClick={() => setAccountMenuOpen(false)}
+                    className="block px-4 py-2.5 text-[14px] font-medium text-ink hover:bg-cream"
                   >
-                    <div className="border-b border-line px-4 py-2.5">
-                      <p className="truncate text-[13px] font-extrabold text-ink">{user.name}</p>
-                      <p className="truncate text-[11px] text-muted">{user.email}</p>
-                    </div>
+                    Profile
+                  </Link>
+                  <Link
+                    role="menuitem"
+                    href="/account/orders"
+                    onClick={() => setAccountMenuOpen(false)}
+                    className="block px-4 py-2.5 text-[14px] text-ink hover:bg-cream"
+                  >
+                    Orders
+                  </Link>
+                  <Link
+                    role="menuitem"
+                    href="/account/downloads"
+                    onClick={() => setAccountMenuOpen(false)}
+                    className="block px-4 py-2.5 text-[14px] text-ink hover:bg-cream"
+                  >
+                    Downloads
+                  </Link>
+                  <Link
+                    role="menuitem"
+                    href="/account/jobs"
+                    onClick={() => setAccountMenuOpen(false)}
+                    className="block px-4 py-2.5 text-[14px] text-ink hover:bg-cream"
+                  >
+                    Job orders
+                  </Link>
+                  {isAdmin && (
                     <Link
                       role="menuitem"
-                      href="/account"
+                      href="/admin"
                       onClick={() => setAccountMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-bold text-ink hover:bg-cream"
+                      className="block px-4 py-2.5 text-[14px] font-medium text-gold-text hover:bg-gold-tint"
                     >
-                      <UserRound className="h-4 w-4 text-muted" strokeWidth={1.6} aria-hidden="true" />
-                      Profile
+                      Admin dashboard
                     </Link>
-                    <Link
-                      role="menuitem"
-                      href="/account/orders"
-                      onClick={() => setAccountMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-ink hover:bg-cream"
-                    >
-                      <Package className="h-4 w-4 text-muted" strokeWidth={1.6} aria-hidden="true" />
-                      Orders
-                    </Link>
-                    <Link
-                      role="menuitem"
-                      href="/account/downloads"
-                      onClick={() => setAccountMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-ink hover:bg-cream"
-                    >
-                      <FolderDown className="h-4 w-4 text-muted" strokeWidth={1.6} aria-hidden="true" />
-                      Downloads
-                    </Link>
-                    <Link
-                      role="menuitem"
-                      href="/account/jobs"
-                      onClick={() => setAccountMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-ink hover:bg-cream"
-                    >
-                      <FileText className="h-4 w-4 text-muted" strokeWidth={1.6} aria-hidden="true" />
-                      Job orders
-                    </Link>
-                    {isAdmin && (
-                      <Link
-                        role="menuitem"
-                        href="/admin"
-                        onClick={() => setAccountMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-bold text-gold-text hover:bg-gold-tint"
-                      >
-                        <LayoutDashboard className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
-                        Admin dashboard
-                      </Link>
-                    )}
-                    <div className="my-1 border-t border-line" />
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        setAccountMenuOpen(false);
-                        logout();
-                      }}
-                      className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-[13px] font-medium text-error hover:bg-error-tint cursor-pointer"
-                    >
-                      <LogOut className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
-                      Sign out
-                    </button>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                  )}
+                  <div className="my-1 border-t border-line" />
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setAccountMenuOpen(false);
+                      logout();
+                    }}
+                    className="block w-full px-4 py-2.5 text-left text-[14px] font-medium text-error hover:bg-error-tint cursor-pointer"
+                  >
+                    Sign out
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
             <button
               type="button"
               onClick={() => openLogin()}
-              className="hidden h-9 items-center justify-center rounded-[6px] bg-ink px-4 text-[13px] font-bold text-on-dark transition-colors duration-150 hover:bg-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:inline-flex cursor-pointer"
+              className="hidden h-11 items-center justify-center rounded-[10px] bg-ink px-4 text-[14px] font-semibold text-paper transition-colors duration-150 hover:bg-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold sm:inline-flex cursor-pointer"
             >
               Sign in
             </button>
@@ -324,9 +268,9 @@ export function Header() {
             type="button"
             onClick={() => setMobileOpen(true)}
             aria-label="Open navigation menu"
-            className="flex h-10 w-10 items-center justify-center rounded-[6px] border border-line bg-white text-ink transition-colors duration-150 hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink lg:hidden cursor-pointer"
+            className="flex h-11 w-11 items-center justify-center rounded-[6px] border border-line bg-paper text-ink transition-colors duration-150 hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold lg:hidden cursor-pointer"
           >
-            <Menu className="h-5 w-5" strokeWidth={1.7} aria-hidden="true" />
+            <Menu className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
       </Container>
