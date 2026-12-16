@@ -21,51 +21,24 @@ export const metadata: Metadata = {
     'Ready-to-cut graded garment patterns, woven and knit fabric calculator, custom job orders, studio apparel and trade journal.',
 };
 
-const PLATFORM_AREAS = [
-  {
-    title: 'Patterns and digital kits',
-    description: 'Download graded A0 and A4 blocks, AI and CDR vectors and Excel measurement specs.',
-    linkLabel: 'Explore downloads',
-    href: '/patterns',
-  },
-  {
-    title: 'Fabric calculator',
-    description: 'Estimate woven meterage or knitted weight and per-garment fabric cost.',
-    linkLabel: 'Open calculator',
-    href: '/calculator',
-  },
-  {
-    title: 'Custom job orders',
-    description: 'Upload tech packs, sketches and size charts for pattern making or grading.',
-    linkLabel: 'Submit an enquiry',
-    href: '/jobs/new',
-  },
-  {
-    title: 'Clothing store',
-    description: 'Order studio workwear, combed jersey tees and woven shirting.',
-    linkLabel: 'Shop collection',
-    href: '/shop',
-  },
-];
-
 const JOB_STEPS = [
   {
-    step: 'Step 1',
+    num: '1',
     title: 'Upload brief and reference files',
     detail: 'Attach tech packs, sample photos, fabric GSM and target size range.',
   },
   {
-    step: 'Step 2',
+    num: '2',
     title: 'Job ID issued',
     detail: 'Receive a tracking reference linked to your account.',
   },
   {
-    step: 'Step 3',
+    num: '3',
     title: 'Pattern master review',
     detail: 'Our drafting team confirms seam allowances, shrinkage and grade rules.',
   },
   {
-    step: 'Step 4',
+    num: '4',
     title: 'Approve scope and delivery',
     detail: 'Finalise quotation and receive production CAD files or plotted sheets.',
   },
@@ -92,7 +65,6 @@ export default async function HomePage() {
     <>
       {/* 1. The Cutting Table Hero */}
       <section className="relative overflow-x-clip bg-ink pt-[56px] pb-[64px] text-on-dark md:pt-[96px] md:pb-[72px]">
-        {/* Cutting-mat grid strictly behind the right drawing column */}
         <div
           aria-hidden="true"
           className="bg-cutting-mat-hero pointer-events-none absolute inset-y-0 right-0 hidden w-[56%] lg:block"
@@ -143,7 +115,6 @@ export default async function HomePage() {
               </dl>
             </div>
 
-            {/* Drawing fills right column height and bleeds right past viewport edge */}
             <div className="lg:col-span-6">
               <PatternDrawing />
             </div>
@@ -151,105 +122,65 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {/* 2. Platform Workspace Overview */}
-      <Section tone="white">
-        <SectionHeading
-          title="Built for sample rooms and production lines"
-          description="Four practical tools for pattern makers, merchandisers, tailors and apparel teams."
-        />
-
-        <div className="mt-10 grid grid-cols-1 divide-y divide-line border-y border-line lg:grid-cols-4 lg:divide-x lg:divide-y-0">
-          {PLATFORM_AREAS.map((area) => (
-            <div
-              key={area.href}
-              className="flex flex-col justify-between py-6 lg:px-6 lg:first:pl-0 lg:last:pr-0"
-            >
-              <div>
-                <h3 className="text-[22px] font-semibold leading-[1.25] tracking-[-0.01em] text-ink">
-                  {area.title}
-                </h3>
-                <p className="mt-2.5 text-[15px] leading-[1.6] text-muted">
-                  {area.description}
-                </p>
-              </div>
-              <div className="mt-5">
-                <Link
-                  href={area.href}
-                  className="inline-flex min-h-[44px] items-center text-[15px] font-medium text-gold-text underline underline-offset-4 transition-colors duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
-                >
-                  {area.linkLabel}
-                </Link>
-              </div>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      {/* 3. Production Blocks Index & Featured Pattern Grid */}
-      <Section tone="cream">
+      {/* 2. Production Blocks Index & Featured Pattern Grid */}
+      <Section tone="cream" hairline={false}>
         <HomePatternShowcase categories={categories} patterns={allPatterns} />
       </Section>
 
-      {/* 4. Fabric Calculator Workbench */}
-      <Section tone="white">
-        <SectionHeading
-          title="Fabric consumption and costing calculator"
-          description="Adjust order quantity, per-piece consumption, cutting wastage and fabric rate to preview net and wastage yardage."
-          actionLabel="Open full calculator"
-          actionHref="/calculator"
-        />
-
-        <div className="mt-10">
+      {/* 3. Fabric Calculator Workbench (Inline header, single link inside tool panel) */}
+      <Section tone="cream">
+        <h2 className="font-heading-section text-ink">
+          Fabric consumption and costing calculator
+        </h2>
+        <div className="mt-8">
           <FabricCalculator compact />
         </div>
       </Section>
 
-      {/* 5. Custom Job Orders */}
+      {/* 4. Custom Job Orders (Continuous cream surface, no outer box-in-box, Archivo numerals 1-4) */}
       <Section tone="cream">
-        <div className="rounded-[10px] border border-line bg-paper p-6 md:p-10">
-          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-5">
-              <h2 className="font-heading-section text-ink">
-                Need bespoke drafting or size grading?
-              </h2>
-              <p className="mt-4 text-[16px] leading-[1.6] text-muted">
-                Send your tech pack, sample measurements or reference photos. Every enquiry gets a tracked Job ID and direct review by our pattern masters.
-              </p>
-              <div className="mt-7 flex flex-wrap items-center gap-6">
-                <Link href="/jobs/new" className={buttonClasses({ variant: 'primary', size: 'lg' })}>
-                  Submit a job order
-                </Link>
-                <Link
-                  href="/account/jobs"
-                  className="inline-flex min-h-[44px] items-center text-[15px] font-medium text-gold-text underline underline-offset-4 transition-colors duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
-                >
-                  Track existing job
-                </Link>
-              </div>
+        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-6">
+            <h2 className="font-heading-section text-ink">
+              Need bespoke drafting or size grading?
+            </h2>
+            <p className="mt-4 max-w-[48ch] text-[16px] leading-[1.6] text-muted">
+              Send your tech pack, sample measurements or reference photos. Every enquiry gets a tracked Job ID and direct review by our pattern masters.
+            </p>
+            <div className="mt-7 flex flex-wrap items-center gap-6">
+              <Link href="/jobs/new" className={buttonClasses({ variant: 'primary', size: 'lg' })}>
+                Submit a job order
+              </Link>
+              <Link
+                href="/account/jobs"
+                className="inline-flex min-h-[44px] items-center text-[15px] font-medium text-gold-text underline underline-offset-4 transition-colors duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+              >
+                Track existing job
+              </Link>
             </div>
-
-            <ol className="divide-y divide-line border-y border-line lg:col-span-7">
-              {JOB_STEPS.map((item) => (
-                <li
-                  key={item.step}
-                  className="grid grid-cols-1 gap-2 py-4 sm:grid-cols-12 sm:gap-4"
-                >
-                  <span className="text-[14px] font-medium text-gold-text tabular-nums sm:col-span-3">
-                    {item.step}
-                  </span>
-                  <div className="sm:col-span-9">
-                    <h3 className="text-[17px] font-semibold text-ink">{item.title}</h3>
-                    <p className="mt-1 text-[15px] leading-[1.55] text-muted">{item.detail}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
           </div>
+
+          <ol className="divide-y divide-line border-y border-line lg:col-span-6">
+            {JOB_STEPS.map((item) => (
+              <li
+                key={item.num}
+                className="grid grid-cols-12 items-baseline gap-4 py-5"
+              >
+                <span className="font-heading-line col-span-2 text-ink tabular-nums">
+                  {item.num}
+                </span>
+                <div className="col-span-10">
+                  <h3 className="text-[17px] font-semibold text-ink">{item.title}</h3>
+                  <p className="mt-1 text-[15px] leading-[1.55] text-muted">{item.detail}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
       </Section>
 
-      {/* 6. From the Shop */}
-      <Section tone="white">
+      {/* 5. From the Shop (Split header + white cards) */}
+      <Section tone="cream">
         <SectionHeading
           title="Studio essentials and finished garments"
           description="Combed ring-spun tees, Oxford shirting, cotton kurtas and cutting-room workwear."
@@ -262,18 +193,10 @@ export default async function HomePage() {
         </div>
       </Section>
 
-      {/* 7. Industry Journal */}
+      {/* 6. Industry Journal (No separate visible header; editorial lead layout) */}
       <Section tone="cream">
-        <SectionHeading
-          title="Pattern room and production insights"
-          description="Marker efficiency studies, shrinkage checklists and domestic fabric sourcing notes."
-          actionLabel="All articles"
-          actionHref="/journal"
-        />
-
-        <div className="mt-10">
-          <HomeJournalShowcase initialPosts={latestPosts} />
-        </div>
+        <h2 className="sr-only">Industry journal</h2>
+        <HomeJournalShowcase initialPosts={latestPosts} />
       </Section>
     </>
   );

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { PatternCard } from '@/components/features/pattern/PatternCard';
 import { PatternBlockDrawing } from '@/components/graphics/PatternBlockDrawing';
 import { getPatternCategories, getPatterns } from '@/lib/data';
+import { formatSizeRange } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import type { Pattern, PatternCategory, PatternCategorySlug } from '@/types';
 
@@ -38,8 +39,8 @@ export function HomePatternShowcase({
     const map = new Map<PatternCategorySlug, { count: number; sizeSummary: string }>();
     for (const cat of categories) {
       const matches = patterns.filter((p) => p.category === cat.slug);
-      const firstSize = matches[0]?.sizesCovered.split('(')[0].trim() ?? '';
-      map.set(cat.slug, { count: matches.length, sizeSummary: firstSize });
+      const firstRange = matches[0] ? formatSizeRange(matches[0].sizesCovered) : '';
+      map.set(cat.slug, { count: matches.length, sizeSummary: firstRange });
     }
     return map;
   }, [categories, patterns]);
@@ -77,16 +78,19 @@ export function HomePatternShowcase({
     }
   };
 
+  const activeCategoryObj =
+    selectedTab === 'all' ? null : categories.find((c) => c.slug === selectedTab) ?? null;
+
   return (
     <div className="space-y-16 md:space-y-20">
-      {/* §6 Garment-line index: sticky left editorial intro + hairline list rows */}
+      {/* §5 Garment-line index: sticky left intro clearing header (72px + 24px) + hairline rows */}
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-        <div className="lg:col-span-4 lg:sticky lg:top-24 lg:self-start">
+        <div className="lg:col-span-4 lg:sticky lg:top-[96px] lg:self-start">
           <h2 className="font-heading-section text-ink">
             Production blocks by garment line
           </h2>
           <p className="mt-4 text-[16px] leading-[1.6] text-muted">
-            Browse graded slopers, vector templates and Excel BOM sheets with instant digital access or brown-sheet prints.
+            Browse graded slopers, vector templates and Excel BOM sheets with instant digital access or brown&#8209;sheet prints.
           </p>
           <div className="mt-6">
             <Link
@@ -102,11 +106,6 @@ export function HomePatternShowcase({
           <div className="divide-y divide-line border-y border-line">
             {categories.map((cat) => {
               const stat = lineStats.get(cat.slug);
-              const metaLine =
-                stat && stat.count > 0
-                  ? `${stat.count} ${stat.count === 1 ? 'block' : 'blocks'}${stat.sizeSummary ? `, ${stat.sizeSummary}` : ''}`
-                  : null;
-
               return (
                 <Link
                   key={cat.slug}
@@ -120,15 +119,20 @@ export function HomePatternShowcase({
                     <p className="mt-2 max-w-xl text-[15px] leading-[1.6] text-muted">
                       {cat.description}
                     </p>
-                    {metaLine && (
-                      <p className="mt-2 text-[14px] text-ink tabular-nums">{metaLine}</p>
+                    {stat && stat.count > 0 && (
+                      <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-muted tabular-nums">
+                        <span className="font-medium text-ink">
+                          {stat.count} {stat.count === 1 ? 'block' : 'blocks'}
+                        </span>
+                        {stat.sizeSummary && <span>{stat.sizeSummary}</span>}
+                      </div>
                     )}
                   </div>
 
-                  <div className="shrink-0 text-ink transition-colors duration-150 group-hover:text-gold-text group-focus-visible:text-gold-text">
+                  <div className="shrink-0 text-ink transition-colors duration-150 group-hover:text-gold group-focus-visible:text-gold">
                     <PatternBlockDrawing
                       type={cat.illustration}
-                      className="h-14 w-14 sm:h-[72px] sm:w-[72px]"
+                      className="h-20 w-20 sm:h-24 sm:w-24"
                     />
                   </div>
                 </Link>
@@ -138,7 +142,7 @@ export function HomePatternShowcase({
         </div>
       </div>
 
-      {/* §7 Featured patterns: underline tabs + 4:5 pattern sheet grid */}
+      {/* §6 Featured patterns: underline tabs + single-border 4:5 sheet grid */}
       <div className="border-t border-line pt-12">
         <div className="flex flex-col justify-between gap-4 border-b border-line pb-0 sm:flex-row sm:items-end">
           <div
@@ -173,12 +177,14 @@ export function HomePatternShowcase({
             })}
           </div>
 
-          <Link
-            href={selectedTab === 'all' ? '/patterns' : `/patterns/${selectedTab}`}
-            className="inline-flex min-h-[44px] items-center pb-2 text-[15px] font-medium text-gold-text underline underline-offset-4 transition-colors duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold sm:pb-3"
-          >
-            Browse all patterns
-          </Link>
+          {activeCategoryObj && (
+            <Link
+              href={`/patterns/${activeCategoryObj.slug}`}
+              className="inline-flex min-h-[44px] items-center pb-2 text-[15px] font-medium text-gold-text underline underline-offset-4 transition-colors duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold sm:pb-3"
+            >
+              View {activeCategoryObj.name}
+            </Link>
+          )}
         </div>
 
         <div

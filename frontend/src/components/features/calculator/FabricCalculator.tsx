@@ -2,13 +2,12 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { Check, Copy, RotateCcw } from 'lucide-react';
+import { Check, Copy } from 'lucide-react';
 import { buttonClasses } from '@/components/ui/Button';
 import { useToast } from '@/context/ToastProvider';
-import { formatINR, formatIndianNumber } from '@/lib/format';
+import { calculateFabricEstimate, type FabricType } from '@/lib/calculator';
+import { formatINR, formatIndianNumber, formatMeasurement } from '@/lib/format';
 import { cn } from '@/lib/cn';
-
-type FabricType = 'woven' | 'knit';
 
 interface FabricCalculatorProps {
   compact?: boolean;
@@ -30,15 +29,30 @@ const PRESETS: Preset[] = [
   { label: 'Twill trouser', fabricType: 'woven', qty: '400', cons: '1.35', waste: '5', rate: '190' },
 ];
 
-function parseSafe(raw: string): number {
-  if (raw.trim() === '') return 0;
+function validateField(
+  raw: string,
+  { min, max, label, example }: { min: number; max: number; label: string; example: string }
+): { value: number; error: string | null } {
+  if (raw.trim() === '') {
+    return { value: 0, error: `Enter ${label}, e.g. ${example}` };
+  }
   const num = Number(raw);
-  return Number.isFinite(num) && num >= 0 ? num : 0;
+  if (!Number.isFinite(num)) {
+    return { value: 0, error: `Enter a valid number for ${label}, e.g. ${example}` };
+  }
+  if (num < min || num > max) {
+    return {
+      value: Math.min(max, Math.max(0, num)),
+      error: `${label} must be between ${min} and ${formatIndianNumber(max)}`,
+    };
+  }
+  return { value: num, error: null };
 }
 
-function clampSlider(val: number, min: number, max: number): number {
-  if (!Number.isFinite(val)) return min;
-  return Math.min(max, Math.max(min, val));
+function sliderPercent(value: number, min: number, max: number): number {
+  if (!Number.isFinite(value)) return 0;
+  const clamped = Math.min(max, Math.max(min, value));
+  return ((clamped - min) / (max - min)) * 100;
 }
 
 export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
@@ -51,17 +65,42 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
   const [rateInput, setRateInput] = useState('135');
   const [copied, setCopied] = useState(false);
 
-  const qty = parseSafe(qtyInput);
-  const consumption = parseSafe(consInput);
-  const wastage = Math.min(100, parseSafe(wasteInput));
-  const rate = parseSafe(rateInput);
+  const qtyCheck = validateField(qtyInput, {
+    min: 1,
+    max: 50000,
+    label: 'order quantity',
+    example: '500',
+  });
+  const consCheck = validateField(consInput, {
+    min: 0.05,
+    max: 20,
+    label: 'consumption',
+    example: fabricType === 'woven' ? '1.75' : '0.28',
+  });
+  const wasteCheck = validateField(wasteInput, {
+    min: 0,
+    max: 50,
+    label: 'cutting wastage',
+    example: '5',
+  });
+  const rateCheck = validateField(rateInput, {
+    min: 0,
+    max: 10000,
+    label: 'fabric rate',
+    example: '135',
+  });
 
-  const baseFabric = qty * consumption;
-  const totalFabric = baseFabric * (1 + wastage / 100);
-  const wastageFabric = totalFabric - baseFabric;
-  const totalCost = totalFabric * rate;
-  const perPiece = qty > 0 ? totalCost / qty : 0;
-  const unit = fabricType === 'woven' ? 'm' : 'kg';
+  const estimate = calculateFabricEstimate({
+    fabricType,
+    qty: qtyCheck.value,
+    consumption: consCheck.value,
+    wastagePercent: wasteCheck.value,
+    rate: rateCheck.value,
+  });
+
+  const qtyPct = sliderPercent(qtyCheck.value, 10, 5000);
+  const consPct = sliderPercent(consCheck.value, 0.1, 5);
+  const wastePct = sliderPercent(wasteCheck.value, 0, 25);
 
   const applyPreset = (preset: Preset) => {
     setActivePreset(preset.label);
@@ -73,7 +112,8 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
   };
 
   const handleCopyEstimate = async () => {
-    const summary = `Garments One Fabric Estimate (${fabricType === 'woven' ? 'Woven' : 'Knitted'}): ${formatIndianNumber(qty)} pcs, ${formatIndianNumber(Number(totalFabric.toFixed(2)))} ${unit} total (${wastage}% wastage), ${formatINR(Math.round(totalCost))} total, ${formatINR(perPiece, true)} per piece`;
+    const unitName = estimate.unit === 'm' ? 'Woven' : 'Knitted';
+    const summary = `Garments One Fabric Estimate (${unitName}): ${formatIndianNumber(estimate.qty)} pcs, ${formatMeasurement(estimate.totalDisplay, estimate.unit)} total (${estimate.netLabel.toLowerCase()} ${formatMeasurement(estimate.netDisplay, estimate.unit)} + ${estimate.wastagePercent}% wastage ${formatMeasurement(estimate.wastageDisplay, estimate.unit)}), ${formatINR(estimate.totalCostRounded)} total, ${formatINR(estimate.costPerPiece, true)} per piece`;
     try {
       await navigator.clipboard.writeText(summary);
       setCopied(true);
@@ -87,35 +127,35 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
   return (
     <div className="overflow-hidden rounded-[10px] border border-line bg-paper">
       {/* Top Preset & Unit Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line bg-cream px-5 py-4 md:px-7">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-[13px] font-medium text-muted">Presets</span>
-          {PRESETS.map((preset) => {
-            const active = activePreset === preset.label;
-            return (
-              <button
-                key={preset.label}
-                type="button"
-                aria-pressed={active}
-                onClick={() => applyPreset(preset)}
-                className={cn(
-                  'min-h-[36px] rounded-[6px] border px-3 text-[13px] font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
-                  active
-                    ? 'border-ink bg-paper text-ink'
-                    : 'border-line bg-transparent text-muted hover:border-ink hover:text-ink'
-                )}
-              >
-                {preset.label}
-              </button>
-            );
-          })}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line px-5 py-4 md:px-7">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="text-[14px] font-medium text-ink">Presets</span>
+          <div role="group" aria-label="Garment presets" className="inline-flex flex-wrap gap-1 rounded-[6px] border border-line bg-cream p-0.5">
+            {PRESETS.map((preset) => {
+              const active = activePreset === preset.label;
+              return (
+                <button
+                  key={preset.label}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => applyPreset(preset)}
+                  className={cn(
+                    'min-h-[36px] rounded-[6px] px-3 text-[13px] font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
+                    active ? 'bg-ink text-paper' : 'bg-transparent text-ink hover:text-gold-text'
+                  )}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Woven / Knit segmented toggle */}
         <div
           role="group"
           aria-label="Fabric unit type"
-          className="inline-flex rounded-[6px] border border-line bg-paper p-0.5"
+          className="inline-flex rounded-[6px] border border-line bg-cream p-0.5"
         >
           {(
             [
@@ -134,10 +174,8 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
                   setActivePreset('');
                 }}
                 className={cn(
-                  'rounded-[6px] px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
-                  active
-                    ? 'bg-ink text-on-dark'
-                    : 'bg-transparent text-muted hover:text-ink'
+                  'min-h-[36px] rounded-[6px] px-3.5 text-[13px] font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
+                  active ? 'bg-ink text-paper' : 'bg-transparent text-ink hover:text-gold-text'
                 )}
               >
                 {option.label}
@@ -149,22 +187,28 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
 
       {/* Main Split Workbench */}
       <div className="grid grid-cols-1 lg:grid-cols-12">
-        {/* Inputs */}
+        {/* Inputs left */}
         <div className="space-y-6 p-5 md:p-7 lg:col-span-7">
           {/* Quantity */}
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             <div className="flex items-center justify-between gap-4">
               <label htmlFor="calc-qty-num" className="text-[14px] font-medium text-ink">
                 Order quantity
               </label>
-              <div className="flex h-12 items-center overflow-hidden rounded-[6px] border border-line bg-paper focus-within:border-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold">
+              <div
+                className={cn(
+                  'flex h-12 items-center overflow-hidden rounded-[6px] border bg-paper focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold',
+                  qtyCheck.error ? 'border-error' : 'border-line focus-within:border-ink'
+                )}
+              >
                 <input
                   id="calc-qty-num"
                   type="number"
-                  min={0}
+                  min={1}
                   max={50000}
                   step={10}
                   value={qtyInput}
+                  aria-invalid={Boolean(qtyCheck.error)}
                   onChange={(e) => {
                     setQtyInput(e.target.value);
                     setActivePreset('');
@@ -176,35 +220,56 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
                 </span>
               </div>
             </div>
-            <input
-              aria-label="Order quantity slider"
-              type="range"
-              min={10}
-              max={5000}
-              step={10}
-              value={clampSlider(qty, 10, 5000)}
-              onChange={(e) => {
-                setQtyInput(e.target.value);
-                setActivePreset('');
-              }}
-              className="g1-slider w-full cursor-pointer"
-            />
+
+            <div className="relative flex h-6 items-center">
+              <div className="pointer-events-none h-[2px] w-full bg-line" />
+              <div
+                className="pointer-events-none absolute left-0 h-[2px] bg-gold"
+                style={{ width: `${qtyPct}%` }}
+              />
+              <input
+                aria-label="Order quantity slider"
+                aria-valuetext={`${qtyCheck.value} pieces`}
+                type="range"
+                min={10}
+                max={5000}
+                step={10}
+                value={Math.min(5000, Math.max(10, qtyCheck.value || 10))}
+                onChange={(e) => {
+                  setQtyInput(e.target.value);
+                  setActivePreset('');
+                }}
+                className="g1-slider w-full cursor-pointer"
+              />
+            </div>
+
+            {qtyCheck.error && (
+              <p role="alert" className="text-[13px] font-medium text-error">
+                {qtyCheck.error}
+              </p>
+            )}
           </div>
 
           {/* Consumption per piece */}
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             <div className="flex items-center justify-between gap-4">
               <label htmlFor="calc-cons-num" className="text-[14px] font-medium text-ink">
                 Base consumption per garment
               </label>
-              <div className="flex h-12 items-center overflow-hidden rounded-[6px] border border-line bg-paper focus-within:border-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold">
+              <div
+                className={cn(
+                  'flex h-12 items-center overflow-hidden rounded-[6px] border bg-paper focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold',
+                  consCheck.error ? 'border-error' : 'border-line focus-within:border-ink'
+                )}
+              >
                 <input
                   id="calc-cons-num"
                   type="number"
-                  min={0}
+                  min={0.05}
                   max={20}
                   step={0.05}
                   value={consInput}
+                  aria-invalid={Boolean(consCheck.error)}
                   onChange={(e) => {
                     setConsInput(e.target.value);
                     setActivePreset('');
@@ -212,23 +277,38 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
                   className="h-full w-24 bg-transparent px-3 text-right text-[16px] font-semibold tabular-nums text-ink focus:outline-none"
                 />
                 <span className="border-l border-line bg-cream px-3 py-3 text-[13px] font-medium text-muted">
-                  {unit}
+                  {estimate.unit}
                 </span>
               </div>
             </div>
-            <input
-              aria-label="Base consumption slider"
-              type="range"
-              min={0.1}
-              max={5}
-              step={0.05}
-              value={clampSlider(consumption, 0.1, 5)}
-              onChange={(e) => {
-                setConsInput(e.target.value);
-                setActivePreset('');
-              }}
-              className="g1-slider w-full cursor-pointer"
-            />
+
+            <div className="relative flex h-6 items-center">
+              <div className="pointer-events-none h-[2px] w-full bg-line" />
+              <div
+                className="pointer-events-none absolute left-0 h-[2px] bg-gold"
+                style={{ width: `${consPct}%` }}
+              />
+              <input
+                aria-label="Base consumption slider"
+                aria-valuetext={`${consCheck.value} ${estimate.unit === 'm' ? 'metres' : 'kilograms'}`}
+                type="range"
+                min={0.1}
+                max={5}
+                step={0.05}
+                value={Math.min(5, Math.max(0.1, consCheck.value || 0.1))}
+                onChange={(e) => {
+                  setConsInput(e.target.value);
+                  setActivePreset('');
+                }}
+                className="g1-slider w-full cursor-pointer"
+              />
+            </div>
+
+            {consCheck.error && (
+              <p role="alert" className="text-[13px] font-medium text-error">
+                {consCheck.error}
+              </p>
+            )}
           </div>
 
           {/* Wastage + Rate side by side */}
@@ -238,7 +318,12 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
                 <label htmlFor="calc-waste-num" className="text-[14px] font-medium text-ink">
                   Cutting wastage
                 </label>
-                <div className="flex h-12 items-center overflow-hidden rounded-[6px] border border-line bg-paper focus-within:border-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold">
+                <div
+                  className={cn(
+                    'flex h-12 items-center overflow-hidden rounded-[6px] border bg-paper focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold',
+                    wasteCheck.error ? 'border-error' : 'border-line focus-within:border-ink'
+                  )}
+                >
                   <input
                     id="calc-waste-num"
                     type="number"
@@ -246,6 +331,7 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
                     max={50}
                     step={0.5}
                     value={wasteInput}
+                    aria-invalid={Boolean(wasteCheck.error)}
                     onChange={(e) => {
                       setWasteInput(e.target.value);
                       setActivePreset('');
@@ -257,20 +343,35 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
                   </span>
                 </div>
               </div>
+
               {!compact && (
-                <input
-                  aria-label="Wastage percentage slider"
-                  type="range"
-                  min={0}
-                  max={25}
-                  step={0.5}
-                  value={clampSlider(wastage, 0, 25)}
-                  onChange={(e) => {
-                    setWasteInput(e.target.value);
-                    setActivePreset('');
-                  }}
-                  className="g1-slider w-full cursor-pointer"
-                />
+                <div className="relative flex h-6 items-center">
+                  <div className="pointer-events-none h-[2px] w-full bg-line" />
+                  <div
+                    className="pointer-events-none absolute left-0 h-[2px] bg-gold"
+                    style={{ width: `${wastePct}%` }}
+                  />
+                  <input
+                    aria-label="Wastage percentage slider"
+                    aria-valuetext={`${wasteCheck.value} percent`}
+                    type="range"
+                    min={0}
+                    max={25}
+                    step={0.5}
+                    value={Math.min(25, Math.max(0, wasteCheck.value))}
+                    onChange={(e) => {
+                      setWasteInput(e.target.value);
+                      setActivePreset('');
+                    }}
+                    className="g1-slider w-full cursor-pointer"
+                  />
+                </div>
+              )}
+
+              {wasteCheck.error && (
+                <p role="alert" className="text-[13px] font-medium text-error">
+                  {wasteCheck.error}
+                </p>
               )}
             </div>
 
@@ -279,7 +380,12 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
                 <label htmlFor="calc-rate-num" className="text-[14px] font-medium text-ink">
                   Fabric rate
                 </label>
-                <div className="flex h-12 items-center overflow-hidden rounded-[6px] border border-line bg-paper focus-within:border-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold">
+                <div
+                  className={cn(
+                    'flex h-12 items-center overflow-hidden rounded-[6px] border bg-paper focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold',
+                    rateCheck.error ? 'border-error' : 'border-line focus-within:border-ink'
+                  )}
+                >
                   <span className="border-r border-line bg-cream px-3 py-3 text-[13px] font-medium text-muted">
                     ₹
                   </span>
@@ -287,8 +393,10 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
                     id="calc-rate-num"
                     type="number"
                     min={0}
+                    max={10000}
                     step={1}
                     value={rateInput}
+                    aria-invalid={Boolean(rateCheck.error)}
                     onChange={(e) => {
                       setRateInput(e.target.value);
                       setActivePreset('');
@@ -296,78 +404,80 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
                     className="h-full w-20 bg-transparent px-2.5 text-right text-[16px] font-semibold tabular-nums text-ink focus:outline-none"
                   />
                   <span className="border-l border-line bg-cream px-2.5 py-3 text-[13px] font-medium text-muted">
-                    /{unit}
+                    /{estimate.unit}
                   </span>
                 </div>
               </div>
+
+              {rateCheck.error && (
+                <p role="alert" className="text-[13px] font-medium text-error">
+                  {rateCheck.error}
+                </p>
+              )}
             </div>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
             <p className="max-w-md text-[13px] leading-relaxed text-muted">
-              Estimate assumes constant roll width and excludes end-bit shrinkage allowances.
+              Formula: net consumption plus wastage percentage, multiplied by fabric rate. Excludes marker shrinkage.
             </p>
             <button
               type="button"
               onClick={() => applyPreset(PRESETS[0])}
-              className="inline-flex min-h-[44px] items-center gap-1.5 text-[14px] font-medium text-muted transition-colors duration-150 hover:text-ink cursor-pointer"
+              className="min-h-[44px] text-[14px] font-medium text-gold-text underline underline-offset-4 transition-colors duration-150 hover:text-ink cursor-pointer"
             >
-              <RotateCcw className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               Reset
             </button>
           </div>
         </div>
 
-        {/* Hairline Output Panel */}
-        <div className="flex flex-col justify-between border-t border-line bg-cream p-6 text-ink md:p-7 lg:col-span-5 lg:border-l lg:border-t-0">
-          <div className="space-y-6">
-            <div>
-              <p className="text-[14px] font-medium text-muted">Total fabric required</p>
-              <p className="font-heading-section mt-2 text-ink tabular-nums">
-                {formatIndianNumber(Number(totalFabric.toFixed(2)))} {unit}
-              </p>
+        {/* Hairline Results Panel (no box-in-box tiles) */}
+        <div
+          aria-live="polite"
+          className="flex flex-col justify-between border-t border-line bg-paper p-6 text-ink md:p-7 lg:col-span-5 lg:border-l lg:border-t-0"
+        >
+          <div>
+            <p className="text-[14px] font-medium text-muted">Total fabric required</p>
+            <p className="font-heading-section mt-2 text-ink tabular-nums">
+              {formatMeasurement(estimate.totalDisplay, estimate.unit)}
+            </p>
 
-              <dl className="mt-4 grid grid-cols-2 gap-4 border-t border-line pt-4 text-[14px] tabular-nums">
-                <div>
-                  <dt className="text-[13px] text-muted">Net yardage</dt>
-                  <dd className="mt-0.5 font-semibold text-ink">
-                    {formatIndianNumber(Number(baseFabric.toFixed(1)))} {unit}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-[13px] text-muted">Cutting wastage ({wastage}%)</dt>
-                  <dd className="mt-0.5 font-semibold text-ink">
-                    {formatIndianNumber(Number(wastageFabric.toFixed(1)))} {unit}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-[10px] border border-line bg-paper p-4">
-                <p className="text-[13px] text-muted">Total fabric cost</p>
-                <p className="mt-1 text-[22px] font-semibold text-ink tabular-nums">
-                  {formatINR(Math.round(totalCost))}
-                </p>
+            <dl className="mt-6 divide-y divide-line border-y border-line text-[15px] tabular-nums">
+              <div className="flex items-baseline justify-between gap-4 py-3">
+                <dt className="text-muted">{estimate.netLabel}</dt>
+                <dd className="font-semibold text-ink">
+                  {formatMeasurement(estimate.netDisplay, estimate.unit)}
+                </dd>
               </div>
-
-              <div className="rounded-[10px] border border-line bg-paper p-4">
-                <p className="text-[13px] text-gold-text">Cost per piece</p>
-                <p className="mt-1 text-[22px] font-semibold text-ink tabular-nums">
-                  {formatINR(perPiece, true)}
-                </p>
+              <div className="flex items-baseline justify-between gap-4 py-3">
+                <dt className="text-muted">Cutting wastage ({estimate.wastagePercent}%)</dt>
+                <dd className="font-semibold text-ink">
+                  {formatMeasurement(estimate.wastageDisplay, estimate.unit)}
+                </dd>
               </div>
-            </div>
+              <div className="flex items-baseline justify-between gap-4 py-3">
+                <dt className="text-muted">Total fabric cost</dt>
+                <dd className="text-[18px] font-semibold text-ink">
+                  {formatINR(estimate.totalCostRounded)}
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-4 py-3">
+                <dt className="font-medium text-gold-text">Cost per piece</dt>
+                <dd className="text-[18px] font-semibold text-ink">
+                  {formatINR(estimate.costPerPiece, true)}
+                </dd>
+              </div>
+            </dl>
           </div>
 
-          <div className="mt-6 flex flex-wrap gap-3 border-t border-line pt-5">
+          <div className="mt-6 flex flex-wrap gap-3">
             <button
               type="button"
               onClick={handleCopyEstimate}
               className={buttonClasses({ variant: 'secondary', size: 'sm', className: 'flex-1' })}
             >
               {copied ? (
-                <Check className="h-4 w-4 text-gold-text" strokeWidth={1.5} aria-hidden="true" />
+                <Check className="h-4 w-4 text-gold" strokeWidth={1.5} aria-hidden="true" />
               ) : (
                 <Copy className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               )}

@@ -19,13 +19,13 @@ export default async function PatternsPage() {
   ]);
 
   return (
-    <div className="py-[44px] md:py-[64px]">
+    <div className="bg-cream py-12 md:py-16">
       <Container>
         <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Patterns & Kits' }]} />
 
         <div className="mb-8 max-w-2xl">
-          <h1 className="text-[32px] font-black leading-[1.1] tracking-[-0.03em] text-ink md:text-[40px]">
-            Patterns &amp; Digital Kits
+          <h1 className="font-heading-section text-[clamp(2rem,1.4rem+1.6vw,3rem)] text-ink">
+            Patterns and digital kits
           </h1>
           <p className="mt-3 text-[15px] text-muted">
             Graded garment blocks, vector templates and Excel measurement sheets ready for sample rooms and production lines.

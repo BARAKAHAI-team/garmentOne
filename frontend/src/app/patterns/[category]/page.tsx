@@ -41,7 +41,7 @@ export default async function PatternCategoryPage({
   const initialPatterns = await getPatterns({ category: current.slug as PatternCategorySlug });
 
   return (
-    <div className="py-[44px] md:py-[64px]">
+    <div className="bg-cream py-12 md:py-16">
       <Container>
         <Breadcrumbs
           items={[
@@ -52,8 +52,8 @@ export default async function PatternCategoryPage({
         />
 
         <div className="mb-8 max-w-2xl">
-          <h1 className="text-[32px] font-black leading-[1.1] tracking-[-0.03em] text-ink md:text-[40px]">
-            {current.name} Patterns
+          <h1 className="font-heading-section text-[clamp(2rem,1.4rem+1.6vw,3rem)] text-ink">
+            {current.name} patterns
           </h1>
           <p className="mt-3 text-[15px] text-muted">{current.description}</p>
         </div>

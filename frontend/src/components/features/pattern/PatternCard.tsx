@@ -7,12 +7,16 @@ import { Heart } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Price } from '@/components/ui/Price';
-import { PatternSheetPreview } from '@/components/graphics/PatternBlockDrawing';
+import {
+  getPatternDrawingKind,
+  PatternBlockDrawing,
+} from '@/components/graphics/PatternBlockDrawing';
 import { useBag } from '@/context/BagProvider';
 import { useWishlist } from '@/context/WishlistProvider';
 import { useRequireAuth } from '@/context/AuthProvider';
 import { useToast } from '@/context/ToastProvider';
 import { claimFreePatternDownload } from '@/lib/data';
+import { formatSizeRange } from '@/lib/format';
 import type { Pattern } from '@/types';
 
 function isUploadedRemoteImage(src: string | null | undefined): src is string {
@@ -28,7 +32,8 @@ export function PatternCard({ pattern }: { pattern: Pattern }) {
 
   const href = `/patterns/${pattern.category}/${pattern.slug}`;
   const wishlisted = isWishlisted(pattern.id);
-  const sizeSummary = pattern.sizesCovered.split('(')[0].trim();
+  const sizeRange = formatSizeRange(pattern.sizesCovered);
+  const drawingKind = getPatternDrawingKind(pattern);
 
   const handleWishlist = () => {
     requireAuth(() => {
@@ -84,27 +89,30 @@ export function PatternCard({ pattern }: { pattern: Pattern }) {
   };
 
   return (
-    <Card interactive className="relative flex h-full flex-col">
-      <div className="relative">
+    <Card interactive className="flex h-full flex-col">
+      {/* Flat square-cornered preview panel inside the single outer card border (no box-in-box) */}
+      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-none border-b border-line bg-cream">
         <Link
           href={href}
-          className="block focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-gold"
+          className="flex h-full w-full items-center justify-center p-6 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-gold"
         >
           {isUploadedRemoteImage(pattern.image) ? (
-            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-none border-b border-line bg-cream">
-              <Image
-                src={pattern.image}
-                alt={pattern.title}
-                fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                className="object-cover"
-              />
-            </div>
+            <Image
+              src={pattern.image}
+              alt={pattern.title}
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+              className="object-cover"
+            />
           ) : (
-            <PatternSheetPreview pattern={pattern} />
+            <PatternBlockDrawing
+              type={drawingKind}
+              className="h-auto w-[70%] text-ink"
+            />
           )}
         </Link>
 
+        {/* Heart button strictly inside preview with 12px inset, 44px hit target */}
         <button
           type="button"
           onClick={handleWishlist}
@@ -114,7 +122,7 @@ export function PatternCard({ pattern }: { pattern: Pattern }) {
               ? `Remove ${pattern.title} from wishlist`
               : `Save ${pattern.title} to wishlist`
           }
-          className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-[6px] border border-line bg-paper/95 text-ink transition-colors duration-150 hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold cursor-pointer"
+          className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-[6px] border border-line bg-paper text-ink transition-colors duration-150 hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold cursor-pointer"
         >
           <Heart
             className="h-5 w-5"
@@ -126,7 +134,7 @@ export function PatternCard({ pattern }: { pattern: Pattern }) {
       </div>
 
       <div className="flex flex-1 flex-col p-4">
-        <h3 className="text-[17px] font-semibold leading-snug text-ink">
+        <h3 className="line-clamp-2 min-h-[2.85rem] text-[17px] font-semibold leading-snug text-ink">
           <Link
             href={href}
             className="transition-colors duration-150 hover:text-gold-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
@@ -135,20 +143,25 @@ export function PatternCard({ pattern }: { pattern: Pattern }) {
           </Link>
         </h3>
 
-        <p className="mt-1.5 text-[14px] text-muted tabular-nums">
-          {pattern.categoryLabel}, {sizeSummary}
-        </p>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[13px] text-muted tabular-nums">
+          <span>{pattern.formats.join(', ')}</span>
+          {sizeRange && <span>{sizeRange}</span>}
+        </div>
 
         <div className="mt-auto pt-4">
           <div className="flex items-baseline justify-between gap-2 border-t border-line pt-3">
-            <Price amount={pattern.price} isFree={pattern.isFree} />
+            {pattern.isFree || pattern.price === 0 ? (
+              <span className="text-[16px] font-semibold text-gold-text">Free</span>
+            ) : (
+              <Price amount={pattern.price} />
+            )}
             <span className="text-[13px] text-muted">
-              {pattern.hasPrintOption ? 'Brown-sheet print' : 'Digital download'}
+              {pattern.hasPrintOption ? 'Brown\u2011sheet print' : 'Digital download'}
             </span>
           </div>
 
           <Button
-            variant={pattern.isFree ? 'secondary' : 'primary'}
+            variant="secondary"
             size="sm"
             disabled={downloading}
             onClick={handlePrimaryAction}

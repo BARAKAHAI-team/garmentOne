@@ -12,11 +12,12 @@ export function Footer() {
         <div className="grid grid-cols-1 gap-12 md:grid-cols-12">
           {/* Brand column */}
           <div className="md:col-span-5">
-            <div className="inline-flex rounded-[6px] bg-paper px-3 py-1.5">
+            {/* Interim white plate until reversed white/gold SVG wordmark is supplied (see docs/ASSETS.md) */}
+            <div className="inline-flex rounded-[6px] bg-paper px-4 py-3">
               <Logo />
             </div>
-            <p className="mt-5 max-w-[38ch] text-[15px] leading-[1.6] text-on-dark-muted">
-              Graded garment patterns, woven and knit fabric consumption planning, custom drafting jobs and studio apparel.
+            <p className="mt-5 max-w-[40ch] text-[15px] leading-[1.6] text-on-dark-muted">
+              Graded garment patterns, woven and knit consumption costing, custom drafting jobs and studio apparel for pattern makers, merchandisers, tailors and apparel teams.
             </p>
           </div>
 

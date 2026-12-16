@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { Container, Section } from '@/components/layout/Container';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { buttonClasses } from '@/components/ui/Button';
-import { ProductImage } from '@/components/ui/ProductImage';
+import { JournalCover } from '@/components/graphics/JournalCover';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { PostCard } from './PostCard';
 import { ShareArticleButton } from './ShareArticleButton';
@@ -105,17 +105,9 @@ export function DynamicPostDetail({
               <ShareArticleButton title={post.title} />
             </div>
 
-            {post.image && post.image.startsWith('https://') && (
-              <div className="mt-8 overflow-hidden border border-line">
-                <ProductImage
-                  src={post.image}
-                  alt={post.title}
-                  type={post.illustration}
-                  sizes="(max-width: 768px) 100vw, 720px"
-                  priority
-                />
-              </div>
-            )}
+            <div className="mt-8 overflow-hidden border border-line">
+              <JournalCover post={post} priority />
+            </div>
 
             <div className="font-journal-prose mt-8 space-y-6 text-[19px] leading-[1.7] text-ink">
               {post.body.map((block, idx) => {

@@ -3,7 +3,10 @@
 import { useState } from 'react';
 import { Bookmark } from 'lucide-react';
 import { ProductImage } from '@/components/ui/ProductImage';
-import { PatternSheetPreview } from '@/components/graphics/PatternBlockDrawing';
+import {
+  getPatternDrawingKind,
+  PatternBlockDrawing,
+} from '@/components/graphics/PatternBlockDrawing';
 import { Button } from '@/components/ui/Button';
 import { Price } from '@/components/ui/Price';
 import { Notice } from '@/components/ui/Price';
@@ -103,7 +106,7 @@ export function PatternDetailClient({ pattern }: { pattern: Pattern }) {
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
       {/* Gallery column */}
       <div className="lg:col-span-6">
-        <div className="overflow-hidden rounded-[10px] border border-line bg-paper">
+        <div className="overflow-hidden rounded-[10px] border border-line bg-cream">
           {gallery[activeThumb] && gallery[activeThumb]!.startsWith('https://') ? (
             <ProductImage
               src={gallery[activeThumb]}
@@ -114,7 +117,12 @@ export function PatternDetailClient({ pattern }: { pattern: Pattern }) {
               priority
             />
           ) : (
-            <PatternSheetPreview pattern={pattern} className="border-b-0" />
+            <div className="flex aspect-[4/5] w-full items-center justify-center p-10">
+              <PatternBlockDrawing
+                type={getPatternDrawingKind(pattern)}
+                className="h-auto w-[72%] text-ink"
+              />
+            </div>
           )}
         </div>
 

@@ -17,23 +17,33 @@ export function Container({
 export function Section({
   children,
   tone = 'cream',
+  hairline = true,
   className,
   id,
 }: {
   children: React.ReactNode;
   tone?: 'white' | 'cream' | 'ink';
+  hairline?: boolean;
   className?: string;
   id?: string;
 }) {
   const bg =
-    tone === 'white'
-      ? 'bg-paper border-y border-line'
-      : tone === 'ink'
-        ? 'bg-ink text-on-dark'
+    tone === 'ink'
+      ? 'bg-ink text-on-dark'
+      : tone === 'white'
+        ? 'bg-paper'
         : 'bg-cream';
 
   return (
-    <section id={id} className={cn('py-[64px] md:py-[96px] lg:py-[112px]', bg, className)}>
+    <section
+      id={id}
+      className={cn(
+        'py-[var(--section-y)]',
+        hairline && tone !== 'ink' && 'border-t border-line',
+        bg,
+        className
+      )}
+    >
       <Container>{children}</Container>
     </section>
   );

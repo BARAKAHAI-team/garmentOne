@@ -32,7 +32,7 @@ export function buttonClasses({
     primary:
       'bg-gold text-ink hover:bg-gold-hover focus-visible:outline-ink',
     secondary:
-      'bg-paper text-ink border border-line hover:border-ink hover:bg-cream focus-visible:outline-gold',
+      'bg-transparent text-ink border border-ink hover:bg-ink hover:text-paper focus-visible:outline-gold',
     'gold-outline':
       'bg-gold-tint text-gold-text border border-gold-text/30 hover:bg-gold hover:text-ink hover:border-gold focus-visible:outline-gold',
     ghost:
