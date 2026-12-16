@@ -28,6 +28,7 @@
 
   /* Floating layers only (dropdown menu, modal, drawer, toast) */
   --shadow-floating: 0 18px 38px -12px rgba(23, 23, 23, 0.16), 0 4px 12px -2px rgba(23, 23, 23, 0.06);
+  --section-y: clamp(64px, 8vw, 112px);
 }
 
 @theme inline {
@@ -143,30 +144,36 @@
 .font-display-hero {
   font-family: var(--font-archivo), "Arial Narrow", Arial, sans-serif;
   font-weight: 600;
+  font-stretch: 82%;
   font-variation-settings: "wdth" 82;
-  font-size: clamp(3.25rem, 2rem + 5.6vw, 6.75rem);
-  line-height: 0.94;
-  letter-spacing: -0.03em;
+  font-kerning: normal;
+  font-size: clamp(3.25rem, 2rem + 5.4vw, 6.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.022em;
   text-wrap: balance;
 }
 
 .font-heading-section {
   font-family: var(--font-archivo), "Arial Narrow", Arial, sans-serif;
   font-weight: 600;
+  font-stretch: 88%;
   font-variation-settings: "wdth" 88;
+  font-kerning: normal;
   font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
-  line-height: 1.02;
-  letter-spacing: -0.02em;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
 .font-heading-line {
   font-family: var(--font-archivo), "Arial Narrow", Arial, sans-serif;
   font-weight: 600;
+  font-stretch: 86%;
   font-variation-settings: "wdth" 86;
+  font-kerning: normal;
   font-size: clamp(1.625rem, 1.15rem + 1.5vw, 2.35rem);
-  line-height: 1.06;
-  letter-spacing: -0.02em;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
 }
 
 .font-journal-prose {

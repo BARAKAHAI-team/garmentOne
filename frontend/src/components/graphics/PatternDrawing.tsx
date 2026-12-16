@@ -6,52 +6,39 @@ import { cn } from '@/lib/cn';
 
 type LayerId = 'seam' | 'grading' | 'grain';
 
-const LAYER_LABELS: Record<LayerId, string> = {
-  seam: 'Seam allowance 1.0 cm',
-  grading: 'Sizes S to XL',
-  grain: 'Grainline and 6 notches',
-};
-
 export function PatternDrawing() {
   const [seamOn, setSeamOn] = useState(true);
   const [gradingOn, setGradingOn] = useState(false);
-  const [grainOn, setGrainOn] = useState(false);
-  const [lastInteracted, setLastInteracted] = useState<LayerId>('seam');
+  const [grainOn, setGrainOn] = useState(true);
 
   const toggleLayer = (id: LayerId) => {
-    setLastInteracted(id);
     if (id === 'seam') setSeamOn((v) => !v);
     if (id === 'grading') setGradingOn((v) => !v);
     if (id === 'grain') setGrainOn((v) => !v);
   };
 
-  const activeCaption = (() => {
-    if (lastInteracted === 'seam') {
-      return seamOn ? LAYER_LABELS.seam : 'Seam allowance hidden';
-    }
-    if (lastInteracted === 'grading') {
-      return gradingOn ? LAYER_LABELS.grading : 'Size M base block only';
-    }
-    return grainOn ? LAYER_LABELS.grain : 'Grainline and notches hidden';
-  })();
+  const activeLabels: string[] = [];
+  if (seamOn) activeLabels.push('1.0 cm seam');
+  if (grainOn) activeLabels.push('grain and 6 notches');
+  if (gradingOn) activeLabels.push('S to XL nest');
+  const activeCaption =
+    activeLabels.length > 0 ? activeLabels.join(', ') : 'Base cutting block';
 
   return (
-    <div className="relative">
-      {/* Drawing canvas: unboxed, bleeds right on wide viewports */}
+    <div className="flex h-full flex-col justify-between">
+      {/* Drawing canvas: anchored left to column edge, scales up to 640px and bleeds right */}
       <div
         role="img"
-        aria-label="Drafted shirt front pattern block F04 showing cutting line, 1.0 cm seam allowance, graded size nest from S to XL, grainline arrow, six balance notches, and 10 cm scale bar"
-        className="w-full"
+        aria-label="Drafted shirt front pattern block F04 showing cutting line, 1.0 cm seam allowance, graded size nest from S to XL, grainline arrow, six balance notches, 10 cm scale bar, and 58-inch 145 GSM fabric note"
+        className="relative w-full lg:-mr-14 xl:-mr-28"
       >
         <svg
-          viewBox={PATTERN_F04.viewBox}
-          className="block h-auto w-full overflow-visible"
+          viewBox="112 24 448 476"
+          preserveAspectRatio="xMinYMid meet"
+          className="block h-auto max-h-[min(72svh,640px)] w-full overflow-visible"
         >
-          {/* Layer 1: Graded size nest (S, M, L, XL from grade vectors) */}
-          <g
-            className="transition-opacity duration-200"
-            opacity={gradingOn ? 1 : 0}
-          >
+          {/* Layer 1: Graded size nest (S, M, L, XL from per-point grade vectors) */}
+          <g className="transition-opacity duration-200" opacity={gradingOn ? 1 : 0}>
             {PATTERN_F04.gradedOutlines.map((grade) => (
               <g key={grade.size}>
                 <path
@@ -138,11 +125,7 @@ export function PatternDrawing() {
           />
 
           {/* Layer 3: Grainline arrow & 6 triangular notches */}
-          <g
-            className="transition-opacity duration-200"
-            opacity={grainOn ? 1 : 0}
-          >
-            {/* Double-headed vertical grainline */}
+          <g className="transition-opacity duration-200" opacity={grainOn ? 1 : 0}>
             <g stroke="var(--text-on-dark)" strokeWidth="1.25" fill="none">
               <line
                 x1={PATTERN_F04.grainline.x}
@@ -161,17 +144,16 @@ export function PatternDrawing() {
               />
             </g>
             <text
-              x={PATTERN_F04.grainline.x - 8}
+              x={PATTERN_F04.grainline.x - 9}
               y={(PATTERN_F04.grainline.y1 + PATTERN_F04.grainline.y2) / 2}
               fill="var(--text-on-dark-muted)"
               fontSize="13"
               textAnchor="middle"
-              transform={`rotate(-90 ${PATTERN_F04.grainline.x - 8} ${(PATTERN_F04.grainline.y1 + PATTERN_F04.grainline.y2) / 2})`}
+              transform={`rotate(-90 ${PATTERN_F04.grainline.x - 9} ${(PATTERN_F04.grainline.y1 + PATTERN_F04.grainline.y2) / 2})`}
             >
               Grainline
             </text>
 
-            {/* Six matching pattern notches */}
             {PATTERN_F04.notches.map((notch) => (
               <path
                 key={notch.label}
@@ -184,7 +166,7 @@ export function PatternDrawing() {
             ))}
           </g>
 
-          {/* Direct piece annotations (sentence case, plain text on drawing) */}
+          {/* Direct piece annotations */}
           <text x="172" y="340" fill="var(--text-on-dark)" fontSize="13" fontWeight="500">
             Shirt front, F04
           </text>
@@ -192,12 +174,12 @@ export function PatternDrawing() {
             Cut 2 on fold
           </text>
 
-          {/* 10 cm scale bar */}
-          <g transform={`translate(${PATTERN_F04.scaleBar.x}, ${PATTERN_F04.scaleBar.y})`}>
+          {/* 10 cm scale bar + fabric width annotation inside the drawing */}
+          <g transform="translate(130, 480)">
             <line
               x1="0"
               y1="0"
-              x2={PATTERN_F04.scaleBar.width}
+              x2="100"
               y2="0"
               stroke="var(--text-on-dark-muted)"
               strokeWidth="1.25"
@@ -213,31 +195,43 @@ export function PatternDrawing() {
               vectorEffect="non-scaling-stroke"
             />
             <line
-              x1={PATTERN_F04.scaleBar.width}
+              x1="100"
               y1="-5"
-              x2={PATTERN_F04.scaleBar.width}
+              x2="100"
               y2="5"
               stroke="var(--text-on-dark-muted)"
               strokeWidth="1.25"
               vectorEffect="non-scaling-stroke"
             />
             <text
-              x={PATTERN_F04.scaleBar.width / 2}
-              y="18"
+              x="114"
+              y="4"
               fill="var(--text-on-dark-muted)"
               fontSize="12"
-              textAnchor="middle"
               className="tabular-nums"
             >
               10 cm
+            </text>
+            <text
+              x="174"
+              y="4"
+              fill="var(--text-on-dark-subtle)"
+              fontSize="12"
+              className="tabular-nums"
+            >
+              58-inch width, 145 GSM
             </text>
           </g>
         </svg>
       </div>
 
-      {/* Interactive layer toggles (replaces dead pills) */}
-      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="inline-flex flex-wrap gap-1.5" role="group" aria-label="Pattern drawing layers">
+      {/* Interactive toggles directly below drawing (24px gap), aligned to left column edge, live caption on same row */}
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div
+          className="inline-flex flex-wrap gap-1.5"
+          role="group"
+          aria-label="Pattern drawing layers"
+        >
           {(
             [
               { id: 'seam', label: 'Seam allowance', pressed: seamOn },
@@ -262,14 +256,10 @@ export function PatternDrawing() {
           ))}
         </div>
 
-        <p className="text-[13px] text-on-dark-muted tabular-nums">
-          58-inch width, 145 GSM
+        <p aria-live="polite" className="text-[13px] text-on-dark-muted tabular-nums">
+          {activeCaption}
         </p>
       </div>
-
-      <p aria-live="polite" className="mt-2 text-[13px] text-on-dark-subtle tabular-nums">
-        {activeCaption}
-      </p>
     </div>
   );
 }

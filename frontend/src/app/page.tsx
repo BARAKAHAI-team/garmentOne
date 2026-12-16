@@ -72,9 +72,9 @@ const JOB_STEPS = [
 ];
 
 const HERO_SPECS = [
-  { label: 'Files', value: 'A0 and A4 PDF, AI, CDR, XLSX' },
+  { label: 'Files', value: 'A0/A4 PDF, AI, CDR, XLSX' },
   { label: 'Print', value: 'Optional 90 GSM brown\u2011sheet' },
-  { label: 'Costing', value: 'Woven and knit consumption' },
+  { label: 'Costing', value: 'Woven and knit costing' },
 ];
 
 export default async function HomePage() {
@@ -91,7 +91,7 @@ export default async function HomePage() {
   return (
     <>
       {/* 1. The Cutting Table Hero */}
-      <section className="relative flex min-h-[min(88svh,860px)] items-center overflow-x-clip bg-ink py-[64px] text-on-dark md:py-[72px]">
+      <section className="relative overflow-x-clip bg-ink pt-[56px] pb-[64px] text-on-dark md:pt-[96px] md:pb-[72px]">
         {/* Cutting-mat grid strictly behind the right drawing column */}
         <div
           aria-hidden="true"
@@ -99,37 +99,39 @@ export default async function HomePage() {
         />
 
         <Container className="relative">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-8">
-            <div className="lg:col-span-6">
-              <h1 className="font-display-hero text-on-dark">
-                <span className="animate-g1-hero-line-1 block">From pattern</span>
-                <span className="animate-g1-hero-line-2 block">to production.</span>
-              </h1>
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-stretch lg:gap-6">
+            <div className="flex flex-col justify-between lg:col-span-6">
+              <div>
+                <h1 className="font-display-hero text-on-dark">
+                  <span className="animate-g1-hero-line-1 block">From pattern</span>
+                  <span className="animate-g1-hero-line-2 block">to production.</span>
+                </h1>
 
-              <p className="mt-6 max-w-[52ch] text-[19px] leading-[1.5] text-on-dark-muted">
-                Ready-to-cut blocks, woven and knit consumption costing, custom grading and studio apparel in one workspace.
-              </p>
+                <p className="mt-6 max-w-[52ch] text-[19px] leading-[1.5] text-on-dark-muted">
+                  Ready-to-cut blocks, woven and knit consumption costing, custom grading and studio apparel in one workspace.
+                </p>
 
-              <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-7">
-                <Link
-                  href="/patterns"
-                  className={buttonClasses({
-                    variant: 'primary',
-                    size: 'lg',
-                    className: 'w-full sm:w-auto',
-                  })}
-                >
-                  Explore patterns
-                </Link>
-                <Link
-                  href="/jobs/new"
-                  className="inline-flex min-h-[44px] items-center text-[16px] font-medium text-on-dark underline decoration-on-dark/50 underline-offset-[6px] transition-colors duration-150 hover:decoration-gold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
-                >
-                  Submit a job order
-                </Link>
+                <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-7">
+                  <Link
+                    href="/patterns"
+                    className={buttonClasses({
+                      variant: 'primary',
+                      size: 'lg',
+                      className: 'w-full sm:w-auto',
+                    })}
+                  >
+                    Explore patterns
+                  </Link>
+                  <Link
+                    href="/jobs/new"
+                    className="inline-flex min-h-[44px] items-center text-[16px] font-medium text-on-dark underline decoration-on-dark/50 underline-offset-[6px] transition-colors duration-150 hover:decoration-gold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
+                  >
+                    Submit a job order
+                  </Link>
+                </div>
               </div>
 
-              <dl className="mt-14 grid grid-cols-1 gap-5 border-t border-on-dark-line pt-6 sm:grid-cols-3 sm:gap-6">
+              <dl className="mt-12 grid grid-cols-1 gap-5 border-t border-on-dark-line pt-6 sm:grid-cols-3 sm:gap-6 lg:mt-16">
                 {HERO_SPECS.map((spec) => (
                   <div key={spec.label}>
                     <dt className="text-[13px] text-on-dark-muted">{spec.label}</dt>
@@ -141,8 +143,8 @@ export default async function HomePage() {
               </dl>
             </div>
 
-            {/* Drawing bleeds right past container edge on wide viewports */}
-            <div className="lg:col-span-6 lg:-mr-10 xl:-mr-20">
+            {/* Drawing fills right column height and bleeds right past viewport edge */}
+            <div className="lg:col-span-6">
               <PatternDrawing />
             </div>
           </div>
