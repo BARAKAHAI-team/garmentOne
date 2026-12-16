@@ -1,0 +1,1068 @@
+{
+  "schema_version": 1,
+  "garment": {
+    "slug": "shirt",
+    "name": "Shirt",
+    "version": 1,
+    "source_file": "CONSUMPTION_FORMAT.xlsx"
+  },
+  "units": {
+    "measurements": "cm",
+    "fabric_width": "inch",
+    "result": "cm"
+  },
+  "sections": [
+    {
+      "key": "fabric",
+      "label": "Fabric"
+    },
+    {
+      "key": "body",
+      "label": "Body"
+    },
+    {
+      "key": "sleeve",
+      "label": "Sleeve and cuff"
+    },
+    {
+      "key": "collar",
+      "label": "Collar and band"
+    },
+    {
+      "key": "front",
+      "label": "Front placket"
+    },
+    {
+      "key": "pocket",
+      "label": "Pocket and flap"
+    },
+    {
+      "key": "extras",
+      "label": "Other parts"
+    }
+  ],
+  "fields": [
+    {
+      "key": "main_width_in",
+      "label": "Fabric width",
+      "section": "fabric",
+      "type": "number",
+      "unit": "inch",
+      "required": true,
+      "sample": 56,
+      "default": 56,
+      "soft_min": 36,
+      "soft_max": 72,
+      "source": "ENTRY!E4"
+    },
+    {
+      "key": "shrink_len",
+      "label": "Shrinkage, length",
+      "section": "fabric",
+      "type": "number",
+      "unit": "%",
+      "required": true,
+      "sample": 5,
+      "default": 5,
+      "soft_min": 0,
+      "soft_max": 15,
+      "source": "ENTRY!F4"
+    },
+    {
+      "key": "shrink_wid",
+      "label": "Shrinkage, width",
+      "section": "fabric",
+      "type": "number",
+      "unit": "%",
+      "required": true,
+      "sample": 5,
+      "default": 5,
+      "soft_min": 0,
+      "soft_max": 15,
+      "source": "ENTRY!G4"
+    },
+    {
+      "key": "main_print_margin",
+      "label": "Printing margin",
+      "section": "fabric",
+      "type": "number",
+      "unit": "cm",
+      "required": false,
+      "sample": 0,
+      "default": 0,
+      "source": "ENTRY!C32"
+    },
+    {
+      "key": "main_embroidery_margin",
+      "label": "Embroidery margin",
+      "section": "fabric",
+      "type": "number",
+      "unit": "cm",
+      "required": false,
+      "sample": 0,
+      "default": 0,
+      "source": "ENTRY!C33"
+    },
+    {
+      "key": "hps_length",
+      "label": "HPS length",
+      "section": "body",
+      "type": "number",
+      "unit": "cm",
+      "required": true,
+      "sample": 81,
+      "allowance_cm": 5,
+      "soft_min": 55,
+      "soft_max": 110,
+      "help": "High point shoulder to hem.",
+      "source": "ENTRY!C5; allowance FORMULA!F12"
+    },
+    {
+      "key": "half_chest",
+      "label": "Half chest",
+      "section": "body",
+      "type": "number",
+      "unit": "cm",
+      "required": true,
+      "sample": 60.5,
+      "allowance_cm": 3.5,
+      "soft_min": 35,
+      "soft_max": 80,
+      "source": "ENTRY!C6; FORMULA!F13"
+    },
+    {
+      "key": "back_yoke",
+      "label": "Back yoke height",
+      "section": "body",
+      "type": "number",
+      "unit": "cm",
+      "required": true,
+      "sample": 11,
+      "allowance_cm": 7,
+      "soft_min": 5,
+      "soft_max": 20,
+      "source": "ENTRY!C10; FORMULA!F17"
+    },
+    {
+      "key": "has_back_pleat",
+      "label": "Back pleat",
+      "section": "body",
+      "type": "toggle",
+      "unit": null,
+      "required": false,
+      "default": 1,
+      "sample": 1,
+      "source": "New toggle. Sheet always counts the pleat (FORMULA!H28)"
+    },
+    {
+      "key": "pleat_depth",
+      "label": "Pleat depth",
+      "section": "body",
+      "type": "number",
+      "unit": "cm",
+      "required": true,
+      "sample": 3,
+      "allowance_cm": 10,
+      "soft_min": 0,
+      "soft_max": 8,
+      "visible_if": "has_back_pleat == 1",
+      "source": "ENTRY!C21; FORMULA!F28"
+    },
+    {
+      "key": "sleeve_length",
+      "label": "Sleeve length",
+      "section": "sleeve",
+      "type": "number",
+      "unit": "cm",
+      "required": true,
+      "sample": 67,
+      "allowance_cm": 5,
+      "soft_min": 40,
+      "soft_max": 90,
+      "source": "ENTRY!C7; FORMULA!F14"
+    },
+    {
+      "key": "half_bicep",
+      "label": "Half bicep",
+      "section": "sleeve",
+      "type": "number",
+      "unit": "cm",
+      "required": true,
+      "sample": 23,
+      "allowance_cm": 2,
+      "soft_min": 15,
+      "soft_max": 40,
+      "source": "ENTRY!C8; FORMULA!F15"
+    },
+    {
+      "key": "cuff_height",
+      "label": "Cuff height",
+      "section": "sleeve",
+      "type": "number",
+      "unit": "cm",
+      "required": true,
+      "sample": 6,
+      "allowance_cm": 2,
+      "soft_min": 3,
+      "soft_max": 10,
+      "source": "ENTRY!C9; FORMULA!F16"
+    },
+    {
+      "key": "sleeve_placket_length",
+      "label": "Sleeve placket length",
+      "section": "sleeve",
+      "type": "number",
+      "unit": "cm",
+      "required": true,
+      "sample": 14.5,
+      "allowance_cm": 3,
+      "soft_min": 8,
+      "soft_max": 20,
+      "source": "ENTRY!C18; FORMULA!F25"
+    },
+    {
+      "key": "sleeve_placket_width",
+      "label": "Sleeve placket width",
+      "section": "sleeve",
+      "type": "number",
+      "unit": "cm",
+      "required": true,
+      "sample": 2.5,
+      "allowance_cm": 12,
+      "soft_min": 1,
+      "soft_max": 6,
+      "source": "ENTRY!C19; FORMULA!F26"
+    },
+    {
+      "key": "sleeve_inner_placket_width",
+      "label": "Sleeve inner placket width",
+      "section": "sleeve",
+      "type": "number",
+      "unit": "cm",
+      "required": true,
+      "sample": 1.5,
+      "allowance_cm": 3,
+      "soft_min": 0.5,
+      "soft_max": 4,
+      "source": "ENTRY!C20; FORMULA!F27"
+    },
+    {
+      "key": "collar_length",
+      "label": "Collar length",
+      "section": "collar",
+      "type": "number",
+      "unit": "cm",
+      "required": true,
+      "sample": 44.5,
+      "allowance_cm": 2.5,
+      "soft_min": 30,
+      "soft_max": 60,
+      "source": "ENTRY!C14; FORMULA!F21"
+    },
+    {
+      "key": "collar_width",
+      "label": "Collar width",
+      "section": "collar",
+      "type": "number",
+      "unit": "cm",
+      "required": true,
+      "sample": 5.8,
+      "allowance_cm": 2.5,
+      "soft_min": 3,
+      "soft_max": 9,
+      "source": "ENTRY!C15; FORMULA!F22"
+    },
+    {
+      "key": "collar_band_width",
+      "label": "Collar band width",
+      "section": "collar",
+      "type": "number",
+      "unit": "cm",
+      "required": true,
+      "sample": 3,
+      "allowance_cm": 2.5,
+      "soft_min": 2,
+      "soft_max": 6,
+      "source": "ENTRY!C16; FORMULA!F23"
+    },
+    {
+      "key": "has_neck_piping",
+      "label": "Neck piping",
+      "section": "collar",
+      "type": "toggle",
+      "unit": null,
+      "required": false,
+      "default": 0,
+      "sample": 1,
+      "source": "New toggle. Sheet always counts piping (FORMULA!H32)"
+    },
+    {
+      "key": "neck_piping",
+      "label": "Neck piping width",
+      "section": "collar",
+      "type": "number",
+      "unit": "cm",
+      "required": true,
+      "sample": 0,
+      "allowance_cm": 3.5,
+      "soft_min": 0,
+      "soft_max": 3,
+      "visible_if": "has_neck_piping == 1",
+      "source": "ENTRY!C25; FORMULA!F32"
+    },
+    {
+      "key": "front_placket",
+      "label": "Front placket width",
+      "section": "front",
+      "type": "number",
+      "unit": "cm",
+      "required": true,
+      "sample": 3,
+      "allowance_cm": 4,
+      "soft_min": 2,
+      "soft_max": 6,
+      "source": "ENTRY!C17; FORMULA!F24"
+    },
+    {
+      "key": "pocket_qty",
+      "label": "Number of pockets",
+      "section": "pocket",
+      "type": "integer",
+      "unit": "pcs",
+      "required": false,
+      "default": 0,
+      "sample": 1,
+      "soft_min": 0,
+      "soft_max": 4,
+      "source": "ENTRY!D11"
+    },
+    {
+      "key": "pocket_length",
+      "label": "Pocket length",
+      "section": "pocket",
+      "type": "number",
+      "unit": "cm",
+      "required": true,
+      "sample": 0,
+      "allowance_cm": 8,
+      "soft_min": 8,
+      "soft_max": 20,
+      "visible_if": "pocket_qty > 0",
+      "source": "ENTRY!C11; FORMULA!F18"
+    },
+    {
+      "key": "pocket_width",
+      "label": "Pocket width",
+      "section": "pocket",
+      "type": "number",
+      "unit": "cm",
+      "required": true,
+      "sample": 0,
+      "allowance_cm": 2.5,
+      "soft_min": 8,
+      "soft_max": 18,
+      "visible_if": "OR(pocket_qty > 0, has_pocket_patch == 1)",
+      "source": "ENTRY!C12; FORMULA!F19. Also used by pocket patch"
+    },
+    {
+      "key": "flap_qty",
+      "label": "Number of flaps",
+      "section": "pocket",
+      "type": "integer",
+      "unit": "pcs",
+      "required": false,
+      "default": 0,
+      "sample": 1,
+      "soft_min": 0,
+      "soft_max": 4,
+      "source": "ENTRY!D13"
+    },
+    {
+      "key": "flap_height",
+      "label": "Flap height",
+      "section": "pocket",
+      "type": "number",
+      "unit": "cm",
+      "required": true,
+      "sample": 0,
+      "allowance_cm": 2,
+      "soft_min": 3,
+      "soft_max": 8,
+      "visible_if": "flap_qty > 0",
+      "source": "ENTRY!C13; FORMULA!F20"
+    },
+    {
+      "key": "has_pocket_patch",
+      "label": "Pocket patch",
+      "section": "pocket",
+      "type": "toggle",
+      "unit": null,
+      "required": false,
+      "default": 0,
+      "sample": 1,
+      "source": "New toggle. Sheet always counts the patch (FORMULA!H31)"
+    },
+    {
+      "key": "pocket_patch_height",
+      "label": "Pocket patch height",
+      "section": "pocket",
+      "type": "number",
+      "unit": "cm",
+      "required": true,
+      "sample": 0,
+      "allowance_cm": 3,
+      "soft_min": 0,
+      "soft_max": 8,
+      "visible_if": "has_pocket_patch == 1",
+      "source": "ENTRY!C24; FORMULA!F31"
+    },
+    {
+      "key": "has_side_gusset",
+      "label": "Side gusset",
+      "section": "extras",
+      "type": "toggle",
+      "unit": null,
+      "required": false,
+      "default": 0,
+      "sample": 1,
+      "source": "New toggle. Sheet always counts the gusset (FORMULA!H29)"
+    },
+    {
+      "key": "gusset_length",
+      "label": "Gusset length",
+      "section": "extras",
+      "type": "number",
+      "unit": "cm",
+      "required": true,
+      "sample": 0,
+      "allowance_cm": 5,
+      "soft_min": 0,
+      "soft_max": 12,
+      "visible_if": "has_side_gusset == 1",
+      "source": "ENTRY!C22; FORMULA!F29"
+    },
+    {
+      "key": "gusset_width",
+      "label": "Gusset width",
+      "section": "extras",
+      "type": "number",
+      "unit": "cm",
+      "required": true,
+      "sample": 0,
+      "allowance_cm": 4,
+      "soft_min": 0,
+      "soft_max": 8,
+      "visible_if": "has_side_gusset == 1",
+      "source": "ENTRY!C23; FORMULA!F30"
+    },
+    {
+      "key": "contrast_1_width_in",
+      "label": "Contrast fabric 1 width",
+      "section": "fabric",
+      "type": "number",
+      "unit": "inch",
+      "required": true,
+      "sample": 56,
+      "default": 56,
+      "soft_min": 36,
+      "soft_max": 72,
+      "visible_when_fabric_used": "contrast_1",
+      "source": "ENTRY!E35"
+    },
+    {
+      "key": "contrast_1_print_margin",
+      "label": "Contrast fabric 1 printing margin",
+      "section": "fabric",
+      "type": "number",
+      "unit": "cm",
+      "required": false,
+      "sample": 0,
+      "default": 0,
+      "visible_when_fabric_used": "contrast_1",
+      "source": "ENTRY!C57"
+    },
+    {
+      "key": "contrast_1_embroidery_margin",
+      "label": "Contrast fabric 1 embroidery margin",
+      "section": "fabric",
+      "type": "number",
+      "unit": "cm",
+      "required": false,
+      "sample": 0,
+      "default": 0,
+      "visible_when_fabric_used": "contrast_1",
+      "source": "ENTRY!C58"
+    },
+    {
+      "key": "contrast_2_width_in",
+      "label": "Contrast fabric 2 width",
+      "section": "fabric",
+      "type": "number",
+      "unit": "inch",
+      "required": true,
+      "sample": 56,
+      "default": 56,
+      "soft_min": 36,
+      "soft_max": 72,
+      "visible_when_fabric_used": "contrast_2",
+      "source": "ENTRY!E60"
+    },
+    {
+      "key": "contrast_2_print_margin",
+      "label": "Contrast fabric 2 printing margin",
+      "section": "fabric",
+      "type": "number",
+      "unit": "cm",
+      "required": false,
+      "sample": 0,
+      "default": 0,
+      "visible_when_fabric_used": "contrast_2",
+      "source": "ENTRY!C81"
+    },
+    {
+      "key": "contrast_2_embroidery_margin",
+      "label": "Contrast fabric 2 embroidery margin",
+      "section": "fabric",
+      "type": "number",
+      "unit": "cm",
+      "required": false,
+      "sample": 0,
+      "default": 0,
+      "visible_when_fabric_used": "contrast_2",
+      "source": "ENTRY!C82"
+    },
+    {
+      "key": "bias_width_in",
+      "label": "Bias trim width",
+      "section": "fabric",
+      "type": "number",
+      "unit": "inch",
+      "required": true,
+      "sample": 56,
+      "default": 56,
+      "soft_min": 36,
+      "soft_max": 72,
+      "visible_when_fabric_used": "bias",
+      "source": "ENTRY!E84"
+    },
+    {
+      "key": "bias_print_margin",
+      "label": "Bias trim printing margin",
+      "section": "fabric",
+      "type": "number",
+      "unit": "cm",
+      "required": false,
+      "sample": 0,
+      "default": 0,
+      "visible_when_fabric_used": "bias",
+      "source": "ENTRY!C107"
+    },
+    {
+      "key": "bias_embroidery_margin",
+      "label": "Bias trim embroidery margin",
+      "section": "fabric",
+      "type": "number",
+      "unit": "cm",
+      "required": false,
+      "sample": 0,
+      "default": 0,
+      "visible_when_fabric_used": "bias",
+      "source": "ENTRY!C108"
+    }
+  ],
+  "constants": {
+    "cm_per_inch": {
+      "value": 2.54,
+      "label": "Centimetres per inch"
+    },
+    "cuff_length": {
+      "value": 25,
+      "label": "Cuff length (fixed)",
+      "source": "FORMULA!H16 (25)"
+    },
+    "yoke_chest_deduction": {
+      "value": 4,
+      "label": "Yoke: deduction from cut half chest",
+      "source": "FORMULA!H17 (4)"
+    },
+    "flap_width_extra": {
+      "value": 0.5,
+      "label": "Flap: extra over pocket width",
+      "source": "FORMULA!H20 (0.5)"
+    },
+    "band_extension": {
+      "value": 5,
+      "label": "Band: extension over collar length",
+      "source": "FORMULA!H23 (5)"
+    },
+    "placket_deduction": {
+      "value": 7,
+      "label": "Front placket: deduction from cut HPS",
+      "source": "FORMULA!H24 (7)"
+    },
+    "pleat_length": {
+      "value": 15,
+      "label": "Pleat length (fixed)",
+      "source": "FORMULA!H28 (15)"
+    },
+    "piping_extra": {
+      "value": 10,
+      "label": "Neck piping: extra over collar length",
+      "source": "FORMULA!H32 (10)"
+    }
+  },
+  "terms": [
+    {
+      "key": "shrink_factor",
+      "label": "Shrinkage factor",
+      "expr": "(shrink_len + shrink_wid) / 100",
+      "unit": "ratio",
+      "source": "FORMULA!K5 (ENTRY!F4 + ENTRY!G4)",
+      "public": false
+    },
+    {
+      "key": "body_area",
+      "label": "Body, front and back",
+      "unit": "cm²",
+      "expr": "hps_length_cut * half_chest_cut * 2",
+      "source": "FORMULA!H12",
+      "public": true
+    },
+    {
+      "key": "sleeve_area",
+      "label": "Sleeves",
+      "unit": "cm²",
+      "expr": "(sleeve_length_cut - cuff_height) * (half_bicep_cut * 2) * 2",
+      "source": "FORMULA!H14 (uses entered cuff height, not cut cuff height)",
+      "public": true
+    },
+    {
+      "key": "cuff_area",
+      "label": "Cuffs",
+      "unit": "cm²",
+      "expr": "cuff_height_cut * cuff_length * 4",
+      "source": "FORMULA!H16",
+      "public": true
+    },
+    {
+      "key": "yoke_area",
+      "label": "Back yoke",
+      "unit": "cm²",
+      "expr": "(half_chest_cut - yoke_chest_deduction) * back_yoke_cut",
+      "source": "FORMULA!H17",
+      "public": true
+    },
+    {
+      "key": "pocket_area",
+      "label": "Pockets",
+      "unit": "cm²",
+      "expr": "pocket_length_cut * pocket_width_cut * pocket_qty",
+      "source": "FORMULA!H18",
+      "public": true
+    },
+    {
+      "key": "flap_area",
+      "label": "Pocket flaps",
+      "unit": "cm²",
+      "expr": "(pocket_width_cut + flap_width_extra) * flap_height_cut * 2 * flap_qty",
+      "source": "FORMULA!H20",
+      "public": true
+    },
+    {
+      "key": "collar_area",
+      "label": "Collar",
+      "unit": "cm²",
+      "expr": "collar_length_cut * collar_width_cut * 2",
+      "source": "FORMULA!H21",
+      "public": true
+    },
+    {
+      "key": "band_area",
+      "label": "Collar band",
+      "unit": "cm²",
+      "expr": "(collar_length_cut + band_extension) * collar_band_width_cut * 2",
+      "source": "FORMULA!H23",
+      "public": true
+    },
+    {
+      "key": "front_placket_area",
+      "label": "Front placket",
+      "unit": "cm²",
+      "expr": "(hps_length_cut - placket_deduction) * front_placket_cut * 2",
+      "source": "FORMULA!H24",
+      "public": true
+    },
+    {
+      "key": "sleeve_placket_area",
+      "label": "Sleeve plackets",
+      "unit": "cm²",
+      "expr": "sleeve_placket_length_cut * sleeve_placket_width_cut * 2",
+      "source": "FORMULA!H25",
+      "public": true
+    },
+    {
+      "key": "sleeve_inner_placket_area",
+      "label": "Sleeve inner plackets",
+      "unit": "cm²",
+      "expr": "sleeve_inner_placket_width_cut * sleeve_placket_length_cut * 2",
+      "source": "FORMULA!H27",
+      "public": true
+    },
+    {
+      "key": "pleat_area",
+      "label": "Back pleat",
+      "unit": "cm²",
+      "expr": "has_back_pleat * pleat_depth_cut * pleat_length",
+      "source": "FORMULA!H28",
+      "public": true
+    },
+    {
+      "key": "gusset_area",
+      "label": "Side gussets",
+      "unit": "cm²",
+      "expr": "has_side_gusset * gusset_length_cut * gusset_width_cut * 2",
+      "source": "FORMULA!H29",
+      "public": true
+    },
+    {
+      "key": "pocket_patch_area",
+      "label": "Pocket patches",
+      "unit": "cm²",
+      "expr": "has_pocket_patch * pocket_patch_height_cut * pocket_width_cut * 2",
+      "source": "FORMULA!H31 (depends on pocket width)",
+      "public": true
+    },
+    {
+      "key": "neck_piping_area",
+      "label": "Neck piping",
+      "unit": "cm²",
+      "expr": "has_neck_piping * neck_piping_cut * (collar_length_cut + piping_extra)",
+      "source": "FORMULA!H32",
+      "public": true
+    }
+  ],
+  "components": [
+    {
+      "key": "body",
+      "label": "Body",
+      "area": "body_area",
+      "assignable": false,
+      "pieces": [
+        {
+          "key": "whole",
+          "label": "Body",
+          "share": 1.0
+        }
+      ]
+    },
+    {
+      "key": "sleeves",
+      "label": "Sleeves",
+      "area": "sleeve_area",
+      "assignable": false,
+      "pieces": [
+        {
+          "key": "whole",
+          "label": "Sleeves",
+          "share": 1.0
+        }
+      ]
+    },
+    {
+      "key": "cuff",
+      "label": "Cuffs",
+      "area": "cuff_area",
+      "assignable": true,
+      "pieces": [
+        {
+          "key": "top",
+          "label": "Top cuff",
+          "share": 0.5
+        },
+        {
+          "key": "inner",
+          "label": "Inner cuff",
+          "share": 0.5
+        }
+      ]
+    },
+    {
+      "key": "back_yoke",
+      "label": "Back yoke",
+      "area": "yoke_area",
+      "assignable": true,
+      "pieces": [
+        {
+          "key": "top",
+          "label": "Top back yoke",
+          "share": 0.5
+        },
+        {
+          "key": "inner",
+          "label": "Inner back yoke",
+          "share": 0.5
+        }
+      ]
+    },
+    {
+      "key": "pocket",
+      "label": "Pocket",
+      "area": "pocket_area",
+      "assignable": true,
+      "pieces": [
+        {
+          "key": "whole",
+          "label": "Pocket",
+          "share": 1.0
+        }
+      ]
+    },
+    {
+      "key": "pocket_flap",
+      "label": "Pocket flap",
+      "area": "flap_area",
+      "assignable": true,
+      "pieces": [
+        {
+          "key": "whole",
+          "label": "Pocket flap",
+          "share": 1.0
+        }
+      ]
+    },
+    {
+      "key": "pocket_patch",
+      "label": "Pocket patch",
+      "area": "pocket_patch_area",
+      "assignable": true,
+      "pieces": [
+        {
+          "key": "whole",
+          "label": "Pocket patch",
+          "share": 1.0
+        }
+      ]
+    },
+    {
+      "key": "collar",
+      "label": "Collar",
+      "area": "collar_area",
+      "assignable": true,
+      "pieces": [
+        {
+          "key": "top",
+          "label": "Top collar",
+          "share": 0.5
+        },
+        {
+          "key": "inner",
+          "label": "Inner collar",
+          "share": 0.5
+        }
+      ]
+    },
+    {
+      "key": "collar_band",
+      "label": "Collar band",
+      "area": "band_area",
+      "assignable": true,
+      "pieces": [
+        {
+          "key": "top",
+          "label": "Top band",
+          "share": 0.5
+        },
+        {
+          "key": "inner",
+          "label": "Inner band",
+          "share": 0.5
+        }
+      ]
+    },
+    {
+      "key": "front_placket",
+      "label": "Front placket",
+      "area": "front_placket_area",
+      "assignable": true,
+      "pieces": [
+        {
+          "key": "top",
+          "label": "Top placket",
+          "share": 0.5
+        },
+        {
+          "key": "inner",
+          "label": "Inner placket",
+          "share": 0.5
+        }
+      ]
+    },
+    {
+      "key": "sleeve_placket",
+      "label": "Sleeve placket",
+      "area": "sleeve_placket_area",
+      "assignable": true,
+      "pieces": [
+        {
+          "key": "top",
+          "label": "Sleeve top placket",
+          "share": 0.5
+        },
+        {
+          "key": "inner",
+          "label": "Sleeve under placket",
+          "share": 0.5
+        }
+      ]
+    },
+    {
+      "key": "sleeve_inner_placket",
+      "label": "Sleeve inner placket",
+      "area": "sleeve_inner_placket_area",
+      "assignable": false,
+      "pieces": [
+        {
+          "key": "whole",
+          "label": "Sleeve inner placket",
+          "share": 1.0
+        }
+      ]
+    },
+    {
+      "key": "pleat",
+      "label": "Back pleat",
+      "area": "pleat_area",
+      "assignable": false,
+      "pieces": [
+        {
+          "key": "whole",
+          "label": "Back pleat",
+          "share": 1.0
+        }
+      ]
+    },
+    {
+      "key": "side_gusset",
+      "label": "Side gusset",
+      "area": "gusset_area",
+      "assignable": true,
+      "pieces": [
+        {
+          "key": "whole",
+          "label": "Side gusset",
+          "share": 1.0
+        }
+      ]
+    },
+    {
+      "key": "neck_piping",
+      "label": "Neck piping",
+      "area": "neck_piping_area",
+      "assignable": true,
+      "pieces": [
+        {
+          "key": "whole",
+          "label": "Neck piping",
+          "share": 1.0
+        }
+      ]
+    }
+  ],
+  "fabrics": [
+    {
+      "key": "main",
+      "label": "Main fabric",
+      "width_field": "main_width_in",
+      "print_margin_field": "main_print_margin",
+      "embroidery_margin_field": "main_embroidery_margin",
+      "buffer_pct": 3,
+      "extra_length_cm": 0,
+      "extra_buffer_cm": 0,
+      "source": "FORMULA!H5 (3%), G38, I5"
+    },
+    {
+      "key": "contrast_1",
+      "label": "Contrast fabric 1",
+      "width_field": "contrast_1_width_in",
+      "print_margin_field": "contrast_1_print_margin",
+      "embroidery_margin_field": "contrast_1_embroidery_margin",
+      "buffer_pct": 20,
+      "extra_length_cm": 0,
+      "extra_buffer_cm": 0,
+      "source": "FORMULA!H6 (20%)"
+    },
+    {
+      "key": "contrast_2",
+      "label": "Contrast fabric 2",
+      "width_field": "contrast_2_width_in",
+      "print_margin_field": "contrast_2_print_margin",
+      "embroidery_margin_field": "contrast_2_embroidery_margin",
+      "buffer_pct": 20,
+      "extra_length_cm": 0,
+      "extra_buffer_cm": 0,
+      "source": "FORMULA!H7 (20%)"
+    },
+    {
+      "key": "bias",
+      "label": "Bias trim",
+      "width_field": "bias_width_in",
+      "print_margin_field": "bias_print_margin",
+      "embroidery_margin_field": "bias_embroidery_margin",
+      "buffer_pct": 20,
+      "extra_length_cm": 0,
+      "extra_buffer_cm": 0,
+      "source": "FORMULA!H8 (20%)"
+    }
+  ],
+  "fabric_pipeline": [
+    {
+      "key": "ready_cm",
+      "label": "Ready consumption",
+      "expr": "area / width_cm + extra_length",
+      "source": "FORMULA!H11"
+    },
+    {
+      "key": "buffered_cm",
+      "label": "With buffer",
+      "expr": "ready_cm * (1 + buffer) + extra_buffer",
+      "source": "FORMULA!H5, I5, J5"
+    },
+    {
+      "key": "shrunk_cm",
+      "label": "With shrinkage",
+      "expr": "buffered_cm * (1 + shrink_factor)",
+      "source": "FORMULA!K5, L5"
+    },
+    {
+      "key": "final_cm",
+      "label": "Final consumption per garment",
+      "expr": "shrunk_cm + embroidery_margin + print_margin",
+      "source": "FORMULA!M5, N5, O5"
+    }
+  ],
+  "presets": [
+    {
+      "key": "sample",
+      "label": "Sample shirt",
+      "values": {
+        "main_width_in": 56,
+        "shrink_len": 5,
+        "shrink_wid": 5,
+        "hps_length": 81,
+        "half_chest": 60.5,
+        "back_yoke": 11,
+        "pleat_depth": 3,
+        "sleeve_length": 67,
+        "half_bicep": 23,
+        "cuff_height": 6,
+        "sleeve_placket_length": 14.5,
+        "sleeve_placket_width": 2.5,
+        "sleeve_inner_placket_width": 1.5,
+        "collar_length": 44.5,
+        "collar_width": 5.8,
+        "collar_band_width": 3,
+        "front_placket": 3
+      }
+    }
+  ]
+}
