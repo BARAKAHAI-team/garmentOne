@@ -44,11 +44,13 @@ function mapWishlistRow(row: Record<string, unknown>): WishlistItem | null {
       price: Boolean(pat.is_free) ? 0 : Number(pat.price_inr ?? 0),
       isFree: Boolean(pat.is_free),
       illustration: (pat.illustration as GarmentIllustrationType) ?? 'shirt',
+      image: null,
     };
   }
 
   const prod = row.products as Record<string, unknown> | null;
   if (!prod) return null;
+  const rawImg = (prod.image_url as string | null) ?? null;
   return {
     id: String(prod.id),
     kind: 'product',
@@ -58,6 +60,7 @@ function mapWishlistRow(row: Record<string, unknown>): WishlistItem | null {
     subtitle: String(prod.short_description ?? ''),
     price: Number(prod.price_inr ?? 0),
     illustration: (prod.illustration as GarmentIllustrationType) ?? 'tshirt',
+    image: rawImg && !rawImg.startsWith('/images/cat-') ? rawImg : null,
   };
 }
 
@@ -103,7 +106,7 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
         const { data, error } = await supabase
           .from('wishlist_items')
           .select(
-            'id, kind, patterns(id, slug, title, category_slug, formats, is_free, price_inr, illustration), products(id, slug, name, category_label, short_description, price_inr, illustration)'
+            'id, kind, patterns(id, slug, title, category_slug, formats, is_free, price_inr, illustration), products(id, slug, name, category_label, short_description, price_inr, illustration, image_url)'
           )
           .eq('user_id', activeDbUserId)
           .order('created_at', { ascending: false });

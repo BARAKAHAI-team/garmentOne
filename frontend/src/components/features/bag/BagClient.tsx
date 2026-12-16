@@ -69,7 +69,7 @@ export function BagClient() {
                   {digitalItems.map((item) => (
                     <div key={item.id} className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
                       <div className="w-24 shrink-0 overflow-hidden rounded-[4px] border border-line">
-                        <ProductImage src={null} alt={item.title} type={item.illustration} />
+                        <ProductImage src={item.image ?? null} alt={item.title} type={item.illustration} aspectRatio="4/5" />
                       </div>
                       <div className="flex-1">
                         <p className="text-[15px] font-bold text-ink">{item.title}</p>
@@ -102,7 +102,7 @@ export function BagClient() {
                   {physicalItems.map((item) => (
                     <div key={item.id} className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
                       <div className="w-24 shrink-0 overflow-hidden rounded-[4px] border border-line">
-                        <ProductImage src={null} alt={item.title} type={item.illustration} />
+                        <ProductImage src={item.image ?? null} alt={item.title} type={item.illustration} aspectRatio="4/5" />
                       </div>
                       <div className="flex-1">
                         <p className="text-[15px] font-bold text-ink">{item.title}</p>

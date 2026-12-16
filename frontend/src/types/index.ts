@@ -246,6 +246,7 @@ export interface BagItem {
   variantLabel?: string;
   formats?: PatternFormat[];
   illustration: GarmentIllustrationType;
+  image?: string | null;
 }
 
 export interface WishlistItem {
@@ -258,6 +259,7 @@ export interface WishlistItem {
   price: number;
   isFree?: boolean;
   illustration: GarmentIllustrationType;
+  image?: string | null;
 }
 
 export interface PatternFilters {

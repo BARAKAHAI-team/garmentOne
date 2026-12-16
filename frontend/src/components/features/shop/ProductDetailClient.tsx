@@ -84,6 +84,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
         variantId: selectedVariant.id,
         variantLabel: `Size ${selectedVariant.size}, ${selectedVariant.color}`,
         illustration: product.illustration,
+        image: product.image,
       });
     });
   };
@@ -99,6 +100,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
         subtitle: product.shortDescription,
         price: product.price,
         illustration: product.illustration,
+        image: product.image,
       });
     });
   };

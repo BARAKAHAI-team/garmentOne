@@ -332,7 +332,11 @@ export default function AdminPatternsPage() {
             >
               <div className="flex items-center gap-4">
                 <div className="w-20 shrink-0 overflow-hidden rounded-[4px] border border-line">
-                  <ProductImage src={p.image} alt={p.title} type={p.illustration} />
+                  <ProductImage
+                    src={p.image && p.image.startsWith('https://') ? p.image : null}
+                    alt={p.title}
+                    type={p.illustration}
+                  />
                 </div>
                 <div>
                   <div className="flex flex-wrap items-center gap-2">

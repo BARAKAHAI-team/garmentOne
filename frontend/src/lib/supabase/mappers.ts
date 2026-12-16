@@ -38,8 +38,13 @@ export function mapCategoryRow(row: Record<string, unknown>): PatternCategory {
 
 export function mapPatternRow(row: Record<string, unknown>): Pattern {
   const category = (row.category_slug as PatternCategorySlug) ?? 'mens';
-  const imageUrl = (row.image_url as string | null) ?? null;
-  const galleryRaw = Array.isArray(row.gallery_urls) ? (row.gallery_urls as (string | null)[]) : [];
+  const rawImage = (row.image_url as string | null) ?? null;
+  const imageUrl = rawImage && !rawImage.startsWith('/images/cat-') ? rawImage : null;
+  const galleryRaw = Array.isArray(row.gallery_urls)
+    ? (row.gallery_urls as (string | null)[]).filter(
+        (u) => !u || !u.startsWith('/images/cat-')
+      )
+    : [];
   return {
     id: String(row.id),
     slug: String(row.slug),
@@ -90,8 +95,13 @@ export function mapProductRow(
   row: Record<string, unknown>,
   variantRows: Record<string, unknown>[] = []
 ): Product {
-  const imageUrl = (row.image_url as string | null) ?? null;
-  const galleryRaw = Array.isArray(row.gallery_urls) ? (row.gallery_urls as (string | null)[]) : [];
+  const rawImage = (row.image_url as string | null) ?? null;
+  const imageUrl = rawImage && !rawImage.startsWith('/images/cat-') ? rawImage : null;
+  const galleryRaw = Array.isArray(row.gallery_urls)
+    ? (row.gallery_urls as (string | null)[]).filter(
+        (u) => !u || !u.startsWith('/images/cat-')
+      )
+    : [];
   const rawVariants = Array.isArray(row.product_variants)
     ? (row.product_variants as Record<string, unknown>[])
     : variantRows;

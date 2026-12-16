@@ -64,6 +64,7 @@ export default function AccountWishlistPage() {
       variantId: firstAvailable.id,
       variantLabel: `Size ${firstAvailable.size}, ${firstAvailable.color}`,
       illustration: product.illustration,
+      image: product.image,
     });
     removeItem(item.id);
   };
@@ -104,7 +105,12 @@ export default function AccountWishlistPage() {
             return (
               <Card key={item.id} interactive className="flex flex-col">
                 <Link href={href}>
-                  <ProductImage src={null} alt={item.title} type={item.illustration} />
+                  <ProductImage
+                    src={item.kind === 'product' ? item.image ?? null : null}
+                    alt={item.title}
+                    type={item.illustration}
+                    aspectRatio="4/5"
+                  />
                 </Link>
                 <div className="flex flex-1 flex-col p-4">
                   <p className="text-[12px] font-medium text-muted">{item.subtitle}</p>

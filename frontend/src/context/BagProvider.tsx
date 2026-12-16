@@ -51,6 +51,7 @@ function mapBagRow(row: Record<string, unknown>): BagItem | null {
       variantLabel: isPrint ? 'Printed copy on brown sheet' : undefined,
       formats: !isPrint && Array.isArray(pat.formats) ? (pat.formats as PatternFormat[]) : undefined,
       illustration: (pat.illustration as GarmentIllustrationType) ?? 'shirt',
+      image: null,
     };
   }
 
@@ -60,6 +61,7 @@ function mapBagRow(row: Record<string, unknown>): BagItem | null {
 
   const prodId = String(prod.id);
   const variantId = String(variant.id);
+  const rawImg = (prod.image_url as string | null) ?? null;
   return {
     id: `physical:${prodId}:${variantId}`,
     itemId: prodId,
@@ -71,6 +73,7 @@ function mapBagRow(row: Record<string, unknown>): BagItem | null {
     variantId,
     variantLabel: `Size ${String(variant.size)}, ${String(variant.color)}`,
     illustration: (prod.illustration as GarmentIllustrationType) ?? 'tshirt',
+    image: rawImg && !rawImg.startsWith('/images/cat-') ? rawImg : null,
   };
 }
 
@@ -122,7 +125,7 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
         const { data, error } = await supabase
           .from('bag_items')
           .select(
-            'id, item_type, quantity, patterns(id, slug, title, category_slug, formats, price_inr, print_price_inr, illustration), products(id, slug, name, price_inr, illustration), product_variants(id, size, color)'
+            'id, item_type, quantity, patterns(id, slug, title, category_slug, formats, price_inr, print_price_inr, illustration), products(id, slug, name, price_inr, illustration, image_url), product_variants(id, size, color)'
           )
           .eq('user_id', activeDbUserId)
           .order('created_at', { ascending: true });
