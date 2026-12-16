@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
+import { Container } from '@/components/layout/Container';
 import { DynamicPatternDetail } from '@/components/features/pattern/DynamicPatternDetail';
 import { getPattern, getRelatedPatterns } from '@/lib/supabase/serverCatalog';
 import type { PatternCategorySlug } from '@/types';
@@ -17,7 +19,26 @@ export async function generateMetadata({
   };
 }
 
-export default async function PatternDetailPage({
+function PatternDetailFallback() {
+  return (
+    <div className="bg-cream py-12 md:py-16">
+      <Container>
+        <div className="mb-6 h-4 w-56 rounded-[6px] bg-placeholder animate-pulse" />
+        <div className="grid gap-10 lg:grid-cols-12">
+          <div className="h-[420px] rounded-[10px] bg-placeholder animate-pulse lg:col-span-6" />
+          <div className="space-y-4 lg:col-span-6">
+            <div className="h-9 w-3/4 rounded-[6px] bg-placeholder animate-pulse" />
+            <div className="h-5 w-full rounded-[6px] bg-placeholder animate-pulse" />
+            <div className="h-28 w-full rounded-[10px] bg-placeholder animate-pulse" />
+            <div className="h-11 w-48 rounded-[10px] bg-placeholder animate-pulse" />
+          </div>
+        </div>
+      </Container>
+    </div>
+  );
+}
+
+async function PatternDetailContent({
   params,
 }: {
   params: Promise<{ category: string; slug: string }>;
@@ -33,5 +54,17 @@ export default async function PatternDetailPage({
       initialPattern={pattern}
       initialRelated={related}
     />
+  );
+}
+
+export default function PatternDetailPage({
+  params,
+}: {
+  params: Promise<{ category: string; slug: string }>;
+}) {
+  return (
+    <Suspense fallback={<PatternDetailFallback />}>
+      <PatternDetailContent params={params} />
+    </Suspense>
   );
 }

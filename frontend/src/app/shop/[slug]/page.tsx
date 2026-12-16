@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
+import { Container } from '@/components/layout/Container';
 import { DynamicProductDetail } from '@/components/features/shop/DynamicProductDetail';
 import { getProduct, getProducts } from '@/lib/supabase/serverCatalog';
 
@@ -16,7 +18,26 @@ export async function generateMetadata({
   };
 }
 
-export default async function ShopProductPage({
+function ShopProductFallback() {
+  return (
+    <div className="bg-cream py-12 md:py-16">
+      <Container>
+        <div className="mb-6 h-4 w-56 rounded-[6px] bg-placeholder animate-pulse" />
+        <div className="grid gap-10 lg:grid-cols-12">
+          <div className="h-[420px] rounded-[10px] bg-placeholder animate-pulse lg:col-span-6" />
+          <div className="space-y-4 lg:col-span-6">
+            <div className="h-9 w-3/4 rounded-[6px] bg-placeholder animate-pulse" />
+            <div className="h-5 w-full rounded-[6px] bg-placeholder animate-pulse" />
+            <div className="h-28 w-full rounded-[10px] bg-placeholder animate-pulse" />
+            <div className="h-11 w-48 rounded-[10px] bg-placeholder animate-pulse" />
+          </div>
+        </div>
+      </Container>
+    </div>
+  );
+}
+
+async function ShopProductContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -34,5 +55,17 @@ export default async function ShopProductPage({
       initialProduct={product}
       initialRelated={related}
     />
+  );
+}
+
+export default function ShopProductPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense fallback={<ShopProductFallback />}>
+      <ShopProductContent params={params} />
+    </Suspense>
   );
 }

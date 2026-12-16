@@ -25,7 +25,20 @@ export async function generateMetadata({
   };
 }
 
-export default async function PatternCategoryPage({
+function PatternCategoryFallback() {
+  return (
+    <div className="space-y-8">
+      <div className="max-w-2xl space-y-3">
+        <div className="h-4 w-48 rounded-[6px] bg-placeholder animate-pulse" />
+        <div className="h-10 w-72 rounded-[6px] bg-placeholder animate-pulse" />
+        <div className="h-5 w-full max-w-xl rounded-[6px] bg-placeholder animate-pulse" />
+      </div>
+      <CardGridSkeleton count={6} />
+    </div>
+  );
+}
+
+async function PatternCategoryContent({
   params,
 }: {
   params: Promise<{ category: string }>;
@@ -41,29 +54,41 @@ export default async function PatternCategoryPage({
   const initialPatterns = await getPatterns({ category: current.slug as PatternCategorySlug });
 
   return (
+    <>
+      <Breadcrumbs
+        items={[
+          { label: 'Home', href: '/' },
+          { label: 'Patterns & Kits', href: '/patterns' },
+          { label: current.name },
+        ]}
+      />
+
+      <div className="mb-8 max-w-2xl">
+        <h1 className="font-heading-section text-[clamp(2rem,1.4rem+1.6vw,3rem)] text-ink">
+          {current.name} patterns
+        </h1>
+        <p className="mt-3 text-[15px] text-muted">{current.description}</p>
+      </div>
+
+      <PatternCatalogClient
+        categories={categories}
+        fixedCategory={current.slug}
+        initialPatterns={initialPatterns}
+      />
+    </>
+  );
+}
+
+export default function PatternCategoryPage({
+  params,
+}: {
+  params: Promise<{ category: string }>;
+}) {
+  return (
     <div className="bg-cream py-12 md:py-16">
       <Container>
-        <Breadcrumbs
-          items={[
-            { label: 'Home', href: '/' },
-            { label: 'Patterns & Kits', href: '/patterns' },
-            { label: current.name },
-          ]}
-        />
-
-        <div className="mb-8 max-w-2xl">
-          <h1 className="font-heading-section text-[clamp(2rem,1.4rem+1.6vw,3rem)] text-ink">
-            {current.name} patterns
-          </h1>
-          <p className="mt-3 text-[15px] text-muted">{current.description}</p>
-        </div>
-
-        <Suspense fallback={<CardGridSkeleton count={6} />}>
-          <PatternCatalogClient
-            categories={categories}
-            fixedCategory={current.slug}
-            initialPatterns={initialPatterns}
-          />
+        <Suspense fallback={<PatternCategoryFallback />}>
+          <PatternCategoryContent params={params} />
         </Suspense>
       </Container>
     </div>
