@@ -138,8 +138,9 @@ end;
 $$;
 
 -- -----------------------------------------------------------------------------
--- 5. Row-Level Security (Strict backend-only access via FastAPI / Express service role)
---    Tables live in exposed `public` schema, so RLS is enabled with NO public policies.
+-- 5. Row-Level Security & Strict Backend-Only Permissions
+--    Tables live in exposed `public` schema: RLS enabled with NO public policies,
+--    public/authenticated access revoked, and explicit privileges granted to service_role.
 -- -----------------------------------------------------------------------------
 alter table public.calc_garments enable row level security;
 alter table public.calc_garment_versions enable row level security;
@@ -147,3 +148,27 @@ alter table public.calc_test_cases enable row level security;
 alter table public.calc_estimates enable row level security;
 alter table public.calc_estimate_lines enable row level security;
 alter table public.calc_ref_counters enable row level security;
+
+revoke all on table
+  public.calc_garments,
+  public.calc_garment_versions,
+  public.calc_test_cases,
+  public.calc_estimates,
+  public.calc_estimate_lines,
+  public.calc_ref_counters
+from anon, authenticated;
+
+revoke all on function public.next_calc_reference_no(integer) from anon, authenticated;
+
+grant all on table
+  public.calc_garments,
+  public.calc_garment_versions,
+  public.calc_test_cases,
+  public.calc_estimates,
+  public.calc_estimate_lines,
+  public.calc_ref_counters
+to service_role;
+
+grant execute on function public.next_calc_reference_no(integer) to service_role;
+
+notify pgrst, 'reload schema';

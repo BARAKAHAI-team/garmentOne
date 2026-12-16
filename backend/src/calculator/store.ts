@@ -68,8 +68,10 @@ function isMissingRelationError(err: { code?: string; message?: string } | null 
   return (
     err.code === 'PGRST205' ||
     err.code === '42P01' ||
+    err.code === '42501' ||
     (err.message ?? '').includes('Could not find the table') ||
-    (err.message ?? '').includes('does not exist')
+    (err.message ?? '').includes('does not exist') ||
+    (err.message ?? '').includes('permission denied')
   );
 }
 
@@ -186,13 +188,20 @@ export class CalculatorStore {
     });
 
     if (list.length === 0 && this.mode === 'auto') {
-      this.ensureMemSeeded();
-      if (this.memGarments.size > 0) {
-        return Array.from(this.memGarments.values()).map((g) => ({
-          slug: g.slug,
-          name: g.name,
-          version: g.versionNo,
-        }));
+      const shirtPath = path.resolve(__dirname, '../../definitions/shirt.json');
+      if (fs.existsSync(shirtPath)) {
+        try {
+          const defn = JSON.parse(fs.readFileSync(shirtPath, 'utf-8')) as GarmentDefinition;
+          const seeded = await this.seedAndPublishDefinition(defn, { notes: 'Auto-seed v1' });
+          return [{ slug: seeded.version.slug, name: seeded.version.name, version: seeded.version.versionNo }];
+        } catch {
+          this.ensureMemSeeded();
+          return Array.from(this.memGarments.values()).map((g) => ({
+            slug: g.slug,
+            name: g.name,
+            version: g.versionNo,
+          }));
+        }
       }
     }
 
@@ -225,9 +234,18 @@ export class CalculatorStore {
     }
 
     if (!data) {
-      if (this.mode === 'auto') {
-        this.ensureMemSeeded();
-        return this.memGarments.get(slug) ?? null;
+      if (this.mode === 'auto' && slug === 'shirt') {
+        const shirtPath = path.resolve(__dirname, '../../definitions/shirt.json');
+        if (fs.existsSync(shirtPath)) {
+          try {
+            const defn = JSON.parse(fs.readFileSync(shirtPath, 'utf-8')) as GarmentDefinition;
+            const seeded = await this.seedAndPublishDefinition(defn, { notes: 'Auto-seed v1' });
+            return seeded.version;
+          } catch {
+            this.ensureMemSeeded();
+            return this.memGarments.get(slug) ?? null;
+          }
+        }
       }
       return null;
     }
@@ -659,6 +677,7 @@ export class CalculatorStore {
       .select('*');
 
     if (lineErr) {
+      await sb.from('calc_estimates').delete().eq('id', estRow.id);
       throw new Error(`Failed saving estimate lines: ${lineErr.message}`);
     }
 

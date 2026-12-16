@@ -1026,5 +1026,27 @@ alter table public.calc_estimates enable row level security;
 alter table public.calc_estimate_lines enable row level security;
 alter table public.calc_ref_counters enable row level security;
 
+revoke all on table
+  public.calc_garments,
+  public.calc_garment_versions,
+  public.calc_test_cases,
+  public.calc_estimates,
+  public.calc_estimate_lines,
+  public.calc_ref_counters
+from anon, authenticated;
+
+revoke all on function public.next_calc_reference_no(integer) from anon, authenticated;
+
+grant all on table
+  public.calc_garments,
+  public.calc_garment_versions,
+  public.calc_test_cases,
+  public.calc_estimates,
+  public.calc_estimate_lines,
+  public.calc_ref_counters
+to service_role;
+
+grant execute on function public.next_calc_reference_no(integer) to service_role;
+
 -- Reload PostgREST schema cache
 notify pgrst, 'reload schema';
