@@ -23,10 +23,7 @@ import { useBag } from '@/context/BagProvider';
 import { useWishlist } from '@/context/WishlistProvider';
 import { cn } from '@/lib/cn';
 
-const MobileNav = dynamic(
-  () => import('./MobileNav').then((m) => m.MobileNav),
-  { ssr: false }
-);
+const MobileNav = dynamic(() => import('./MobileNav').then((m) => m.MobileNav));
 
 const NAV_LINKS = [
   { href: '/patterns', label: 'Patterns' },
@@ -334,7 +331,9 @@ export function Header() {
         </div>
       </Container>
 
-      <MobileNav open={mobileOpen} onOpenChange={setMobileOpen} />
+      <Suspense fallback={null}>
+        <MobileNav open={mobileOpen} onOpenChange={setMobileOpen} />
+      </Suspense>
     </header>
   );
 }

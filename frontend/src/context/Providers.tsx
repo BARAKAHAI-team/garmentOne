@@ -1,5 +1,6 @@
 'use client';
 
+import { Suspense } from 'react';
 import dynamic from 'next/dynamic';
 import { MotionConfig } from 'framer-motion';
 import { ToastProvider } from '@/context/ToastProvider';
@@ -8,8 +9,7 @@ import { BagProvider } from '@/context/BagProvider';
 import { WishlistProvider } from '@/context/WishlistProvider';
 
 const LoginModal = dynamic(
-  () => import('@/components/features/auth/LoginModal').then((m) => m.LoginModal),
-  { ssr: false }
+  () => import('@/components/features/auth/LoginModal').then((m) => m.LoginModal)
 );
 
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -20,7 +20,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
           <BagProvider>
             <WishlistProvider>
               {children}
-              <LoginModal />
+              <Suspense fallback={null}>
+                <LoginModal />
+              </Suspense>
             </WishlistProvider>
           </BagProvider>
         </AuthProvider>
