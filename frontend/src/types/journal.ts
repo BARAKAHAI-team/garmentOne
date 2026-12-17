@@ -1,0 +1,54 @@
+import type { JSONContent } from '@tiptap/react';
+export type Topic = { id: string; name: string; slug: string };
+export type Topics = { categories: Topic[]; tags: Topic[] };
+export type Rate = { id: string; item: string; unit: string; value: number; rate_date: string; note: string };
+export type Media = {
+  id: string;
+  url: string;
+  uses: number;
+  deleting: boolean;
+  width: number;
+  height: number;
+};
+export type ImageChoice = { src: string; alt: string; title: string; size: 'small' | 'column' | 'wide' };
+export type CommentRow = {
+  id: string;
+  name: string;
+  title: string;
+  slug: string;
+  post_id: string;
+  message: string;
+  created_at: string;
+  status: 'pending' | 'approved' | 'rejected';
+};
+export type Profile = { id: string; role: 'user' | 'admin'; name: string | null };
+export type List<T> = { items: T[]; total: number };
+export type Story = {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+  author: string;
+  kind: 'blog' | 'news';
+  category_id: string | null;
+  category: Topic | null;
+  tags: Topic[];
+  featured: boolean;
+  cover_url: string | null;
+  cover_alt: string;
+  cover_caption: string;
+  cover_focus: 'top' | 'center' | 'bottom';
+  status: 'draft' | 'published' | 'scheduled';
+  publish_at: string | null;
+  updated_at: string;
+  version: number;
+  minutes: number;
+  comment_count: number;
+  comments_enabled: boolean;
+};
+export type Article = Story & {
+  body: JSONContent;
+  seo_title: string;
+  seo_description: string;
+  related: Story[];
+};

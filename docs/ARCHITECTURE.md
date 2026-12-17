@@ -1,43 +1,38 @@
-# Architecture
+# Journal architecture
 
-## Repo layout
-```
-garmentOne/
-├── backend/            Express REST API (TypeScript)
-│   └── src/
-│       ├── config/       env loading + validation (zod)
-│       ├── lib/          third-party clients (Supabase)
-│       ├── middleware/   auth, error handling
-│       ├── routes/       URL -> controller mapping only
-│       ├── controllers/  HTTP layer: parse request, call service, send response
-│       ├── services/     business logic (no Express types here)
-│       ├── validators/   zod schemas for request validation
-│       ├── types/        shared TypeScript types
-│       └── utils/        small helpers
-├── frontend/           Next.js (App Router, Tailwind)
-│   └── src/
-│       ├── app/          routes/pages
-│       ├── components/   reusable UI
-│       ├── lib/          env, API client, Supabase browser client
-│       └── types/        shared TypeScript types
-└── docs/
-```
+## Reader and editor
 
-## Layering rule (backend)
-`route -> controller -> service -> Supabase`
+The existing Next.js App Router, React and Tailwind setup remains in place. The home page, filtered listings, article detail and market rates use server components. Search, type, category, tag and page are URL parameters. Uncached requests keep publishing decisions on the database clock. Loading boundaries allow the navigation and page frame to render before data arrives.
 
-- Routes only map URLs to controllers.
-- Controllers handle HTTP only and contain no business rules.
-- Services hold business logic and are the only layer that talks to Supabase.
+React Hook Form and Zod handle article and comment forms. TanStack Query manages sessions, moderation and administrative data. The project owns its shadcn-style Button and Input components. Tiptap loads only in the editor. The backend checks the node types, link protocols, nesting, image URLs and text length. The reader and preview render the same React elements from a restricted JSON document. No stored article HTML is injected into the page.
 
-## Auth flow
-1. The frontend signs users in with Supabase Auth (browser client, anon key).
-2. The frontend sends the access token to the backend: `Authorization: Bearer <jwt>`.
-3. The backend `requireAuth` middleware verifies the token with Supabase and sets `req.user`.
-4. Roles (user / seller / admin) will live in a `profiles` table keyed by `auth.users.id`.
+## Express and Supabase
 
-## Data and files
-- Database: Supabase Postgres.
-- Files: Supabase Storage. Paid design files go in a **private** bucket and are served only
-  through short-lived signed URLs after the purchase is verified.
-- Moderated entities (questions, listings) carry a `status` field: pending / approved / rejected.
+The browser uses the existing Supabase browser client for sign-in. All journal business data goes through Express. Routes map requests to controllers, controllers parse Zod inputs, and services call the Supabase service-role client. Protected requests verify a bearer token with Supabase Auth. The server loads the profile, checks blocked status and requires the admin role on management routes. No API caller supplies their own database actor.
+
+The migration enables RLS and restricts raw tables, the card view and RPC functions. A profile trigger and a one-time backfill handle new and existing Auth users. Profile role changes belong to the trusted project owner. The service-role functions use typed casts, a fixed search path and transaction boundaries.
+
+## Data model
+
+| Object | Role |
+| --- | --- |
+| profiles | Auth identity, display name, role and block status |
+| blog_posts | Blog or news kind, slug, summary, Tiptap JSON body, cover, SEO, visibility, version and author |
+| blog_categories, blog_tags, blog_post_tags | One category and up to twelve tags per published article |
+| blog_media, blog_post_media | Cloudinary IDs and dimensions, delivery URL and links to every saved use |
+| blog_comments | Plain text, display name, reviewer status, post and author references |
+| market_rates | INR value per material, unit and reporting date |
+| blog_audit | Admin actor, record, operation and timestamp |
+| journal_cards | Read model with effective publication status, category, tags and approved comment counts |
+
+Saves replace the post, tags and media references atomically. Updates and deletes require the last-read version. Scheduled posts become visible at publish_at according to PostgreSQL time. Public post requests exclude drafts and future dates even when a slug is known. Comment submission checks publication and the open-comments flag under a row lock. Limits apply at both the IP and account level. The admin action log excludes article and comment text.
+
+## Images
+
+The requested Cloudinary integration applies to journal images only. Express accepts a single bounded multipart file from an authenticated admin. Sharp checks format and dimensions, applies orientation, strips metadata and produces WebP. The Cloudinary SDK signs the upload using a random ID under garments-one/journal. Postgres stores only image references and metadata. Responsive image candidates use Cloudinary width, format and quality transforms.
+
+Removing an article releases its media references. The Media screen lets an admin delete a file once all references have been removed. A database reservation blocks concurrent new references while Cloudinary invalidates and removes the asset. A failed removal remains visible for retry.
+
+## Module boundaries
+
+The old home status placeholder is now a journal preview with rates. The health endpoint remains at /api/health. Connect the full storefront later by embedding the existing listing or MarketWidget and linking Industry News to /journal. No shop, payments, pattern catalog, job orders or other account features are added. The Supabase migration belongs to this module and its minimum identity foundation.
