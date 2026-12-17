@@ -2,7 +2,7 @@
 
 ## Publish an article
 
-1. Go to **Journal admin → Articles → New article**. Choose **Blog** for a guide or **Industry news** for a report.
+1. Sign in as an administrator and go to **Admin → Journal → Articles → New article**. Choose **Blog** for a guide or **Industry news** for a report.
 2. Enter the title. A URL slug is suggested automatically. You can replace it with lowercase letters, numbers and hyphens. Keep an existing published slug stable because changing it changes the public link.
 3. Add a short summary for the listing and article introduction. Enter the author’s display name.
 4. Select a category or use **New category**. Pick up to twelve tags. You can add a tag without leaving the editor.
@@ -35,8 +35,8 @@ Open **Comments** to review pending messages. **Approve** makes the comment visi
 
 ## Market rates
 
-Enter a material, price in INR, unit, date and optional note. Each item and unit combination has one entry per day. Edit an existing entry to correct it. Use a new date to retain history. The home and journal widgets show up to four current entries. **Market rates** shows the latest visible price per item and unit, with the reporting date and note. Future entries become visible on their date in India.
+Enter a material, price in INR, unit, date and optional note. Each item and unit combination has one entry per day. Edit an existing entry to correct it. Use a new date to retain history. The Journal widget shows up to four current entries. **Market rates** shows the latest visible price per item and unit, with the reporting date and note. Future entries become visible on their date in India.
 
 ## Reader navigation
 
-The journal, blog, news and rates links are available from the header or mobile menu. Search checks titles, summaries and author names. Category, tag, type and page selections are shareable in the URL. Use the comment count to jump to the discussion. **Share** opens the device share sheet where available and offers a link-copy fallback elsewhere.
+Choose **Journal** from the header on desktop or mobile. Use **All stories**, **Blog**, **Industry news** or **Market rates** below the journal title. The logo and **Home** return to the platform status page. Search checks titles, summaries and author names. Category, tag, type and page selections are shareable in the URL. Use the comment count to jump to the discussion. **Share** opens the device share sheet where available and offers a link-copy fallback elsewhere.

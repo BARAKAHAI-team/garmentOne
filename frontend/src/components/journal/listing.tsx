@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, Search, X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { api, query } from '@/lib/api';
 import { Cards, Feature } from './cards';
 import { MarketWidget } from './rates';
@@ -9,7 +9,7 @@ import type { Story, List, Rate, Topics } from '@/types/journal';
 export type Params = Record<string, string | string[] | undefined>;
 const clean = (v: Params[string]) =>
   typeof v === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v) && v.length <= 120 ? v : '';
-export default async function Listing({ params, home = false }: { params: Params; home?: boolean }) {
+export default async function Listing({ params }: { params: Params }) {
   const page = Math.max(1, Math.min(100000, Math.floor(Number(params.page) || 1)));
   const q = typeof params.q === 'string' ? params.q.trim().slice(0, 100) : '';
   const category = clean(params.category),
@@ -19,7 +19,7 @@ export default async function Listing({ params, home = false }: { params: Params
   const href = (change: Record<string, string | number>) => '/journal' + query({ ...filter, ...change });
   const filtered = !!(q || category || tag || kind);
   const useLead = !filtered && page === 1;
-  const limit = home ? 4 : 9;
+  const limit = 9;
   const [posts, topics, rates] = await Promise.all([
     api<List<Story>>('/posts' + query({ ...filter, page, limit })).catch(() => null),
     api<Topics>('/blog-topics').catch(() => null),
@@ -58,6 +58,18 @@ export default async function Listing({ params, home = false }: { params: Params
           )}
         </form>
       </div>
+      <nav className="journal-sections" aria-label="Journal sections">
+        <Link href={href({ kind: '' })} aria-current={!kind ? 'page' : undefined}>
+          All stories
+        </Link>
+        <Link href={href({ kind: 'blog' })} aria-current={kind === 'blog' ? 'page' : undefined}>
+          Blog
+        </Link>
+        <Link href={href({ kind: 'news' })} aria-current={kind === 'news' ? 'page' : undefined}>
+          Industry news
+        </Link>
+        <Link href="/market-rates">Market rates</Link>
+      </nav>
       {lead && <Feature story={lead} />}
       <section className="stories-section" id="stories">
         <div className="stories-top">
@@ -108,17 +120,7 @@ export default async function Listing({ params, home = false }: { params: Params
             </div>
           )
         )}
-        {home ? (
-          posts.total > posts.items.length && (
-            <div className="mt-8 text-center">
-              <Link href="/journal#stories" className="text-link">
-                Browse all articles <ArrowRight size={17} />
-              </Link>
-            </div>
-          )
-        ) : (
-          <Pager page={page} total={posts.total} limit={limit} href={(p) => href({ page: p }) + '#stories'} />
-        )}
+        <Pager page={page} total={posts.total} limit={limit} href={(p) => href({ page: p }) + '#stories'} />
       </section>
       <MarketWidget rates={rates} />
     </div>

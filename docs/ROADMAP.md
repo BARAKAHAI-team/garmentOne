@@ -1,7 +1,15 @@
-# Delivery scope
+# Platform roadmap
 
-The supplied TECH-01 project contained Express and Next.js scaffolding, environment helpers, Supabase clients, bearer-token verification and an API health check.
+The original roadmap describes the product plan. The table distinguishes the functions present in this code from the remaining work.
 
-This delivery covers the PIP journal and market rates, the reader comment extension, and the minimum sign-in and admin navigation these features need. Cloudinary replaces the planned R2 path only for these images. The journal is available independently of commerce and order processing.
+| Phase | Original scope | Current implementation |
+| --- | --- | --- |
+| 0 | TECH-01 frontend and backend scaffold, environment loading, health endpoint and docs | Home, health check, Supabase clients, bearer authentication and documentation |
+| 1 | Home, Community, Blog, Designs, B2B, Profiles, Search, Auth and Admin UI | Platform home, Journal, sign-in, admin entry and Journal management |
+| 2 | Navigation, search, filters, forms and responsive behaviour | Shared navigation and Journal workflows |
+| 3 | Authentication, users, database, Q&A, blogs, B2B and designs | Supabase authentication, profiles, Journal articles, news, comments, media and market rates |
+| 4 | Marketplace downloads, payments, invoices and commissions | Planned |
+| 5 | Admin tools for users, content, designs, B2B, payments, reports and SEO | Journal publishing, moderation, media, tags, categories, SEO and rates |
+| 6 | Integration, mobile, permissions and performance testing | Local API and browser tests for the current platform and Journal. Hosted provider checks remain. |
 
-Before launch, connect real providers, promote a verified admin, complete the [live checks](SETUP.md) and publish approved content. The reusable module entry points are described in [Architecture](ARCHITECTURE.md).
+Cloudinary stores Journal images. The original plan for private design files remains separate. Before launch, configure the providers, verify the first admin and follow the [connected checks](SETUP.md).

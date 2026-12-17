@@ -54,7 +54,13 @@ function Account({ children }: { children: ReactNode }) {
     setProblem('');
     const { error } = await createClient().auth.signOut({ scope: 'local' });
     if (error) setProblem(error.message);
-    else window.location.replace('/journal');
+    else {
+      const path = window.location.pathname;
+      const inJournal =
+        path === '/journal' || path.startsWith('/journal/') || path.startsWith('/admin/journal') ||
+        path === '/market-rates';
+      window.location.replace(inJournal ? '/journal' : '/');
+    }
   }
   return (
     <SessionContext.Provider

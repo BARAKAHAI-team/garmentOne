@@ -30,6 +30,6 @@ export function safeNext(value: string | null) {
     !/^\/(?:admin(?:\/journal)?|journal|market-rates|$)(?:[/?#]|$)/.test(value) ||
     value.includes('\\')
   )
-    return '/journal';
+    return '/';
   return value;
 }

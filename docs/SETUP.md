@@ -15,6 +15,8 @@ The second command creates `backend/.env` and `frontend/.env.local` from their e
 
 ## 2. Apply the SQL migration once
 
+If this project already runs the Journal migration, skip this step. The navigation update uses the same schema.
+
 1. Open your development project in Supabase. Confirm it is the intended database.
 2. Open SQL Editor and paste the complete contents of [202612140001_journal.sql](../supabase/migrations/202612140001_journal.sql).
 3. Run the full script as the project owner. Alternatively, include the file in your usual Supabase migration workflow. Use only one method.
@@ -82,7 +84,7 @@ update public.profiles
  returning id, name, role, blocked;
 ```
 
-4. Refresh the page. Open [Journal admin](http://localhost:3000/admin/journal) and create a category and a first article. The menu also includes Comments, Media, Categories & tags and Market rates.
+4. Refresh the page. Choose **Admin → Journal** or open [Journal admin](http://localhost:3000/admin/journal) and create a category and a first article. The menu also includes Comments, Media, Categories & tags and Market rates.
 
 Role assignment stays in the database. Never grant administration based on a browser field or a user-editable OAuth attribute.
 

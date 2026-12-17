@@ -1,5 +1,4 @@
 'use client';
-import Guard from '@/components/admin/guard';
 import { useState } from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
 import { useAdmin, useChange } from '@/components/admin/data';
@@ -114,7 +113,7 @@ function Manage({ type, rows }: { type: keyof Topics; rows: Topic[] }) {
     </section>
   );
 }
-function Taxonomy() {
+export default function Taxonomy() {
   const { data, error, isPending } = useAdmin<Topics>('/blog-topics');
   return (
     <>
@@ -132,13 +131,5 @@ function Taxonomy() {
         </div>
       )}
     </>
-  );
-}
-
-export default function Page() {
-  return (
-    <Guard>
-      <Taxonomy />
-    </Guard>
   );
 }

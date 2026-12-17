@@ -1,5 +1,4 @@
 'use client';
-import Guard from '@/components/admin/guard';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useAdmin, useChange } from '@/components/admin/data';
@@ -9,7 +8,7 @@ import { query } from '@/lib/api';
 import { dateText } from '@/lib/format';
 import type { CommentRow, List } from '@/types/journal';
 
-function Moderation() {
+export default function Moderation() {
   const [status, setStatus] = useState('pending');
   const [page, setPage] = useState(1);
   const limit = 12;
@@ -103,13 +102,5 @@ function Moderation() {
         )
       )}
     </>
-  );
-}
-
-export default function Page() {
-  return (
-    <Guard>
-      <Moderation />
-    </Guard>
   );
 }

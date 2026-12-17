@@ -1,6 +1,8 @@
-# Garments One · Industry Journal
+# Garments One
 
-This folder extends the supplied Garments One project. It includes the Next.js reader and editor, the Express API, a Supabase migration, Cloudinary image storage, and tests. The home page has a journal preview and a market-rate widget. The original health endpoint remains available.
+The Home page shows the original platform scaffold and the live Express backend status. Choose **Journal** in the header to read articles. Blog, Industry news and Market rates are available inside Journal. Signed-in administrators can open **Admin → Journal** for the editor and moderation tools.
+
+The Next.js frontend runs on port 3000 and the Express API runs on port 4000. The home page and health check work before Supabase and Cloudinary are connected. See [Integration and local update](docs/INTEGRATION.md) to update an existing checkout and [Roadmap](docs/ROADMAP.md) for the other planned platform modules.
 
 ## Try it without credentials
 
@@ -11,9 +13,9 @@ npm run install:all
 npm run demo
 ```
 
-1. Open [the journal](http://localhost:3000/journal). Choose a story to read it.
+1. Open [Home](http://localhost:3000/). Confirm the backend status is green. Choose **Journal** and open a story.
 2. Select **Sign in to comment**, choose **Reader**, select **Send code** and enter **123456**. Submit a comment. It will wait for approval.
-3. Sign out using the exit icon in the header. Visit [Journal admin](http://localhost:3000/admin/journal) and select **Sign in**. Choose **Admin**, select **Send code** and enter **123456**.
+3. Sign out using the exit icon in the header. Choose **Sign in**, then **Admin**, select **Send code** and enter **123456**. Open **Admin → Journal**.
 4. Open **Comments** and approve the message. Return to the article to see it.
 5. Choose **New article** to test writing, adding a cover, inserting an image, previewing and publishing. See [Editor guide](docs/JOURNAL.md) for the full workflow.
 
@@ -25,11 +27,12 @@ Stop the demo with Ctrl+C. Follow [Setup](docs/SETUP.md) for the migration, prov
 
 | Area | Local address |
 | --- | --- |
-| Home preview | [Home](http://localhost:3000/) |
+| Platform and backend status | [Home](http://localhost:3000/) |
 | All articles | [Journal](http://localhost:3000/journal) |
 | Blog | [Blog](http://localhost:3000/journal?kind=blog) |
 | News | [Industry news](http://localhost:3000/journal?kind=news) |
 | Rates | [Market rates](http://localhost:3000/market-rates) |
+| Administration | [Admin](http://localhost:3000/admin) |
 | Editor and moderation | [Journal admin](http://localhost:3000/admin/journal) |
 | API health | [Health check](http://localhost:4000/api/health) |
 

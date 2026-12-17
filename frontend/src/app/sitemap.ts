@@ -13,7 +13,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const limit = 48;
   let page = 1;
   while (urls.length < 50000) {
-    const results: List<Story> = await api<List<Story>>('/posts' + query({ page, limit }));
+    const results: List<Story> | null = await api<List<Story>>('/posts' + query({ page, limit })).catch(
+      () => null,
+    );
+    // Keep platform pages discoverable while the journal database is offline.
+    if (!results) break;
     for (const item of results.items) {
       if (urls.length >= 50000) break;
       urls.push({ url: site + '/journal/' + item.slug, lastModified: item.updated_at });
