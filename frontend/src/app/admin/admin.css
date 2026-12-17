@@ -393,3 +393,26 @@ body:has(dialog[open]) {
     font-size: 14px;
   }
 }
+
+.admin-home {
+  max-width: 760px;
+  margin: 28px auto;
+}
+.admin-module {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 16px;
+  align-items: center;
+  margin-top: 26px;
+}
+.admin-module:hover {
+  background: var(--color-paper);
+  border-color: var(--color-gold);
+}
+.admin-module > svg:first-child {
+  color: var(--accent);
+}
+.admin-module p {
+  margin-top: 6px;
+  font-size: 15px;
+}

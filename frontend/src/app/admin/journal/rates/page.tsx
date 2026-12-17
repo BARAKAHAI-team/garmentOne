@@ -1,5 +1,4 @@
 'use client';
-import Guard from '@/components/admin/guard';
 import { useState } from 'react';
 import { useAdmin, useChange } from '@/components/admin/data';
 import { Button } from '@/components/ui/button';
@@ -9,7 +8,7 @@ import { query } from '@/lib/api';
 import { dateText, money, todayIST } from '@/lib/format';
 import type { Rate, List } from '@/types/journal';
 
-function Rates() {
+export default function Rates() {
   const [editing, setEditing] = useState<Rate | null>(null);
   const [page, setPage] = useState(1);
   const limit = 12;
@@ -162,13 +161,5 @@ function Rates() {
         )
       )}
     </>
-  );
-}
-
-export default function Page() {
-  return (
-    <Guard>
-      <Rates />
-    </Guard>
   );
 }

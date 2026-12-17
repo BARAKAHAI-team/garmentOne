@@ -1,6 +1,5 @@
-import Guard from '@/components/admin/guard';
 import { Gallery } from '@/components/admin/media';
-function Media() {
+export default function Media() {
   return (
     <>
       <div className="toolhead">
@@ -11,13 +10,5 @@ function Media() {
       </p>
       <Gallery />
     </>
-  );
-}
-
-export default function Page() {
-  return (
-    <Guard>
-      <Media />
-    </Guard>
   );
 }

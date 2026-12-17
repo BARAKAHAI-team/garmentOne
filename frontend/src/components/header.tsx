@@ -1,8 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { LogOut, Menu, UserRound, X, PenLine } from 'lucide-react';
-import { useState } from 'react';
+import { LayoutDashboard, LogOut, UserRound } from 'lucide-react';
 import { useSession } from './session';
 import { Button } from './ui/button';
 
@@ -26,75 +25,38 @@ export function Header() {
   const path = usePathname();
   const search = useSearchParams();
   const { profile, token, signOut, loading } = useSession();
-  const [open, setOpen] = useState(false);
-  const active = path.startsWith('/admin')
-    ? ''
-    : path === '/market-rates'
-      ? 'Market rates'
-      : search.get('kind') === 'news'
-        ? 'Industry news'
-        : search.get('kind') === 'blog'
-          ? 'Blog'
-          : 'Journal';
-  const links = [
-    ['Journal', '/journal'],
-    ['Blog', '/journal?kind=blog'],
-    ['Industry news', '/journal?kind=news'],
-    ['Market rates', '/market-rates'],
-  ];
-  const next = path === '/sign-in' ? '/journal' : path + (search.size ? '?' + search.toString() : '');
+  const inJournal = path === '/journal' || path.startsWith('/journal/') || path === '/market-rates';
+  const inAdmin = path === '/admin' || path.startsWith('/admin/');
+  const next = path === '/sign-in' || path === '/' ? '/' : path + (search.size ? '?' + search : '');
+
   return (
     <header className="mast">
       <div className="shell mast-inner">
         <Logo />
-        <nav id="menu" aria-label="Main" className={'main-nav ' + (open ? 'expanded' : '')}>
-          {links.map(([text, href]) => (
-            <Link
-              key={href}
-              href={href}
-              aria-current={active === text ? 'page' : undefined}
-              onClick={() => setOpen(false)}
-            >
-              {text}
-            </Link>
-          ))}
+        <nav aria-label="Main" className="main-nav">
+          <Link href="/" aria-current={path === '/' ? 'page' : undefined}>
+            Home
+          </Link>
+          <Link href="/journal" aria-current={inJournal ? 'page' : undefined}>
+            Journal
+          </Link>
           {profile?.role === 'admin' && (
-            <Link className="mobile-edit" href="/admin/journal" onClick={() => setOpen(false)}>
-              Manage journal
+            <Link href="/admin" aria-current={inAdmin ? 'page' : undefined}>
+              <LayoutDashboard size={16} aria-hidden /> Admin
             </Link>
           )}
         </nav>
-        <div className="flex items-center gap-2">
-          {profile?.role === 'admin' && (
-            <Button asChild size="sm" variant="outline" className="desktop-edit">
-              <Link href="/admin/journal">
-                <PenLine /> Admin
-              </Link>
-            </Button>
-          )}
-          {token ? (
-            <Button title="Sign out" aria-label="Sign out" variant="outline" size="icon" onClick={signOut}>
-              <LogOut />
-            </Button>
-          ) : (
-            <Button asChild className="login-button" size="sm">
-              <Link aria-busy={loading} href={'/sign-in?next=' + encodeURIComponent(next)}>
-                <UserRound /> Sign in
-              </Link>
-            </Button>
-          )}
-          <Button
-            variant="ghost"
-            className="menu-btn"
-            size="icon"
-            onClick={() => setOpen(!open)}
-            aria-expanded={open}
-            aria-controls="menu"
-            aria-label="Toggle navigation"
-          >
-            {open ? <X /> : <Menu />}
+        {token ? (
+          <Button title="Sign out" aria-label="Sign out" variant="outline" size="icon" onClick={signOut}>
+            <LogOut />
           </Button>
-        </div>
+        ) : (
+          <Button asChild className="login-button" size="sm">
+            <Link aria-busy={loading} href={'/sign-in?next=' + encodeURIComponent(next)}>
+              <UserRound /> Sign in
+            </Link>
+          </Button>
+        )}
       </div>
     </header>
   );

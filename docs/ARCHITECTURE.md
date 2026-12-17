@@ -1,4 +1,4 @@
-# Journal architecture
+# Garments One architecture
 
 ## Reader and editor
 
@@ -35,4 +35,8 @@ Removing an article releases its media references. The Media screen lets an admi
 
 ## Module boundaries
 
-The old home status placeholder is now a journal preview with rates. The health endpoint remains at /api/health. Connect the full storefront later by embedding the existing listing or MarketWidget and linking Industry News to /journal. No shop, payments, pattern catalog, job orders or other account features are added. The Supabase migration belongs to this module and its minimum identity foundation.
+The root layout holds the header, footer and shared session provider. The home page calls only the health endpoint for its status panel. Journal stories, category lookups and rates load on their own pages. The main navigation treats article pages, both article types and the existing /market-rates URL as part of Journal.
+
+The shared admin layout checks the session before showing admin tools. The /admin home links to the Journal module. The nested /admin/journal layout provides the article, comment, media, topic and rate navigation. Every management API request still passes through Express authentication and role checks.
+
+The original project planned a Q&A community, design marketplace and B2B portal. The supplied scaffold contained no routes or database tables for them. See the [roadmap](ROADMAP.md). The current migration covers Journal and the profiles it needs.

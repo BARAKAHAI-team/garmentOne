@@ -132,3 +132,83 @@ test('search, tag navigation, mobile layouts, rates and sitemap', async ({ page,
   const sitemap = await request.get('/sitemap.xml');
   expect(await sitemap.text()).toContain(sample);
 });
+
+test('platform home and Journal are separate on desktop and mobile', async ({ page }) => {
+  await page.goto('/');
+  const main = page.getByRole('navigation', { name: 'Main', exact: true });
+  await expect(main.getByRole('link')).toHaveText(['Home', 'Journal']);
+  await expect(main.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+  await expect(page).toHaveTitle('Garments One');
+  await expect(page.locator('link[rel=canonical]')).toHaveJSProperty('href', 'http://localhost:3000/');
+  await expect(page.getByText('Platform scaffold is running.')).toBeVisible();
+  await expect(page.getByText('Backend status')).toBeVisible();
+  await expect(page.getByText(/ok — garments-one-backend/)).toBeVisible();
+  await expect(page.getByRole('searchbox')).toHaveCount(0);
+  await expect(page.locator('a[href^="/admin"]')).toHaveCount(0);
+  const journal = main.getByRole('link', { name: 'Journal' });
+  await journal.click();
+  await expect(page).toHaveURL('/journal');
+  await expect(page.getByRole('heading', { name: 'Industry Journal' })).toBeVisible();
+  await expect(journal).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'http://localhost:3000/journal');
+  const sections = page.getByRole('navigation', { name: 'Journal sections' });
+  await sections.getByRole('link', { name: 'Blog' }).click();
+  await expect(page).toHaveURL('/journal?kind=blog');
+  await expect(page.getByRole('heading', { name: 'The Blog' })).toBeVisible();
+  await page.setViewportSize({ width: 360, height: 800 });
+  await expect(journal).toBeVisible();
+  await sections.getByRole('link', { name: 'Industry news' }).click();
+  await expect(page).toHaveURL('/journal?kind=news');
+  await expect(page.getByRole('heading', { name: 'Industry News' })).toBeVisible();
+  await expect(main.getByRole('link')).toHaveText(['Home', 'Journal']);
+  await expect(journal).toHaveAttribute('aria-current', 'page');
+  await sections.getByRole('link', { name: 'Market rates' }).click();
+  await expect(page).toHaveURL('/market-rates');
+  await expect(journal).toHaveAttribute('aria-current', 'page');
+  await main.getByRole('link', { name: 'Home' }).click();
+  await expect(page).toHaveURL('/');
+  await expect(page.getByText('Backend status')).toBeVisible();
+  await journal.click();
+  await expect(page).toHaveURL('/journal');
+  await page.getByRole('banner').getByRole('link', { name: 'Garments One home' }).click();
+  await expect(page).toHaveURL('/');
+});
+
+test('admin signs in from Home and opens Journal through Administration', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('banner').getByRole('link', { name: 'Sign in' }).click();
+  await signIn(page, 'Admin');
+  await expect(page).toHaveURL('/');
+  const main = page.getByRole('navigation', { name: 'Main', exact: true });
+  await expect(main.getByRole('link')).toHaveText(['Home', 'Journal', 'Admin']);
+  await main.getByRole('link', { name: 'Admin' }).click();
+  await expect(page).toHaveURL('/admin');
+  await expect(page.getByRole('heading', { name: 'Administration' })).toBeVisible();
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.getByRole('main').getByRole('link', { name: 'Journal', exact: true }).click();
+  await expect(page).toHaveURL('/admin/journal');
+  await expect(page.getByRole('heading', { name: 'Articles' })).toBeVisible();
+  await expect(main.getByRole('link', { name: 'Admin' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('navigation', { name: 'Journal management' }).getByRole('link')).toHaveText([
+    'Articles', 'Comments', 'Media', 'Categories & tags', 'Market rates',
+  ]);
+  await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Admin' }).click();
+  await expect(page).toHaveURL('/admin');
+  await page.getByRole('banner').getByRole('button', { name: 'Sign out' }).click();
+  await expect(page).toHaveURL('/');
+  await expect(main.getByRole('link')).toHaveText(['Home', 'Journal']);
+});
+
+test('admin entry requires a session and rejects reader accounts', async ({ page }) => {
+  await page.goto('/admin');
+  await page.getByRole('main').getByRole('link', { name: 'Sign in', exact: true }).click();
+  await signIn(page, 'Reader');
+  await expect(page).toHaveURL('/admin');
+  await expect(page.getByText(/does not have administrator access/)).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Main', exact: true }).getByRole('link')).toHaveText([
+    'Home', 'Journal',
+  ]);
+  await page.goto('/admin/journal/new');
+  await expect(page.getByText(/does not have administrator access/)).toBeVisible();
+  await expect(page.locator('[name=title]')).toHaveCount(0);
+});

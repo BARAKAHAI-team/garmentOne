@@ -1,5 +1,4 @@
 'use client';
-import Guard from '@/components/admin/guard';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -13,7 +12,7 @@ import { dateText } from '@/lib/format';
 import { query } from '@/lib/api';
 import type { List, Story } from '@/types/journal';
 
-function Posts() {
+export default function Posts() {
   const params = useSearchParams();
   const [status, setStatus] = useState('');
   const [kind, setKind] = useState('');
@@ -164,13 +163,5 @@ function Posts() {
         )
       )}
     </>
-  );
-}
-
-export default function Page() {
-  return (
-    <Guard>
-      <Posts />
-    </Guard>
   );
 }

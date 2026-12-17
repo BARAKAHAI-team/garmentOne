@@ -14,7 +14,7 @@ Use Node.js 24 LTS with npm. The supplied Supabase and root tooling require Node
 | npm run lint | Check backend, backend tests and frontend |
 | npm test | Run API, database, permission, image and SDK tests locally |
 | npx playwright install chromium | Install the optional test browser once |
-| npm run test:browser | Start a fresh demo and run the three Chromium workflows |
+| npm run test:browser | Start a fresh demo and run the six Chromium workflows |
 | npm run build | Compile the API and build the production frontend |
 | npm --prefix backend start | Run the compiled Express server |
 | npm --prefix frontend start | Run the built Next.js site |
@@ -31,6 +31,8 @@ The tests do not contact a hosted project, send an SMS or use Google credentials
 
 | Symptom | Check |
 | --- | --- |
+| Home reports the backend is unreachable | Check that Express is running and NEXT_PUBLIC_API_URL includes /api. Open http://localhost:4000/api/health with the default settings. |
+| Port 3000 or 4000 in use | Stop the other process. For connected development, match PORT, NEXT_PUBLIC_API_URL and CORS_ORIGIN to the ports in use. Restart after editing environment files. |
 | API health works, journal does not | Check the database keys, schema migration and project URL. Health only confirms Express is running. |
 | Blank journal on a fresh connected project | Create a category and publish the first article. Demo rows stay separate. |
 | Browser CORS error | Match CORS_ORIGIN to the exact scheme, host and port of the frontend. |

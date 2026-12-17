@@ -21,7 +21,7 @@ export async function api<T>(path: string, init: RequestInit & { token?: string 
       signal: init.signal ?? AbortSignal.timeout(rest.body instanceof FormData ? 65000 : 15000),
     });
   } catch {
-    throw new ApiError(503, 'Cannot reach the journal. Check your connection and try again.');
+    throw new ApiError(503, 'Cannot reach the server. Check your connection and try again.');
   }
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));

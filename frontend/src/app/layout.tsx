@@ -11,8 +11,8 @@ import { Header, Logo } from '@/components/header';
 
 export const metadata: Metadata = {
   metadataBase: new URL(publicEnv.siteUrl),
-  title: { default: 'Industry Journal | Garments One', template: '%s | Garments One' },
-  description: 'Read garment industry news, practical production guides and textile market rates.',
+  title: { default: 'Garments One', template: '%s | Garments One' },
+  description: 'Garments One is a platform for the garment industry.',
 };
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
@@ -42,7 +42,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <Suspense
               fallback={
                 <div className="shell py-16" role="status">
-                  Loading journal…
+                  Loading…
                 </div>
               }
             >
@@ -53,9 +53,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <div className="shell">
               <Logo />
               <nav aria-label="Footer">
+                <Link href="/">Home</Link>
                 <Link href="/journal">Journal</Link>
-                <Link href="/market-rates">Market rates</Link>
-                <Link href="/admin/journal">Journal admin</Link>
               </nav>
             </div>
           </footer>

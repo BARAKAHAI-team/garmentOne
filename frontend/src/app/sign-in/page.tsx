@@ -51,8 +51,10 @@ export default function SignIn() {
         <h1>Sign in</h1>
         <p className="muted">
           {next.startsWith('/admin')
-            ? 'Use your administrator account to manage the journal.'
-            : 'Sign in to join the discussion.'}
+            ? 'Use your administrator account to continue.'
+            : next.startsWith('/journal')
+              ? 'Sign in to join the discussion.'
+              : 'Sign in to Garments One.'}
         </p>
       </div>
       <Alert message={error || account.error || params.get('error_description')} />

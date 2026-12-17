@@ -1,4 +1,4 @@
-# Journal HTTP API
+# Garments One HTTP API
 
 Use the Express origin with the /api prefix. The local base is [http://localhost:4000/api](http://localhost:4000/api). Send JSON unless uploading an image. Protected routes require the Authorization header with a Bearer Supabase access token. Every /admin route requires an unblocked admin profile.
 
@@ -73,3 +73,9 @@ Submit the full article on create and update. Replace the category UUID with a r
 ## Errors
 
 Responses include an error message. Status codes cover invalid inputs (400), missing or expired credentials (401), insufficient access (403), missing or hidden records (404), duplicates or stale edits (409), oversized payloads (413), throttling (429) and provider failures (502 or 503). Successful creates return 201. Other successful requests return 200. The server does not send private provider credentials in its error responses.
+
+## Extending the platform
+
+The public health endpoint returns status, service, uptime and timestamp. It can respond before Supabase is configured.
+
+For a new feature, add a service in `backend/src/services`, an HTTP controller in `backend/src/controllers` and any input schemas in `backend/src/validators`. Mount its router in `backend/src/routes/index.ts` alongside the health and Journal routers. Document its endpoints here and add tests for access and errors.
