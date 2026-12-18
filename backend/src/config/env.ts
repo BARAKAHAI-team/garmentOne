@@ -9,9 +9,20 @@ const schema = z.object({
   // They are enforced when the Supabase client is first used (see lib/supabase.ts).
   SUPABASE_URL: z.string().url().optional().or(z.literal('')),
   SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
-  CLOUDINARY_CLOUD_NAME: z.string().optional(),
-  CLOUDINARY_API_KEY: z.string().optional(),
-  CLOUDINARY_API_SECRET: z.string().optional(),
+  CALC_CONTRAST_ENABLED: z
+    .enum(['true', 'false'])
+    .optional()
+    .default('false')
+    .transform((v) => v === 'true'),
+  CALC_BREAKDOWN_MODE: z.enum(['areas', 'full']).optional().default('areas'),
+  CALC_STORE_MODE: z.enum(['auto', 'supabase', 'memory']).optional().default('auto'),
+  COMPANY_NAME: z
+    .string()
+    .optional()
+    .default('Garments One Research & Development Pvt. Ltd.'),
+  RAZORPAY_KEY_ID: z.string().optional().default(''),
+  RAZORPAY_KEY_SECRET: z.string().optional().default(''),
+  RAZORPAY_WEBHOOK_SECRET: z.string().optional().default(''),
 });
 
 const parsed = schema.safeParse(process.env);

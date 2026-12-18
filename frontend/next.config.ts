@@ -1,16 +1,24 @@
-import path from 'node:path';
-import type { NextConfig } from 'next';
+import path from "path";
+import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  devIndicators: false,
   cacheComponents: true,
   partialPrefetching: true,
+  serverExternalPackages: ["pdfkit", "exceljs"],
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "**.supabase.co",
+      },
+    ],
+  },
   turbopack: {
-    root: path.resolve(process.cwd(), '..'),
+    root: path.resolve(__dirname),
     rules: {
-      '*.css': {
-        loaders: ['@tailwindcss/turbopack'],
-        as: '*.css',
+      "*.css": {
+        loaders: ["@tailwindcss/turbopack"],
+        as: "*.css",
       },
     },
   },

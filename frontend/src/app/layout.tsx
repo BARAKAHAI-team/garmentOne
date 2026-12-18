@@ -1,63 +1,75 @@
 import type { Metadata } from 'next';
-import { Suspense, type ReactNode } from 'react';
-import Link from 'next/link';
-import '@fontsource-variable/dm-sans';
-import '@fontsource-variable/source-serif-4';
-import '@fontsource-variable/source-serif-4/wght-italic.css';
+import { Archivo, Cinzel, Hanken_Grotesk, Source_Serif_4 } from 'next/font/google';
 import './globals.css';
-import { publicEnv } from '@/lib/env';
-import Providers from '@/components/session';
-import { Header, Logo } from '@/components/header';
+import { Providers } from '@/context/Providers';
+import { Header } from '@/components/layout/Header';
+import { Footer } from '@/components/layout/Footer';
+
+const archivo = Archivo({
+  variable: '--font-archivo',
+  subsets: ['latin'],
+  axes: ['wdth'],
+  display: 'swap',
+  adjustFontFallback: true,
+  fallback: ['Arial Narrow', 'Arial', 'sans-serif'],
+});
+
+const hanken = Hanken_Grotesk({
+  variable: '--font-hanken',
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  display: 'swap',
+  adjustFontFallback: true,
+  fallback: ['system-ui', 'sans-serif'],
+});
+
+const sourceSerif = Source_Serif_4({
+  variable: '--font-serif',
+  subsets: ['latin'],
+  axes: ['opsz'],
+  display: 'swap',
+  adjustFontFallback: true,
+  fallback: ['Georgia', 'serif'],
+});
+
+const cinzel = Cinzel({
+  variable: '--font-logo',
+  subsets: ['latin'],
+  weight: ['600', '700'],
+  display: 'swap',
+  adjustFontFallback: true,
+  fallback: ['Georgia', 'serif'],
+});
 
 export const metadata: Metadata = {
-  metadataBase: new URL(publicEnv.siteUrl),
-  title: { default: 'Garments One', template: '%s | Garments One' },
-  description: 'Garments One is a platform for the garment industry.',
+  title: {
+    default: 'Garments One | Pattern Blocks, Costing and Apparel Studio',
+    template: '%s | Garments One',
+  },
+  description:
+    'Ready-to-cut graded garment patterns, woven and knit consumption calculator, custom job orders, studio apparel and trade journal.',
 };
-export default function RootLayout({ children }: { children: ReactNode }) {
+
+export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en">
-      <body>
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      className={`${archivo.variable} ${hanken.variable} ${sourceSerif.variable} ${cinzel.variable} h-full antialiased`}
+    >
+      <body className="flex min-h-full flex-col bg-cream text-ink">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[6px] focus:bg-paper focus:px-4 focus:py-2.5 focus:text-[14px] focus:font-semibold focus:text-ink focus:outline-2 focus:outline-offset-2 focus:outline-gold"
+        >
+          Skip to main content
+        </a>
         <Providers>
-          <a className="skip" href="#main">
-            Skip to content
-          </a>
-          {publicEnv.demo && (
-            <div className="demo-strip">
-              Local demo · Sample articles and rates · Changes reset on restart
-            </div>
-          )}
-          <Suspense
-            fallback={
-              <header className="mast">
-                <div className="shell mast-inner">
-                  <Logo />
-                </div>
-              </header>
-            }
-          >
-            <Header />
-          </Suspense>
-          <main id="main">
-            <Suspense
-              fallback={
-                <div className="shell py-16" role="status">
-                  Loading…
-                </div>
-              }
-            >
-              {children}
-            </Suspense>
+          <Header />
+          <main id="main-content" className="flex-1">
+            {children}
           </main>
-          <footer className="site-footer">
-            <div className="shell">
-              <Logo />
-              <nav aria-label="Footer">
-                <Link href="/">Home</Link>
-                <Link href="/journal">Journal</Link>
-              </nav>
-            </div>
-          </footer>
+          <Footer />
         </Providers>
       </body>
     </html>

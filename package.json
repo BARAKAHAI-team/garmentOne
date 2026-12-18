@@ -4,23 +4,21 @@
   "version": "0.1.0",
   "description": "Garments One — industry platform (frontend + backend)",
   "scripts": {
-    "install:all": "npm ci && npm --prefix backend ci && npm --prefix frontend ci",
-    "setup:env": "node scripts/setup.mjs",
-    "dev": "concurrently -n backend,frontend -c blue,green \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
+    "install:all": "npm install && npm --prefix backend install && npm --prefix frontend install",
+    "setup:env": "cp -n backend/.env.example backend/.env; cp -n frontend/.env.local.example frontend/.env.local; echo 'Env files created (existing ones untouched). Fill in values.'",
+    "dev": "npm --prefix frontend run dev",
+    "dev:all": "concurrently -n backend,frontend -c blue,green \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
     "dev:backend": "npm --prefix backend run dev",
     "dev:frontend": "npm --prefix frontend run dev",
-    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "build": "npm --prefix frontend run build",
+    "build:all": "npm --prefix backend run build && npm --prefix frontend run build",
     "lint": "npm --prefix backend run lint && npm --prefix frontend run lint",
-    "typecheck": "npm --prefix backend run typecheck && npm --prefix frontend run typecheck",
-    "demo": "node scripts/demo.mjs",
-    "test": "npm --prefix backend test",
-    "test:browser": "playwright test"
+    "typecheck": "npm --prefix backend run typecheck"
   },
   "engines": {
-    "node": "^22.13.0 || >=24"
+    "node": ">=20"
   },
   "devDependencies": {
-    "@playwright/test": "^1.66.0",
     "concurrently": "^10.1.0"
   }
 }

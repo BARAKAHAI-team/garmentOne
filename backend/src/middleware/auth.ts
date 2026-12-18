@@ -1,4 +1,3 @@
-import { getProfile } from '../services/journal.service';
 import { NextFunction, Request, Response } from 'express';
 import { getSupabaseAdmin } from '../lib/supabase';
 
@@ -24,12 +23,29 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
   }
 }
 
-export async function requireProfile(req: Request, res: Response, next: NextFunction) {
-  res.locals.profile = await getProfile(req.user!.id);
-  next();
-}
-export function requireAdmin(_req: Request, res: Response, next: NextFunction) {
-  if (res.locals.profile.role !== 'admin')
-    return res.status(403).json({ error: 'Administrator access required.' });
-  next();
+const DEFAULT_ADMIN_EMAILS = ['iammusharraf11@gmail.com'];
+
+/** Requires authenticated user with admin role in `profiles` or configured admin email. */
+export async function requireAdmin(req: Request, res: Response, next: NextFunction) {
+  await requireAuth(req, res, async (err?: unknown) => {
+    if (err) return next(err);
+    if (!req.user) return;
+    try {
+      const email = req.user.email?.trim().toLowerCase() ?? '';
+      if (DEFAULT_ADMIN_EMAILS.includes(email)) {
+        return next();
+      }
+      const { data } = await getSupabaseAdmin()
+        .from('profiles')
+        .select('role')
+        .eq('id', req.user.id)
+        .maybeSingle();
+      if (data?.role === 'admin') {
+        return next();
+      }
+      return res.status(403).json({ error: 'Admin access required' });
+    } catch (adminErr) {
+      next(adminErr);
+    }
+  });
 }

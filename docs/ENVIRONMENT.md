@@ -1,29 +1,25 @@
-# Environment reference
+# Environment variables
 
-Use `npm run setup:env` from the root. See the [connection guide](SETUP.md) for the full sequence.
+## Backend (`backend/.env`)
+| Variable | Required | Secret | Notes |
+|----------|----------|--------|-------|
+| `NODE_ENV` | no | no | development / test / production |
+| `PORT` | no | no | Default 4000 |
+| `CORS_ORIGIN` | no | no | Comma-separated allowed origins. Default http://localhost:3000 |
+| `SUPABASE_URL` | for Supabase features | no | Project URL |
+| `SUPABASE_SERVICE_ROLE_KEY` | for Supabase features | **YES** | Bypasses RLS. Backend only |
 
-## Express server
+## Frontend (`frontend/.env.local`)
+| Variable | Required | Secret | Notes |
+|----------|----------|--------|-------|
+| `NEXT_PUBLIC_API_URL` | no | no | Default http://localhost:4000/api |
+| `NEXT_PUBLIC_SUPABASE_URL` | for auth | no | Project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | for auth | no | Safe in browser only if RLS is enabled on all tables |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | no | no | Digits-only WhatsApp number (with country code) for support links |
 
-| Variable | Purpose |
-| --- | --- |
-| NODE_ENV | development, test or production |
-| PORT | API listener, default 4000 |
-| CORS_ORIGIN | Comma-separated trusted frontend origins, without trailing slashes |
-| SUPABASE_URL | Supabase project URL |
-| SUPABASE_SERVICE_ROLE_KEY | Server-only credential used by the API. Keep out of all client code. |
-| CLOUDINARY_CLOUD_NAME | Product environment used for journal images |
-| CLOUDINARY_API_KEY | Cloudinary signing key ID |
-| CLOUDINARY_API_SECRET | Server-only signing secret |
+Anything prefixed `NEXT_PUBLIC_` is bundled into browser code, so never put a secret there.
 
-## Next.js frontend
-
-| Variable | Purpose |
-| --- | --- |
-| NEXT_PUBLIC_API_URL | Absolute API base including /api, reachable from Next and the browser |
-| NEXT_PUBLIC_SITE_URL | Public site origin used for canonical URLs, social sharing and sitemap |
-| NEXT_PUBLIC_SUPABASE_URL | Same project URL as the backend |
-| NEXT_PUBLIC_SUPABASE_ANON_KEY | Browser-safe Supabase anon or publishable key |
-
-The frontend public variables are included in the build. Restart the dev servers after changes and rebuild for production. The demo launcher injects its own loopback configuration and sets NEXT_PUBLIC_JOURNAL_DEMO. Leave this demo flag unset in connected environments.
-
-Ignore local env files in Git. Only placeholder examples belong in the repository. If a private key is disclosed, rotate it at its provider.
+## Secrets policy
+- `.env` and `.env.*` are git-ignored. Only `*.example` files are committed.
+- Never put the service role key in the frontend.
+- If a secret is committed by mistake, rotate it in Supabase immediately. Deleting the commit is not enough.

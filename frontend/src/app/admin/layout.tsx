@@ -1,14 +1,11 @@
-import { Suspense, type ReactNode } from 'react';
-import Guard from '@/components/admin/guard';
-import { Loading } from '@/components/ui/feedback';
-import './admin.css';
+import type { Metadata } from 'next';
+import { AdminShell } from '@/components/features/admin/AdminShell';
 
-export const metadata = { title: 'Admin', robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  title: 'Admin Dashboard',
+  description: 'Manage patterns, design files, clothing products, news posts, orders and job enquiries.',
+};
 
-export default function AdminLayout({ children }: { children: ReactNode }) {
-  return (
-    <Suspense fallback={<Loading />}>
-      <Guard>{children}</Guard>
-    </Suspense>
-  );
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  return <AdminShell>{children}</AdminShell>;
 }

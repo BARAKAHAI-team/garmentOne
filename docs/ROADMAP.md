@@ -1,15 +1,11 @@
-# Platform roadmap
+# Roadmap
 
-The original roadmap describes the product plan. The table distinguishes the functions present in this code from the remaining work.
-
-| Phase | Original scope | Current implementation |
-| --- | --- | --- |
-| 0 | TECH-01 frontend and backend scaffold, environment loading, health endpoint and docs | Home, health check, Supabase clients, bearer authentication and documentation |
-| 1 | Home, Community, Blog, Designs, B2B, Profiles, Search, Auth and Admin UI | Platform home, Journal, sign-in, admin entry and Journal management |
-| 2 | Navigation, search, filters, forms and responsive behaviour | Shared navigation and Journal workflows |
-| 3 | Authentication, users, database, Q&A, blogs, B2B and designs | Supabase authentication, profiles, Journal articles, news, comments, media and market rates |
-| 4 | Marketplace downloads, payments, invoices and commissions | Planned |
-| 5 | Admin tools for users, content, designs, B2B, payments, reports and SEO | Journal publishing, moderation, media, tags, categories, SEO and rates |
-| 6 | Integration, mobile, permissions and performance testing | Local API and browser tests for the current platform and Journal. Hosted provider checks remain. |
-
-Cloudinary stores Journal images. The original plan for private design files remains separate. Before launch, configure the providers, verify the first admin and follow the [connected checks](SETUP.md).
+| Phase | Scope | Status |
+|-------|-------|--------|
+| 0 | TECH-01: frontend + backend scaffold, env loading, health endpoint, docs | Done |
+| 1 | UI/UX: Home, Community, Blog, Designs, B2B, Profiles, Search, Auth, Admin shell | Next |
+| 2 | Frontend functionality: navigation, search, filters, forms, responsive behaviour | |
+| 3 | Backend: auth, users, database, Q&A, blogs, B2B, designs | |
+| 4 | Marketplace: free/paid downloads, payments, invoices, commissions | |
+| 5 | Admin panel: users, content, designs, B2B, payments, reports, SEO | |
+| 6 | Integration and testing: mobile, security, performance, permissions | |
