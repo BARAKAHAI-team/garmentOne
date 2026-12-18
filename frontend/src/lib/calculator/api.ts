@@ -1,4 +1,3 @@
-import { publicEnv } from '../env';
 import type {
   CalculateResponse,
   EstimateMeta,
@@ -7,7 +6,7 @@ import type {
   StoredEstimate,
 } from './types';
 
-const BASE = `${publicEnv.apiUrl}/v1/calculator`;
+const BASE = '/api/v1/calculator';
 
 export class CalculatorApiError extends Error {
   constructor(

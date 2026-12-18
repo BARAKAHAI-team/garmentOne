@@ -5,7 +5,9 @@ import { Container } from '@/components/layout/Container';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { CalculatorWorkspace } from '@/components/features/calculator/CalculatorWorkspace';
-import { publicEnv } from '@/lib/env';
+import { calculatorEnv } from '@/lib/calculator/server/config';
+import { toPublicDefinition } from '@/lib/calculator/server/engine';
+import { getCalculatorStore } from '@/lib/calculator/server/service';
 import type { GarmentsListResponse, PublicGarmentDefinition } from '@/lib/calculator/types';
 
 export const metadata: Metadata = {
@@ -18,25 +20,27 @@ async function loadInitialCalculatorData(garmentParam?: string): Promise<{
   list: GarmentsListResponse | null;
   def: PublicGarmentDefinition | null;
 }> {
-  const base = `${publicEnv.apiUrl}/v1/calculator`;
   try {
-    const listRes = await fetch(`${base}/garments`, { cache: 'no-store' });
-    if (!listRes.ok) return { list: null, def: null };
-    const list = (await listRes.json()) as GarmentsListResponse;
+    const store = getCalculatorStore();
+    const garments = await store.listPublishedGarments();
+    const list: GarmentsListResponse = {
+      features: { contrast: calculatorEnv.CALC_CONTRAST_ENABLED },
+      garments,
+    };
+
     const chosenSlug =
-      (garmentParam &&
-        list.garments.some((g) => g.slug === garmentParam) &&
-        garmentParam) ||
-      list.garments[0]?.slug;
+      garmentParam && list.garments.some((g) => g.slug === garmentParam)
+        ? garmentParam
+        : undefined;
 
     if (!chosenSlug) return { list, def: null };
 
-    const defRes = await fetch(`${base}/garments/${encodeURIComponent(chosenSlug)}`, {
-      cache: 'no-store',
-    });
-    if (!defRes.ok) return { list, def: null };
-    const def = (await defRes.json()) as PublicGarmentDefinition;
-    return { list, def };
+    const garment = await store.getPublishedGarment(chosenSlug);
+    if (!garment) return { list, def: null };
+    return {
+      list,
+      def: toPublicDefinition(garment.definition) as unknown as PublicGarmentDefinition,
+    };
   } catch {
     return { list: null, def: null };
   }

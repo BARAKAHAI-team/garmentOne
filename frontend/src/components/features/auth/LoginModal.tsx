@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -9,6 +8,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { CheckCircle2, X } from 'lucide-react';
 import { Input } from '@/components/ui/Input';
+import { LogoMark } from '@/components/layout/Logo';
 import { useAuth } from '@/context/AuthProvider';
 import { useToast } from '@/context/ToastProvider';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
@@ -459,13 +459,7 @@ export function LoginModal() {
               <X className="h-5 w-5" strokeWidth={1.5} />
             </Dialog.Close>
 
-            <Image
-              src="/logo.png"
-              alt="Garments One"
-              width={3189}
-              height={598}
-              className="h-[26px] w-auto object-contain"
-            />
+            <LogoMark size="sm" />
             <Dialog.Title className="mt-2.5 text-[22px] font-semibold tracking-[-0.01em] text-ink">
               Sign in
             </Dialog.Title>

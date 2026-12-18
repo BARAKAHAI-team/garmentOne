@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Garment One — Brand Asset Sheet</title>
+  <style>
+    :root {
+      --ink: #171717;
+      --ink-soft: #242320;
+      --gold: #e9b92e;
+      --gold-deep: #c99400;
+      --cream: #fffdf6;
+      --white: #ffffff;
+      --line: #e9e5d9;
+      --line-dark: #34322d;
+      --muted: #686868;
+      --on-dark-muted: #d4d1c9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 40px 32px 64px;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    h1 { margin: 0 0 8px; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+    h2 { margin: 40px 0 12px; font-size: 18px; font-weight: 700; }
+    p.lead { margin: 0 0 28px; color: var(--muted); max-width: 68ch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .bg-white { background: var(--white); }
+    .bg-cream { background: var(--cream); }
+    .bg-ink { background: var(--ink); border-color: var(--line-dark); color: #ffffff; }
+    .meta {
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .bg-ink .meta { color: var(--on-dark-muted); border-top-color: var(--line-dark); }
+    .stage { min-height: 84px; display: flex; align-items: center; }
+    .stage.center { justify-content: center; }
+    .row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 20px; }
+    .size-box { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-size: 11px; color: var(--muted); }
+    .bg-ink .size-box { color: var(--on-dark-muted); }
+    .swatch-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+    .swatch { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--white); font-size: 12px; }
+    .swatch-chip { height: 48px; }
+    .swatch-info { padding: 8px 10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Garment One Research &amp; Development — Brand Sheet</h1>
+    <p class="lead">
+      Pure outlined vector lockups (traced 512×512 monkey + Cinzel Bold &amp; Hanken Grotesk SemiBold outlines, zero live text or filters), verified on white (#ffffff), cream (#fffdf6), and ink (#171717).
+    </p>
+
+    <h2>1. Primary &amp; Reversed Lockups Across Surfaces</h2>
+    <div class="grid-3">
+      <div class="panel bg-white">
+        <div class="stage"><img src="./garment-one-logo.svg" alt="Standard on white" style="width: 300px; height: auto;" /></div>
+        <div class="meta"><span>garment-one-logo.svg</span><span>White #ffffff</span></div>
+      </div>
+      <div class="panel bg-cream">
+        <div class="stage"><img src="./garment-one-logo.svg" alt="Standard on cream" style="width: 300px; height: auto;" /></div>
+        <div class="meta"><span>garment-one-logo.svg</span><span>Cream #fffdf6</span></div>
+      </div>
+      <div class="panel bg-ink">
+        <div class="stage"><img src="./garment-one-logo-reversed.svg" alt="Reversed on ink" style="width: 300px; height: auto;" /></div>
+        <div class="meta"><span>garment-one-logo-reversed.svg</span><span>Ink #171717</span></div>
+      </div>
+    </div>
+
+    <h2>2. Compact, Stacked &amp; Monochrome Lockups</h2>
+    <div class="grid-3">
+      <div class="panel bg-white">
+        <div class="stage"><img src="./garment-one-logo-compact.svg" alt="Compact on white" style="width: 260px; height: auto;" /></div>
+        <div class="meta"><span>garment-one-logo-compact.svg</span><span>No tagline (&lt;160px)</span></div>
+      </div>
+      <div class="panel bg-ink">
+        <div class="stage"><img src="./garment-one-logo-compact-reversed.svg" alt="Compact reversed" style="width: 260px; height: auto;" /></div>
+        <div class="meta"><span>garment-one-logo-compact-reversed.svg</span><span>Mobile dark header</span></div>
+      </div>
+      <div class="panel bg-cream">
+        <div class="stage center"><img src="./garment-one-logo-stacked.svg" alt="Stacked light" style="width: 210px; height: auto;" /></div>
+        <div class="meta"><span>garment-one-logo-stacked.svg</span><span>Stacked light</span></div>
+      </div>
+      <div class="panel bg-ink">
+        <div class="stage center"><img src="./garment-one-logo-stacked-reversed.svg" alt="Stacked reversed" style="width: 210px; height: auto;" /></div>
+        <div class="meta"><span>garment-one-logo-stacked-reversed.svg</span><span>Stacked dark</span></div>
+      </div>
+      <div class="panel bg-white">
+        <div class="stage"><img src="./garment-one-logo-mono-black.svg" alt="Mono black" style="width: 300px; height: auto;" /></div>
+        <div class="meta"><span>garment-one-logo-mono-black.svg</span><span>1-colour black</span></div>
+      </div>
+      <div class="panel bg-ink">
+        <div class="stage"><img src="./garment-one-logo-mono-white.svg" alt="Mono white" style="width: 300px; height: auto;" /></div>
+        <div class="meta"><span>garment-one-logo-mono-white.svg</span><span>1-colour white</span></div>
+      </div>
+    </div>
+
+    <h2>3. Marks, Monkey Silhouettes &amp; App Icons</h2>
+    <div class="grid-4">
+      <div class="panel bg-cream">
+        <div class="stage center"><img src="./garment-one-mark.svg" alt="Tile mark" style="width: 72px; height: 72px;" /></div>
+        <div class="meta"><span>garment-one-mark.svg</span><span>Tile mark</span></div>
+      </div>
+      <div class="panel bg-ink">
+        <div class="stage center"><img src="./garment-one-monkey.svg" alt="Gold monkey" style="width: 72px; height: auto;" /></div>
+        <div class="meta"><span>garment-one-monkey.svg</span><span>Gold silhouette</span></div>
+      </div>
+      <div class="panel bg-white">
+        <div class="stage center"><img src="./garment-one-monkey-black.svg" alt="Black monkey" style="width: 72px; height: auto;" /></div>
+        <div class="meta"><span>garment-one-monkey-black.svg</span><span>1-colour ink</span></div>
+      </div>
+      <div class="panel bg-ink">
+        <div class="stage center"><img src="./garment-one-monkey-white.svg" alt="White monkey" style="width: 72px; height: auto;" /></div>
+        <div class="meta"><span>garment-one-monkey-white.svg</span><span>1-colour white</span></div>
+      </div>
+    </div>
+
+    <h2>4. Legibility Scale Tests (Mark 16–64px &amp; Lockups 120–480px)</h2>
+    <div class="grid-2">
+      <div class="panel bg-white">
+        <div class="row">
+          <div class="size-box"><img src="./favicon.svg" alt="16px" width="16" height="16" /><span>16 px</span></div>
+          <div class="size-box"><img src="./favicon.svg" alt="24px" width="24" height="24" /><span>24 px</span></div>
+          <div class="size-box"><img src="./favicon.svg" alt="32px" width="32" height="32" /><span>32 px</span></div>
+          <div class="size-box"><img src="./garment-one-mark.svg" alt="48px" width="48" height="48" /><span>48 px</span></div>
+          <div class="size-box"><img src="./garment-one-mark.svg" alt="64px" width="64" height="64" /><span>64 px</span></div>
+        </div>
+        <div class="meta"><span>Small-size optimised favicon.svg (16–32px) &amp; mark (48–64px)</span><span>Scale check</span></div>
+      </div>
+      <div class="panel bg-cream">
+        <div class="row" style="flex-direction: column; align-items: flex-start; gap: 14px;">
+          <div class="size-box"><img src="./garment-one-logo-compact.svg" alt="120px" style="width: 120px; height: auto;" /><span>120 px (compact, no tagline)</span></div>
+          <div class="size-box"><img src="./garment-one-logo-compact.svg" alt="160px" style="width: 160px; height: auto;" /><span>160 px (compact threshold)</span></div>
+          <div class="size-box"><img src="./garment-one-logo.svg" alt="240px" style="width: 240px; height: auto;" /><span>240 px (standard lockup)</span></div>
+          <div class="size-box"><img src="./garment-one-logo.svg" alt="480px" style="width: 480px; max-width: 100%; height: auto;" /><span>480 px (full lockup)</span></div>
+        </div>
+        <div class="meta"><span>Horizontal lockups (tagline excluded &le;160px)</span><span>Scale check</span></div>
+      </div>
+    </div>
+
+    <h2>5. Brand Palette Tokens</h2>
+    <div class="swatch-row">
+      <div class="swatch"><div class="swatch-chip" style="background:#171717"></div><div class="swatch-info"><strong>Ink</strong><br/>#171717</div></div>
+      <div class="swatch"><div class="swatch-chip" style="background:#242320"></div><div class="swatch-info"><strong>Ink Soft</strong><br/>#242320</div></div>
+      <div class="swatch"><div class="swatch-chip" style="background:#e9b92e"></div><div class="swatch-info"><strong>Gold</strong><br/>#e9b92e</div></div>
+      <div class="swatch"><div class="swatch-chip" style="background:#c99400"></div><div class="swatch-info"><strong>Gold Deep</strong><br/>#c99400</div></div>
+      <div class="swatch"><div class="swatch-chip" style="background:#fffdf6"></div><div class="swatch-info"><strong>Cream</strong><br/>#fffdf6</div></div>
+      <div class="swatch"><div class="swatch-chip" style="background:#686868"></div><div class="swatch-info"><strong>Tagline Ink</strong><br/>#686868</div></div>
+    </div>
+  </div>
+</body>
+</html>

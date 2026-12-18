@@ -71,6 +71,7 @@
   --font-sans: var(--font-hanken), system-ui, sans-serif;
   --font-display: var(--font-archivo), "Arial Narrow", Arial, sans-serif;
   --font-serif: var(--font-serif), Georgia, serif;
+  --font-logo: var(--font-logo), Georgia, serif;
 }
 
 @layer base {
@@ -153,50 +154,52 @@
   }
 }
 
-/* Typographic scale classes */
-.font-display-hero {
-  font-family: var(--font-archivo), "Arial Narrow", Arial, sans-serif;
-  font-weight: 600;
-  font-stretch: 82%;
-  font-variation-settings: "wdth" 82;
-  font-kerning: normal;
-  font-size: clamp(3.25rem, 2rem + 5.4vw, 6.5rem);
-  line-height: 0.95;
-  letter-spacing: -0.022em;
-  text-wrap: balance;
-}
+/* Typographic scale classes inside @layer components so utility classes can tune them */
+@layer components {
+  .font-display-hero {
+    font-family: var(--font-archivo), "Arial Narrow", Arial, sans-serif;
+    font-weight: 600;
+    font-stretch: 82%;
+    font-variation-settings: "wdth" 82;
+    font-kerning: normal;
+    font-size: clamp(3.25rem, 2rem + 5.4vw, 6.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
 
-.font-heading-section {
-  font-family: var(--font-archivo), "Arial Narrow", Arial, sans-serif;
-  font-weight: 600;
-  font-stretch: 88%;
-  font-variation-settings: "wdth" 88;
-  font-kerning: normal;
-  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
-  line-height: 1.04;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
-}
+  .font-heading-section {
+    font-family: var(--font-archivo), "Arial Narrow", Arial, sans-serif;
+    font-weight: 600;
+    font-stretch: 88%;
+    font-variation-settings: "wdth" 88;
+    font-kerning: normal;
+    font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+    line-height: 1.04;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
 
-.font-heading-line {
-  font-family: var(--font-archivo), "Arial Narrow", Arial, sans-serif;
-  font-weight: 600;
-  font-stretch: 86%;
-  font-variation-settings: "wdth" 86;
-  font-kerning: normal;
-  font-size: clamp(1.625rem, 1.15rem + 1.5vw, 2.35rem);
-  line-height: 1.08;
-  letter-spacing: -0.015em;
-}
+  .font-heading-line {
+    font-family: var(--font-archivo), "Arial Narrow", Arial, sans-serif;
+    font-weight: 600;
+    font-stretch: 86%;
+    font-variation-settings: "wdth" 86;
+    font-kerning: normal;
+    font-size: clamp(1.625rem, 1.15rem + 1.5vw, 2.35rem);
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+  }
 
-.font-journal-prose {
-  font-family: var(--font-serif), Georgia, serif;
-  font-optical-sizing: auto;
-  font-weight: 400;
-}
+  .font-journal-prose {
+    font-family: var(--font-serif), Georgia, serif;
+    font-optical-sizing: auto;
+    font-weight: 400;
+  }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums lining-nums;
+  .tabular-nums {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
 }
 
 /* CSS-only hero load sequence & floating layer motion */
@@ -211,8 +214,8 @@
 
 @keyframes g1-hero-rise {
   from {
-    opacity: 0;
-    transform: translateY(12px);
+    opacity: 0.92;
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -294,28 +297,23 @@
 }
 
 .animate-g1-hero-line-1 {
-  opacity: 0;
-  animation: g1-hero-rise 480ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  animation: g1-hero-rise 280ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
 }
 
 .animate-g1-hero-line-2 {
-  opacity: 0;
-  animation: g1-hero-rise 480ms cubic-bezier(0.22, 0.61, 0.36, 1) 90ms forwards;
+  animation: g1-hero-rise 300ms cubic-bezier(0.22, 0.61, 0.36, 1) 40ms forwards;
 }
 
 .animate-g1-hero-sub {
-  opacity: 0;
-  animation: g1-hero-rise 480ms cubic-bezier(0.22, 0.61, 0.36, 1) 170ms forwards;
+  animation: g1-hero-rise 320ms cubic-bezier(0.22, 0.61, 0.36, 1) 70ms forwards;
 }
 
 .animate-g1-hero-cta {
-  opacity: 0;
-  animation: g1-hero-rise 480ms cubic-bezier(0.22, 0.61, 0.36, 1) 240ms forwards;
+  animation: g1-hero-rise 320ms cubic-bezier(0.22, 0.61, 0.36, 1) 100ms forwards;
 }
 
 .animate-g1-hero-specs {
-  opacity: 0;
-  animation: g1-hero-rise 480ms cubic-bezier(0.22, 0.61, 0.36, 1) 310ms forwards;
+  animation: g1-hero-rise 320ms cubic-bezier(0.22, 0.61, 0.36, 1) 130ms forwards;
 }
 
 .animate-g1-tab-in {

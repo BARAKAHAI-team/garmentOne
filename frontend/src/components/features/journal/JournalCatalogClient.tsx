@@ -1,12 +1,11 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { PostCard } from '@/components/features/journal/PostCard';
 import { CardGridSkeleton } from '@/components/ui/Skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/StateViews';
 import { getPosts } from '@/lib/data';
-import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import type { Post, PostCategory } from '@/types';
 
@@ -96,43 +95,9 @@ export function JournalCatalogClient({ initialPosts }: { initialPosts: Post[] })
           onAction={() => selectCategory('all')}
         />
       ) : (
-        <div className="divide-y divide-line border-y border-line">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {posts.map((post) => (
-            <article
-              key={post.id}
-              className="grid grid-cols-1 gap-4 py-7 transition-colors duration-150 md:grid-cols-12 md:gap-8"
-            >
-              <div className="flex flex-col gap-1 text-[14px] text-muted md:col-span-3">
-                <time dateTime={post.publishedAt} className="tabular-nums text-ink">
-                  {formatDate(post.publishedAt)}
-                </time>
-                <span className="font-medium text-gold-text">{post.category}</span>
-                <span className="tabular-nums">{post.readTimeMinutes} min read</span>
-              </div>
-
-              <div className="md:col-span-9">
-                <h2 className="font-heading-line text-ink">
-                  <Link
-                    href={`/journal/${post.slug}`}
-                    className="underline decoration-transparent decoration-2 underline-offset-[6px] transition-colors duration-150 hover:text-gold-text hover:decoration-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
-                  >
-                    {post.title}
-                  </Link>
-                </h2>
-                <p className="mt-2.5 max-w-[62ch] text-[16px] leading-[1.6] text-muted">
-                  {post.excerpt}
-                </p>
-                <div className="mt-4 flex flex-wrap items-center gap-6 text-[14px]">
-                  <span className="text-muted">By {post.author}</span>
-                  <Link
-                    href={`/journal/${post.slug}`}
-                    className="font-medium text-gold-text underline underline-offset-4 transition-colors duration-150 hover:text-ink"
-                  >
-                    Read article
-                  </Link>
-                </div>
-              </div>
-            </article>
+            <PostCard key={post.id} post={post} />
           ))}
         </div>
       )}

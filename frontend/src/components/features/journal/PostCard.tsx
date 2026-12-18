@@ -13,8 +13,11 @@ export function PostCard({ post }: { post: Post }) {
         href={href}
         className="group flex h-full flex-col focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-gold"
       >
-        <div className="border-b border-line">
-          <JournalCover post={post} />
+        <div className="overflow-hidden border-b border-line">
+          <JournalCover
+            post={post}
+            className="transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+          />
         </div>
 
         <div className="flex flex-1 flex-col p-4">
@@ -31,7 +34,12 @@ export function PostCard({ post }: { post: Post }) {
 
           <p className="mt-2 flex-1 text-[14px] leading-relaxed text-muted">{post.excerpt}</p>
 
-          <p className="mt-4 border-t border-line pt-3 text-[13px] text-muted">{post.author}</p>
+          <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-[13px]">
+            <span className="text-muted">{post.author}</span>
+            <span className="font-medium text-gold-text underline-offset-4 group-hover:underline">
+              Read guide
+            </span>
+          </div>
         </div>
       </Link>
     </Card>

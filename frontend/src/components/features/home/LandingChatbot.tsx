@@ -29,39 +29,32 @@ interface QuickPrompt {
 
 const QUICK_PROMPTS: QuickPrompt[] = [
   {
-    id: 'calc',
-    label: 'How does the fabric consumption calculator work?',
+    id: 'shop',
+    label: 'Do you ship kurtas and shirts across India?',
     reply:
-      'Enter garment measurements, fabric width (inch), and shrinkage percentages for each line. The server calculates exact woven meterage per piece and order totals in INR, with PDF and Excel downloads.',
-    action: { label: 'Open fabric calculator', href: '/calculator' },
+      'Yes. All ready-to-wear cotton cambric kurtas, 40s Oxford shirts, Tiruppur tees, and tailor aprons ship across India with tracked courier delivery.',
+    action: { label: 'Open clothing shop', href: '/shop' },
   },
   {
     id: 'formats',
-    label: 'What file formats come with pattern blocks?',
+    label: 'Can I get paper pattern prints as well as PDF?',
     reply:
-      'Digital pattern blocks include graded A0 and A4 PDF sheets, editable vector templates (AI / CDR), and Excel bill-of-materials measurement specs ready for cutting rooms.',
+      'Yes. Download instant A4/A0 PDF, AI, CDR, and Excel size sheets, or add folded 90 GSM brown-sheet paper patterns couriered straight to your workshop or home.',
     action: { label: 'Browse patterns', href: '/patterns' },
   },
   {
+    id: 'calc',
+    label: 'How do I check 44-inch vs 58-inch cloth usage?',
+    reply:
+      'Open the Cloth Calculator, choose your garment measurements and cloth panna width (inch), and get exact metres, total cloth cost in ₹, and PDF/Excel summaries.',
+    action: { label: 'Open cloth calculator', href: '/calculator' },
+  },
+  {
     id: 'custom-job',
-    label: 'How do I submit a custom drafting or grading job?',
+    label: 'Can your masterji draft a custom boutique pattern?',
     reply:
-      'Upload your tech pack, sample measurements, or reference photos along with target fabric GSM and size range. Every enquiry receives a tracked Job ID reviewed by our pattern masters.',
-    action: { label: 'Submit a job order', href: '/jobs/new' },
-  },
-  {
-    id: 'print',
-    label: 'Can I order printed brown-sheet patterns?',
-    reply:
-      'Yes. Selected pattern kits include an optional 90 GSM plotted brown-sheet print add-on couriered flat-folded with grainlines, notches, and seam allowances marked.',
-    action: { label: 'View printable blocks', href: '/patterns?type=paid' },
-  },
-  {
-    id: 'shop',
-    label: 'How do studio apparel orders ship?',
-    reply:
-      'Combed cotton tees, Oxford shirts, kurtas, and studio workwear carry live variant stock and dispatch across India via tracked courier. You can view your order status anytime in your account.',
-    action: { label: 'Open clothing store', href: '/shop' },
+      'Yes. Send your kurta or shirt sample photo and measurements to receive a Job ID and custom-graded pattern sheets for your chosen fabric.',
+    action: { label: 'Request custom pattern', href: '/jobs/new' },
   },
 ];
 
@@ -69,11 +62,13 @@ function matchFreeTextReply(input: string): { reply: string; action?: ChatAction
   const q = input.toLowerCase();
 
   if (
-    q.includes('calc') ||
-    q.includes('consum') ||
-    q.includes('metre') ||
-    q.includes('fabric') ||
-    q.includes('cost')
+    q.includes('shop') ||
+    q.includes('shirt') ||
+    q.includes('kurta') ||
+    q.includes('ship') ||
+    q.includes('buy') ||
+    q.includes('cloth') ||
+    q.includes('order')
   ) {
     return { reply: QUICK_PROMPTS[0].reply, action: QUICK_PROMPTS[0].action };
   }
@@ -83,9 +78,19 @@ function matchFreeTextReply(input: string): { reply: string; action?: ChatAction
     q.includes('ai') ||
     q.includes('format') ||
     q.includes('pattern') ||
+    q.includes('print') ||
     q.includes('block')
   ) {
     return { reply: QUICK_PROMPTS[1].reply, action: QUICK_PROMPTS[1].action };
+  }
+  if (
+    q.includes('calc') ||
+    q.includes('consum') ||
+    q.includes('metre') ||
+    q.includes('fabric') ||
+    q.includes('cost')
+  ) {
+    return { reply: QUICK_PROMPTS[2].reply, action: QUICK_PROMPTS[2].action };
   }
   if (
     q.includes('job') ||
@@ -94,26 +99,14 @@ function matchFreeTextReply(input: string): { reply: string; action?: ChatAction
     q.includes('quote') ||
     q.includes('tech pack')
   ) {
-    return { reply: QUICK_PROMPTS[2].reply, action: QUICK_PROMPTS[2].action };
-  }
-  if (q.includes('print') || q.includes('brown') || q.includes('plot') || q.includes('sheet')) {
     return { reply: QUICK_PROMPTS[3].reply, action: QUICK_PROMPTS[3].action };
-  }
-  if (
-    q.includes('shop') ||
-    q.includes('shirt') ||
-    q.includes('kurta') ||
-    q.includes('ship') ||
-    q.includes('order')
-  ) {
-    return { reply: QUICK_PROMPTS[4].reply, action: QUICK_PROMPTS[4].action };
   }
 
   return {
     reply:
-      'Our studio team can help with graded pattern blocks, fabric consumption studies, or bespoke drafting enquiries directly on WhatsApp.',
+      'Our team can help you pick clothing sizes, choose garment patterns, or plan fabric quantities directly on WhatsApp.',
     action: {
-      label: 'Message studio support',
+      label: 'Chat on WhatsApp',
       href: `https://wa.me/${publicEnv.whatsappNumber}`,
       external: true,
     },
@@ -128,7 +121,7 @@ export function LandingChatbot() {
     {
       id: 'welcome',
       sender: 'assistant',
-      text: 'Pick a quick question below or write your own enquiry.',
+      text: 'Hello. Choose a question below or ask about our clothing shop, garment patterns, or fabric calculator.',
     },
   ]);
 
@@ -220,10 +213,10 @@ export function LandingChatbot() {
               </div>
               <div>
                 <h2 className="text-[15px] font-semibold leading-tight text-on-dark">
-                  Garments One Desk
+                  Garments One Guide
                 </h2>
                 <p className="mt-0.5 text-[12px] text-on-dark-muted">
-                  Patterns, costing and custom jobs
+                  Clothing, patterns and fabric help
                 </p>
               </div>
             </div>
@@ -368,7 +361,7 @@ export function LandingChatbot() {
               />
             </span>
             <span className="text-[14px] font-semibold tracking-[-0.01em] text-on-dark">
-              Studio Desk
+              Ask Garments One
             </span>
           </>
         )}

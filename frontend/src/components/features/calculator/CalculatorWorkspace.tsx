@@ -2,7 +2,6 @@
 
 import * as React from 'react';
 import { Button } from '@/components/ui/Button';
-import { Modal } from '@/components/ui/Modal';
 import { useCalculation } from '@/hooks/useCalculation';
 import {
   fetchCalculatorGarments,
@@ -46,6 +45,7 @@ interface WorkspaceState {
 
 type Action =
   | { type: 'INIT_LINE'; line: EstimateLineDraft }
+  | { type: 'CLEAR_LINES' }
   | { type: 'RESTORE_DRAFT'; draft: CalculatorDraftSnapshot }
   | { type: 'SELECT_LINE'; id: string }
   | { type: 'ADD_LINE'; line: EstimateLineDraft }
@@ -81,6 +81,8 @@ function reducer(state: WorkspaceState, action: Action): WorkspaceState {
   switch (action.type) {
     case 'INIT_LINE':
       return { lines: [action.line], activeLineId: action.line.id, meta: {} };
+    case 'CLEAR_LINES':
+      return { lines: [], activeLineId: '', meta: {} };
     case 'RESTORE_DRAFT':
       return {
         lines: action.draft.lines,
@@ -111,7 +113,6 @@ function reducer(state: WorkspaceState, action: Action): WorkspaceState {
       return { ...state, lines: [...state.lines, copy], activeLineId: copy.id };
     }
     case 'REMOVE_LINE': {
-      if (state.lines.length <= 1) return state;
       const next = state.lines.filter((l) => l.id !== action.id);
       const nextActive =
         state.activeLineId === action.id ? (next[0]?.id ?? '') : state.activeLineId;
@@ -213,10 +214,12 @@ export function CalculatorWorkspace({
 
   const [pendingDraft, setPendingDraft] = React.useState<CalculatorDraftSnapshot | null>(null);
   const [versionUpdatedNotice, setVersionUpdatedNotice] = React.useState(false);
-  const [chooserOpen, setChooserOpen] = React.useState(false);
+  const [addMenuOpen, setAddMenuOpen] = React.useState(false);
+  const [addingSlug, setAddingSlug] = React.useState<string | null>(null);
   const [reviewOpen, setReviewOpen] = React.useState(false);
   const [showAllErrors, setShowAllErrors] = React.useState(false);
   const [isMobile, setIsMobile] = React.useState(false);
+  const railRef = React.useRef<HTMLDivElement | null>(null);
   const [openSections, setOpenSections] = React.useState<string[]>(() => {
     if (!initialDefaultDef) return ['body'];
     const firstIncomplete = initialDefaultDef.sections.find((sec) =>
@@ -236,7 +239,7 @@ export function CalculatorWorkspace({
     return () => mq.removeEventListener('change', sync);
   }, []);
 
-  // Load garments list & default garment if not preloaded by SSR
+  // Load garments list (and preselected garment only when explicitly requested via URL param)
   React.useEffect(() => {
     let active = true;
     const ensureLoaded = async () => {
@@ -245,12 +248,10 @@ export function CalculatorWorkspace({
         if (!active) return;
         setGarmentsList(list);
 
-        const preferredSlug =
-          (initialGarmentSlug &&
-            list.garments.some((g) => g.slug === initialGarmentSlug) &&
-            initialGarmentSlug) ||
-          list.garments[0]?.slug;
-
+        if (!initialGarmentSlug) return;
+        const preferredSlug = list.garments.some((g) => g.slug === initialGarmentSlug)
+          ? initialGarmentSlug
+          : undefined;
         if (!preferredSlug) return;
 
         let def = definitionsBySlug[preferredSlug];
@@ -335,24 +336,30 @@ export function CalculatorWorkspace({
   } = useCalculation(activeLine, activeDef);
 
   const appendGarmentLine = async (slug: string) => {
-    let def = definitionsBySlug[slug];
-    if (!def) {
-      def = await fetchGarmentDefinition(slug);
-      setDefinitionsBySlug((prev) => ({ ...prev, [def.slug]: def }));
+    setAddingSlug(slug);
+    try {
+      let def = definitionsBySlug[slug];
+      if (!def) {
+        def = await fetchGarmentDefinition(slug);
+        setDefinitionsBySlug((prev) => ({ ...prev, [def.slug]: def }));
+      }
+      const countSame = state.lines.filter((l) => l.garmentSlug === slug).length;
+      const nextLine = createLineDraft(def, countSame + 1);
+      dispatch({ type: 'ADD_LINE', line: nextLine });
+      const firstIncomplete = def.sections.find((sec) =>
+        def.fields.some((f) => f.section === sec.key && f.required && f.default === undefined)
+      );
+      setOpenSections([firstIncomplete?.key ?? 'body']);
+      setShowAllErrors(false);
+      setAddMenuOpen(false);
+    } finally {
+      setAddingSlug(null);
     }
-    const countSame = state.lines.filter((l) => l.garmentSlug === slug).length;
-    const nextLine = createLineDraft(def, countSame + 1);
-    dispatch({ type: 'ADD_LINE', line: nextLine });
-    setChooserOpen(false);
   };
 
   const handleAddGarmentClick = () => {
-    const published = garmentsList?.garments ?? [];
-    if (published.length <= 1 && activeDef) {
-      void appendGarmentLine(activeDef.slug);
-      return;
-    }
-    setChooserOpen(true);
+    railRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    setAddMenuOpen(true);
   };
 
   const handleRestoreDraft = async () => {
@@ -445,14 +452,6 @@ export function CalculatorWorkspace({
     );
   }
 
-  if (!activeLine || !activeDef) {
-    return (
-      <div className="rounded-[10px] border border-line bg-paper p-8 text-[15px] text-muted">
-        Loading garment specification...
-      </div>
-    );
-  }
-
   return (
     <div className="pb-24 lg:pb-0">
       {/* Draft restore banner */}
@@ -490,138 +489,135 @@ export function CalculatorWorkspace({
         </div>
       )}
 
-      {/* Multi-garment rail */}
-      <GarmentsRail
-        lines={state.lines}
-        activeLineId={activeLine.id}
-        resultsByLine={resultsByLine}
-        onSelectLine={(id) => dispatch({ type: 'SELECT_LINE', id })}
-        onRenameLine={(id, label) => dispatch({ type: 'RENAME_LINE', id, label })}
-        onDuplicateLine={(id) =>
-          dispatch({
-            type: 'DUPLICATE_LINE',
-            id,
-            newId: `line-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-          })
-        }
-        onRemoveLine={(id) => dispatch({ type: 'REMOVE_LINE', id })}
-        onAddGarment={handleAddGarmentClick}
-      />
-
-      {/* Desktop two-column split: 7/12 form left, 5/12 sticky result right */}
-      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-        <div className="lg:col-span-7">
-          <GarmentForm
-            definition={activeDef}
-            line={activeLine}
-            contrastFeatureEnabled={Boolean(garmentsList?.features.contrast)}
-            errors={activeResult?.status === 'invalid' ? activeResult.errors : []}
-            warnings={activeResult?.warnings ?? []}
-            showAllErrors={showAllErrors}
-            openSections={openSections}
-            isMobile={isMobile}
-            onOpenSectionsChange={setOpenSections}
-            fieldRefs={fieldRefs}
-            onChangeField={(key, raw) =>
-              dispatch({ type: 'SET_FIELD', lineId: activeLine.id, key, raw })
-            }
-            onBlurField={(key) =>
-              dispatch({ type: 'BLUR_FIELD', lineId: activeLine.id, key })
-            }
-            onApplySample={handleApplySample}
-            onToggleContrast={(enabled) =>
-              dispatch({ type: 'TOGGLE_CONTRAST', lineId: activeLine.id, enabled })
-            }
-            onChangeAssignment={(pieceKey, fabricKey) =>
-              dispatch({
-                type: 'SET_ASSIGNMENT',
-                lineId: activeLine.id,
-                pieceKey,
-                fabricKey,
-              })
-            }
-          />
-        </div>
-
-        <div className="hidden lg:sticky lg:top-[96px] lg:col-span-5 lg:block">
-          <ResultPanel
-            line={activeLine}
-            definition={activeDef}
-            result={activeResult}
-            isUpdating={isUpdating}
-            errorMsg={errorMsg}
-            allLinesValid={allLinesValid}
-            invalidLinesCount={invalidLinesCount}
-            onRetry={retry}
-            onJumpToField={handleJumpToField}
-            onChangeQuantity={(raw) =>
-              dispatch({ type: 'SET_QUANTITY', lineId: activeLine.id, raw })
-            }
-            onChangeRate={(fabricKey, raw) =>
-              dispatch({ type: 'SET_RATE', lineId: activeLine.id, fabricKey, raw })
-            }
-            onAddGarment={handleAddGarmentClick}
-            onReviewDownload={() => {
-              setShowAllErrors(true);
-              if (allLinesValid) setReviewOpen(true);
-            }}
-          />
-        </div>
+      {/* Multi-garment rail with Add garment dropdown */}
+      <div ref={railRef}>
+        <GarmentsRail
+          lines={state.lines}
+          activeLineId={activeLine?.id ?? ''}
+          resultsByLine={resultsByLine}
+          garments={garmentsList?.garments ?? []}
+          addMenuOpen={addMenuOpen}
+          addingSlug={addingSlug}
+          onAddMenuOpenChange={setAddMenuOpen}
+          onSelectLine={(id) => dispatch({ type: 'SELECT_LINE', id })}
+          onRenameLine={(id, label) => dispatch({ type: 'RENAME_LINE', id, label })}
+          onDuplicateLine={(id) =>
+            dispatch({
+              type: 'DUPLICATE_LINE',
+              id,
+              newId: `line-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            })
+          }
+          onRemoveLine={(id) => dispatch({ type: 'REMOVE_LINE', id })}
+          onSelectGarmentToAdd={(slug) => void appendGarmentLine(slug)}
+        />
       </div>
 
-      {/* Mobile sticky bar + focus-trapped bottom details sheet */}
-      <MobileStickyBar
-        result={activeResult}
-        garmentName={activeDef.name}
-        isUpdating={isUpdating}
-      >
-        <ResultPanel
-          line={activeLine}
-          definition={activeDef}
-          result={activeResult}
-          isUpdating={isUpdating}
-          errorMsg={errorMsg}
-          allLinesValid={allLinesValid}
-          invalidLinesCount={invalidLinesCount}
-          onRetry={retry}
-          onJumpToField={handleJumpToField}
-          onChangeQuantity={(raw) =>
-            dispatch({ type: 'SET_QUANTITY', lineId: activeLine.id, raw })
-          }
-          onChangeRate={(fabricKey, raw) =>
-            dispatch({ type: 'SET_RATE', lineId: activeLine.id, fabricKey, raw })
-          }
-          onAddGarment={handleAddGarmentClick}
-          onReviewDownload={() => {
-            setShowAllErrors(true);
-            if (allLinesValid) setReviewOpen(true);
-          }}
-        />
-      </MobileStickyBar>
-
-      {/* Published garment chooser when 2+ garments exist */}
-      <Modal
-        open={chooserOpen}
-        onOpenChange={setChooserOpen}
-        title="Add garment to estimate"
-        description="Choose a published garment specification to append as a new line."
-      >
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {(garmentsList?.garments ?? []).map((g) => (
-            <button
-              key={g.slug}
-              type="button"
-              onClick={() => void appendGarmentLine(g.slug)}
-              className="flex flex-col items-start rounded-[6px] border border-line bg-paper p-4 text-left transition-colors duration-150 hover:border-ink hover:bg-cream cursor-pointer"
-            >
-              <span className="text-[16px] font-semibold text-ink">{g.name}</span>
-              <span className="mt-1 text-[13px] text-muted tabular-nums">
-                Version {g.version}
-              </span>
-            </button>
-          ))}
+      {!activeLine ? (
+        <div className="rounded-[10px] border border-line bg-paper p-8 md:p-10">
+          <h2 className="font-heading-line text-ink">No garment selected</h2>
+          <p className="mt-2 max-w-[52ch] text-[15px] leading-[1.6] text-muted">
+            Open the Add garment dropdown above and choose a garment to enter measurements and calculate fabric consumption.
+          </p>
         </div>
-      </Modal>
+      ) : !activeDef ? (
+        <div className="rounded-[10px] border border-line bg-paper p-8 text-[15px] text-muted">
+          Loading garment specification...
+        </div>
+      ) : (
+        <>
+          {/* Desktop two-column split: 7/12 form left, 5/12 sticky result right */}
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <GarmentForm
+                definition={activeDef}
+                line={activeLine}
+                contrastFeatureEnabled={Boolean(garmentsList?.features.contrast)}
+                errors={activeResult?.status === 'invalid' ? activeResult.errors : []}
+                warnings={activeResult?.warnings ?? []}
+                showAllErrors={showAllErrors}
+                openSections={openSections}
+                isMobile={isMobile}
+                onOpenSectionsChange={setOpenSections}
+                fieldRefs={fieldRefs}
+                onChangeField={(key, raw) =>
+                  dispatch({ type: 'SET_FIELD', lineId: activeLine.id, key, raw })
+                }
+                onBlurField={(key) =>
+                  dispatch({ type: 'BLUR_FIELD', lineId: activeLine.id, key })
+                }
+                onApplySample={handleApplySample}
+                onToggleContrast={(enabled) =>
+                  dispatch({ type: 'TOGGLE_CONTRAST', lineId: activeLine.id, enabled })
+                }
+                onChangeAssignment={(pieceKey, fabricKey) =>
+                  dispatch({
+                    type: 'SET_ASSIGNMENT',
+                    lineId: activeLine.id,
+                    pieceKey,
+                    fabricKey,
+                  })
+                }
+              />
+            </div>
+
+            <div className="hidden lg:sticky lg:top-[96px] lg:col-span-5 lg:block">
+              <ResultPanel
+                line={activeLine}
+                definition={activeDef}
+                result={activeResult}
+                isUpdating={isUpdating}
+                errorMsg={errorMsg}
+                allLinesValid={allLinesValid}
+                invalidLinesCount={invalidLinesCount}
+                onRetry={retry}
+                onJumpToField={handleJumpToField}
+                onChangeQuantity={(raw) =>
+                  dispatch({ type: 'SET_QUANTITY', lineId: activeLine.id, raw })
+                }
+                onChangeRate={(fabricKey, raw) =>
+                  dispatch({ type: 'SET_RATE', lineId: activeLine.id, fabricKey, raw })
+                }
+                onAddGarment={handleAddGarmentClick}
+                onReviewDownload={() => {
+                  setShowAllErrors(true);
+                  if (allLinesValid) setReviewOpen(true);
+                }}
+              />
+            </div>
+          </div>
+
+          {/* Mobile sticky bar + focus-trapped bottom details sheet */}
+          <MobileStickyBar
+            result={activeResult}
+            garmentName={activeDef.name}
+            isUpdating={isUpdating}
+          >
+            <ResultPanel
+              line={activeLine}
+              definition={activeDef}
+              result={activeResult}
+              isUpdating={isUpdating}
+              errorMsg={errorMsg}
+              allLinesValid={allLinesValid}
+              invalidLinesCount={invalidLinesCount}
+              onRetry={retry}
+              onJumpToField={handleJumpToField}
+              onChangeQuantity={(raw) =>
+                dispatch({ type: 'SET_QUANTITY', lineId: activeLine.id, raw })
+              }
+              onChangeRate={(fabricKey, raw) =>
+                dispatch({ type: 'SET_RATE', lineId: activeLine.id, fabricKey, raw })
+              }
+              onAddGarment={handleAddGarmentClick}
+              onReviewDownload={() => {
+                setShowAllErrors(true);
+                if (allLinesValid) setReviewOpen(true);
+              }}
+            />
+          </MobileStickyBar>
+        </>
+      )}
 
       {/* Review, save and download sheet */}
       <ReviewDownloadSheet
@@ -638,8 +634,7 @@ export function CalculatorWorkspace({
         }}
         onStartNew={() => {
           clearCalculatorDraft();
-          const first = createLineDraft(activeDef, 1);
-          dispatch({ type: 'INIT_LINE', line: first });
+          dispatch({ type: 'CLEAR_LINES' });
           setShowAllErrors(false);
         }}
       />

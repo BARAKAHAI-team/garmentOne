@@ -384,7 +384,7 @@ export default function AdminJournalPage() {
                   />
                 </label>
                 <Input
-                  placeholder="Or paste image URL (e.g. /images/cat-mens.jpg)"
+                  placeholder="Or paste image URL (e.g. /images/journal-tiruppur-yarn.jpg)"
                   value={imageUrl ?? ''}
                   onChange={(e) => setImageUrl(e.target.value || null)}
                 />

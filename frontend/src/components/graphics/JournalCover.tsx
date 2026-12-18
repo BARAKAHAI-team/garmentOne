@@ -16,7 +16,9 @@ export function JournalCover({
   priority?: boolean;
 }) {
   const realPhoto =
-    post.coverImage && post.coverImage.startsWith('https://') ? post.coverImage : null;
+    post.coverImage && !post.coverImage.startsWith('/images/cat-')
+      ? post.coverImage
+      : null;
 
   if (realPhoto) {
     return (

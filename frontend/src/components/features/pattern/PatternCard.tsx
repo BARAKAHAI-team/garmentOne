@@ -7,10 +7,7 @@ import { Heart } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Price } from '@/components/ui/Price';
-import {
-  getPatternDrawingKind,
-  PatternBlockDrawing,
-} from '@/components/graphics/PatternBlockDrawing';
+import { getPatternPreviewImage } from '@/lib/patternMedia';
 import { useBag } from '@/context/BagProvider';
 import { useWishlist } from '@/context/WishlistProvider';
 import { useRequireAuth } from '@/context/AuthProvider';
@@ -18,10 +15,6 @@ import { useToast } from '@/context/ToastProvider';
 import { claimFreePatternDownload } from '@/lib/data';
 import { formatSizeRange } from '@/lib/format';
 import type { Pattern } from '@/types';
-
-function isUploadedRemoteImage(src: string | null | undefined): src is string {
-  return Boolean(src && src.startsWith('https://'));
-}
 
 export function PatternCard({ pattern }: { pattern: Pattern }) {
   const { addItem } = useBag();
@@ -33,7 +26,7 @@ export function PatternCard({ pattern }: { pattern: Pattern }) {
   const href = `/patterns/${pattern.category}/${pattern.slug}`;
   const wishlisted = isWishlisted(pattern.id);
   const sizeRange = formatSizeRange(pattern.sizesCovered);
-  const drawingKind = getPatternDrawingKind(pattern);
+  const previewSrc = getPatternPreviewImage(pattern);
 
   const handleWishlist = () => {
     requireAuth(() => {
@@ -94,22 +87,15 @@ export function PatternCard({ pattern }: { pattern: Pattern }) {
       <div className="relative aspect-[4/5] w-full overflow-hidden rounded-none border-b border-line bg-cream">
         <Link
           href={href}
-          className="group/preview flex h-full w-full items-center justify-center p-6 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-gold"
+          className="group/preview relative block h-full w-full focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-gold"
         >
-          {isUploadedRemoteImage(pattern.image) ? (
-            <Image
-              src={pattern.image}
-              alt={pattern.title}
-              fill
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-              className="object-cover transition-transform duration-300 ease-out group-hover/preview:scale-[1.03]"
-            />
-          ) : (
-            <PatternBlockDrawing
-              type={drawingKind}
-              className="h-auto w-[70%] text-ink transition-transform duration-300 ease-out group-hover/preview:scale-[1.04]"
-            />
-          )}
+          <Image
+            src={previewSrc}
+            alt={pattern.title}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+            className="object-cover transition-transform duration-300 ease-out group-hover/preview:scale-[1.03]"
+          />
         </Link>
 
         {/* Heart button strictly inside preview with 12px inset, 44px hit target */}

@@ -3,10 +3,7 @@
 import { useState } from 'react';
 import { Bookmark } from 'lucide-react';
 import { ProductImage } from '@/components/ui/ProductImage';
-import {
-  getPatternDrawingKind,
-  PatternBlockDrawing,
-} from '@/components/graphics/PatternBlockDrawing';
+import { getPatternPreviewImage, isRenderableImageUrl } from '@/lib/patternMedia';
 import { Button } from '@/components/ui/Button';
 import { Price } from '@/components/ui/Price';
 import { Notice } from '@/components/ui/Price';
@@ -107,23 +104,18 @@ export function PatternDetailClient({ pattern }: { pattern: Pattern }) {
       {/* Gallery column */}
       <div className="lg:col-span-6">
         <div className="overflow-hidden rounded-[10px] border border-line bg-cream">
-          {gallery[activeThumb] && gallery[activeThumb]!.startsWith('https://') ? (
-            <ProductImage
-              src={gallery[activeThumb]}
-              alt={pattern.title}
-              type={pattern.illustration}
-              aspectRatio="4/5"
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              priority
-            />
-          ) : (
-            <div className="flex aspect-[4/5] w-full items-center justify-center p-10">
-              <PatternBlockDrawing
-                type={getPatternDrawingKind(pattern)}
-                className="h-auto w-[72%] text-ink"
-              />
-            </div>
-          )}
+          <ProductImage
+            src={
+              isRenderableImageUrl(gallery[activeThumb])
+                ? gallery[activeThumb]
+                : getPatternPreviewImage(pattern)
+            }
+            alt={pattern.title}
+            type={pattern.illustration}
+            aspectRatio="4/5"
+            sizes="(max-width: 1024px) 100vw, 50vw"
+            priority
+          />
         </div>
 
         {gallery.length > 1 && (
@@ -140,7 +132,7 @@ export function PatternDetailClient({ pattern }: { pattern: Pattern }) {
                 )}
               >
                 <ProductImage
-                  src={img && img.startsWith('https://') ? img : null}
+                  src={isRenderableImageUrl(img) ? img : getPatternPreviewImage(pattern)}
                   alt=""
                   type={pattern.illustration}
                   aspectRatio="4/5"

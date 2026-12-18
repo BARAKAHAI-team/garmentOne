@@ -7,9 +7,9 @@ import { JournalCatalogClient } from '@/components/features/journal/JournalCatal
 import { getPosts } from '@/lib/supabase/serverCatalog';
 
 export const metadata: Metadata = {
-  title: 'Industry Journal',
+  title: 'Indian Garment News & Guides',
   description:
-    'Pattern-room checklists, marker planning guides and apparel sourcing notes.',
+    'Tiruppur cotton yarn rates, Surat cloth width comparisons, and practical tailoring guides for Indian garment makers.',
 };
 
 export default async function JournalPage() {
@@ -18,14 +18,14 @@ export default async function JournalPage() {
   return (
     <div className="bg-cream py-12 md:py-16">
       <Container>
-        <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Industry Journal' }]} />
+        <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'News & Guides' }]} />
 
         <div className="mb-8 max-w-2xl">
           <h1 className="font-heading-section text-[clamp(2rem,1.4rem+1.6vw,3rem)] text-ink">
-            Garment industry journal
+            Indian garment news and guides
           </h1>
           <p className="mt-3 text-[15px] text-muted">
-            Production planning guides, pattern-room notes and sourcing updates for apparel teams.
+            Tiruppur yarn and cloth prices, boutique sizing checklists and fabric tips written for Indian tailors and apparel businesses.
           </p>
         </div>
 
