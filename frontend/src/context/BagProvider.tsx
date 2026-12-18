@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import { calculateShipping } from '@/lib/config';
@@ -90,6 +91,7 @@ interface BagContextValue {
   removeItem: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
   clearBag: () => void;
+  ensureSynced: () => Promise<void>;
 }
 
 const BagContext = createContext<BagContextValue | null>(null);
@@ -101,6 +103,20 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
     userId: null,
     items: EMPTY_BAG,
   });
+  const pendingWritesRef = useRef<Set<Promise<unknown>>>(new Set());
+
+  const trackWrite = useCallback((task: Promise<unknown>) => {
+    pendingWritesRef.current.add(task);
+    void task.finally(() => {
+      pendingWritesRef.current.delete(task);
+    });
+  }, []);
+
+  const ensureSynced = useCallback(async () => {
+    while (pendingWritesRef.current.size > 0) {
+      await Promise.allSettled(Array.from(pendingWritesRef.current));
+    }
+  }, []);
 
   useEffect(() => {
     LEGACY_KEYS.forEach((k) => {
@@ -201,39 +217,92 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
         ? Math.min(20, existingMatch.quantity + item.quantity)
         : Math.min(20, item.quantity);
 
-      if (existingMatch) {
-        if (item.type === 'physical' && isUuid(item.variantId)) {
-          void supabase
-            .from('bag_items')
-            .update({ quantity: nextQty })
-            .eq('user_id', activeDbUserId)
-            .eq('variant_id', item.variantId);
-        } else if (isUuid(item.itemId)) {
-          void supabase
-            .from('bag_items')
-            .update({ quantity: nextQty })
-            .eq('user_id', activeDbUserId)
-            .eq('item_type', item.type)
-            .eq('pattern_id', item.itemId);
+      const syncTask = (async () => {
+        try {
+          let dbError: { message: string } | null = null;
+          if (existingMatch) {
+            if (item.type === 'physical' && isUuid(item.variantId)) {
+              const res = await supabase
+                .from('bag_items')
+                .update({ quantity: nextQty })
+                .eq('user_id', activeDbUserId)
+                .eq('variant_id', item.variantId);
+              dbError = res.error;
+            } else if (isUuid(item.itemId)) {
+              const res = await supabase
+                .from('bag_items')
+                .update({ quantity: nextQty })
+                .eq('user_id', activeDbUserId)
+                .eq('item_type', item.type)
+                .eq('pattern_id', item.itemId);
+              dbError = res.error;
+            }
+          } else if (item.type === 'physical' && isUuid(item.itemId) && isUuid(item.variantId)) {
+            const { data: existingRow } = await supabase
+              .from('bag_items')
+              .select('id, quantity')
+              .eq('user_id', activeDbUserId)
+              .eq('variant_id', item.variantId)
+              .maybeSingle();
+
+            if (existingRow) {
+              const res = await supabase
+                .from('bag_items')
+                .update({ quantity: Math.min(20, Number(existingRow.quantity ?? 0) + nextQty) })
+                .eq('id', existingRow.id);
+              dbError = res.error;
+            } else {
+              const res = await supabase.from('bag_items').insert({
+                user_id: activeDbUserId,
+                item_type: 'physical',
+                product_id: item.itemId,
+                variant_id: item.variantId,
+                quantity: nextQty,
+              });
+              dbError = res.error;
+            }
+          } else if (item.type !== 'physical' && isUuid(item.itemId)) {
+            const { data: existingRow } = await supabase
+              .from('bag_items')
+              .select('id, quantity')
+              .eq('user_id', activeDbUserId)
+              .eq('item_type', item.type)
+              .eq('pattern_id', item.itemId)
+              .maybeSingle();
+
+            if (existingRow) {
+              const res = await supabase
+                .from('bag_items')
+                .update({
+                  quantity:
+                    item.type === 'digital'
+                      ? 1
+                      : Math.min(20, Number(existingRow.quantity ?? 0) + nextQty),
+                })
+                .eq('id', existingRow.id);
+              dbError = res.error;
+            } else {
+              const res = await supabase.from('bag_items').insert({
+                user_id: activeDbUserId,
+                item_type: item.type,
+                pattern_id: item.itemId,
+                quantity: item.type === 'digital' ? 1 : nextQty,
+              });
+              dbError = res.error;
+            }
+          }
+          if (dbError) {
+            console.error('[BagProvider/addItem]', dbError.message);
+            showToast('Could not save item to your bag. Please refresh and try again.');
+          }
+        } catch (err) {
+          console.error('[BagProvider/addItem]', err);
         }
-      } else if (item.type === 'physical' && isUuid(item.itemId) && isUuid(item.variantId)) {
-        void supabase.from('bag_items').insert({
-          user_id: activeDbUserId,
-          item_type: 'physical',
-          product_id: item.itemId,
-          variant_id: item.variantId,
-          quantity: nextQty,
-        });
-      } else if (item.type !== 'physical' && isUuid(item.itemId)) {
-        void supabase.from('bag_items').insert({
-          user_id: activeDbUserId,
-          item_type: item.type,
-          pattern_id: item.itemId,
-          quantity: item.type === 'digital' ? 1 : nextQty,
-        });
-      }
+      })();
+
+      trackWrite(syncTask);
     },
-    [activeDbUserId, showToast]
+    [activeDbUserId, showToast, trackWrite]
   );
 
   const removeItem = useCallback(
@@ -247,22 +316,29 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
       const supabase = createClient();
       const [type, firstId, secondId] = id.split(':');
 
-      if (type === 'physical' && isUuid(secondId)) {
-        void supabase
-          .from('bag_items')
-          .delete()
-          .eq('user_id', activeDbUserId)
-          .eq('variant_id', secondId);
-      } else if ((type === 'digital' || type === 'print_addon') && isUuid(firstId)) {
-        void supabase
-          .from('bag_items')
-          .delete()
-          .eq('user_id', activeDbUserId)
-          .eq('item_type', type)
-          .eq('pattern_id', firstId);
-      }
+      const task = (async () => {
+        try {
+          if (type === 'physical' && isUuid(secondId)) {
+            await supabase
+              .from('bag_items')
+              .delete()
+              .eq('user_id', activeDbUserId)
+              .eq('variant_id', secondId);
+          } else if ((type === 'digital' || type === 'print_addon') && isUuid(firstId)) {
+            await supabase
+              .from('bag_items')
+              .delete()
+              .eq('user_id', activeDbUserId)
+              .eq('item_type', type)
+              .eq('pattern_id', firstId);
+          }
+        } catch (err) {
+          console.error('[BagProvider/removeItem]', err);
+        }
+      })();
+      trackWrite(task);
     },
-    [activeDbUserId]
+    [activeDbUserId, trackWrite]
   );
 
   const updateQuantity = useCallback(
@@ -279,30 +355,44 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
       const supabase = createClient();
       const [type, firstId, secondId] = id.split(':');
 
-      if (type === 'physical' && isUuid(secondId)) {
-        void supabase
-          .from('bag_items')
-          .update({ quantity: clamped })
-          .eq('user_id', activeDbUserId)
-          .eq('variant_id', secondId);
-      } else if (type === 'print_addon' && isUuid(firstId)) {
-        void supabase
-          .from('bag_items')
-          .update({ quantity: clamped })
-          .eq('user_id', activeDbUserId)
-          .eq('item_type', 'print_addon')
-          .eq('pattern_id', firstId);
-      }
+      const task = (async () => {
+        try {
+          if (type === 'physical' && isUuid(secondId)) {
+            await supabase
+              .from('bag_items')
+              .update({ quantity: clamped })
+              .eq('user_id', activeDbUserId)
+              .eq('variant_id', secondId);
+          } else if (type === 'print_addon' && isUuid(firstId)) {
+            await supabase
+              .from('bag_items')
+              .update({ quantity: clamped })
+              .eq('user_id', activeDbUserId)
+              .eq('item_type', 'print_addon')
+              .eq('pattern_id', firstId);
+          }
+        } catch (err) {
+          console.error('[BagProvider/updateQuantity]', err);
+        }
+      })();
+      trackWrite(task);
     },
-    [activeDbUserId]
+    [activeDbUserId, trackWrite]
   );
 
   const clearBag = useCallback(() => {
     setBagState({ userId: activeDbUserId, items: EMPTY_BAG });
     if (!activeDbUserId || !isSupabaseConfigured()) return;
     const supabase = createClient();
-    void supabase.from('bag_items').delete().eq('user_id', activeDbUserId);
-  }, [activeDbUserId]);
+    const task = (async () => {
+      try {
+        await supabase.from('bag_items').delete().eq('user_id', activeDbUserId);
+      } catch (err) {
+        console.error('[BagProvider/clearBag]', err);
+      }
+    })();
+    trackWrite(task);
+  }, [activeDbUserId, trackWrite]);
 
   const summary = useMemo(() => {
     const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
@@ -328,6 +418,7 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
         removeItem,
         updateQuantity,
         clearBag,
+        ensureSynced,
       }}
     >
       {children}

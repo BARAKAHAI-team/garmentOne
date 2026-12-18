@@ -168,21 +168,27 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
       if (!activeDbUserId || !isSupabaseConfigured() || !isUuid(item.id)) return;
       const supabase = createClient();
 
-      if (exists) {
-        const col = item.kind === 'pattern' ? 'pattern_id' : 'product_id';
-        void supabase
-          .from('wishlist_items')
-          .delete()
-          .eq('user_id', activeDbUserId)
-          .eq(col, item.id);
-      } else {
-        void supabase.from('wishlist_items').insert({
-          user_id: activeDbUserId,
-          kind: item.kind,
-          pattern_id: item.kind === 'pattern' ? item.id : null,
-          product_id: item.kind === 'product' ? item.id : null,
-        });
-      }
+      void (async () => {
+        try {
+          if (exists) {
+            const col = item.kind === 'pattern' ? 'pattern_id' : 'product_id';
+            await supabase
+              .from('wishlist_items')
+              .delete()
+              .eq('user_id', activeDbUserId)
+              .eq(col, item.id);
+          } else {
+            await supabase.from('wishlist_items').insert({
+              user_id: activeDbUserId,
+              kind: item.kind,
+              pattern_id: item.kind === 'pattern' ? item.id : null,
+              product_id: item.kind === 'product' ? item.id : null,
+            });
+          }
+        } catch (err) {
+          console.error('[WishlistProvider/toggleItem]', err);
+        }
+      })();
     },
     [activeDbUserId, items, showToast]
   );
@@ -197,16 +203,22 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
 
       if (!activeDbUserId || !isSupabaseConfigured() || !isUuid(id)) return;
       const supabase = createClient();
-      if (target) {
-        const col = target.kind === 'pattern' ? 'pattern_id' : 'product_id';
-        void supabase.from('wishlist_items').delete().eq('user_id', activeDbUserId).eq(col, id);
-      } else {
-        void supabase
-          .from('wishlist_items')
-          .delete()
-          .eq('user_id', activeDbUserId)
-          .or(`pattern_id.eq.${id},product_id.eq.${id}`);
-      }
+      void (async () => {
+        try {
+          if (target) {
+            const col = target.kind === 'pattern' ? 'pattern_id' : 'product_id';
+            await supabase.from('wishlist_items').delete().eq('user_id', activeDbUserId).eq(col, id);
+          } else {
+            await supabase
+              .from('wishlist_items')
+              .delete()
+              .eq('user_id', activeDbUserId)
+              .or(`pattern_id.eq.${id},product_id.eq.${id}`);
+          }
+        } catch (err) {
+          console.error('[WishlistProvider/removeItem]', err);
+        }
+      })();
     },
     [activeDbUserId, items]
   );

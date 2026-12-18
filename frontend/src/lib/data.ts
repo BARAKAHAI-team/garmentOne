@@ -647,7 +647,7 @@ export async function createCheckoutOrder(input: CreateCheckoutOrderInput): Prom
   const suffix = Math.floor(100000 + Math.random() * 900000);
   const orderNumber = `GO-${year}-${suffix}`;
   const hasPhysical = physicalSubtotal > 0;
-  const status: OrderStatus = hasPhysical ? 'Placed' : 'Delivered';
+  const status: OrderStatus = 'Placed';
 
   const { data: insertedOrder, error: orderErr } = await supabase
     .from('orders')

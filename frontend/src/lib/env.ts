@@ -1,5 +1,6 @@
 export const publicEnv = {
-  apiUrl: process.env.NEXT_PUBLIC_API_URL ?? '/api',
+  apiUrl: process.env.NEXT_PUBLIC_API_URL || '/api',
+  backendUrl: process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000/api',
   supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL ?? '',
   supabaseAnonKey:
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??

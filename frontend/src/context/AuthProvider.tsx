@@ -28,7 +28,7 @@ interface AuthContextValue {
   openLogin: (onSuccess?: () => void) => void;
   closeLogin: () => void;
   completeLogin: (user: User) => void;
-  updateProfile: (patch: Partial<Pick<User, 'name' | 'email' | 'phone'>>) => void;
+  updateProfile: (patch: Partial<Pick<User, 'name' | 'email' | 'phone'>>) => Promise<void>;
   logout: () => void;
 }
 
@@ -73,18 +73,38 @@ function getAuthServerSnapshot(): User | null {
 
 const subscribeHydration = () => () => {};
 
-function mapSupabaseUser(sbUser: SupabaseUser): User {
+function mapSupabaseUser(
+  sbUser: SupabaseUser,
+  profileRow?: Record<string, unknown> | null
+): User {
   const meta = (sbUser.user_metadata ?? {}) as Record<string, unknown>;
-  const email = sbUser.email ?? '';
+  const email =
+    (typeof profileRow?.email === 'string' && profileRow.email) ||
+    sbUser.email ||
+    '';
   const rawName =
+    (typeof profileRow?.full_name === 'string' && profileRow.full_name) ||
     (typeof meta.full_name === 'string' && meta.full_name) ||
     (typeof meta.name === 'string' && meta.name) ||
     (email ? email.split('@')[0] : 'Member');
   const rawPhone =
-    sbUser.phone || (typeof meta.phone === 'string' ? meta.phone : '');
+    (typeof profileRow?.phone === 'string' && profileRow.phone) ||
+    sbUser.phone ||
+    (typeof meta.phone === 'string' ? meta.phone : '');
   const provider =
-    sbUser.app_metadata?.provider === 'google' ? 'google' : 'phone';
-  const role = isAdminEmail(email) ? 'admin' : 'user';
+    profileRow?.auth_provider === 'google' || sbUser.app_metadata?.provider === 'google'
+      ? 'google'
+      : 'phone';
+  const dbRole =
+    profileRow?.role === 'admin' || profileRow?.role === 'seller' || profileRow?.role === 'user'
+      ? profileRow.role
+      : 'user';
+  const role = isAdminEmail(email) ? 'admin' : dbRole;
+  const avatarUrl =
+    (typeof profileRow?.avatar_url === 'string' && profileRow.avatar_url) ||
+    (typeof meta.avatar_url === 'string' && meta.avatar_url) ||
+    (typeof meta.picture === 'string' && meta.picture) ||
+    null;
 
   return {
     id: sbUser.id,
@@ -93,7 +113,43 @@ function mapSupabaseUser(sbUser: SupabaseUser): User {
     phone: rawPhone,
     provider,
     role,
+    avatarUrl,
   };
+}
+
+async function loadOrEnsureProfileUser(sbUser: SupabaseUser): Promise<User> {
+  const supabase = createClient();
+  const baseUser = mapSupabaseUser(sbUser);
+
+  try {
+    const { data: existing, error } = await supabase
+      .from('profiles')
+      .select('full_name, email, phone, auth_provider, role, avatar_url')
+      .eq('id', sbUser.id)
+      .maybeSingle();
+
+    if (!error && existing) {
+      return mapSupabaseUser(sbUser, existing as Record<string, unknown>);
+    }
+
+    if (!error && !existing) {
+      await supabase.from('profiles').upsert(
+        {
+          id: sbUser.id,
+          full_name: baseUser.name,
+          email: baseUser.email,
+          phone: baseUser.phone,
+          auth_provider: baseUser.provider,
+          avatar_url: baseUser.avatarUrl ?? null,
+        },
+        { onConflict: 'id', ignoreDuplicates: true }
+      );
+    }
+  } catch {
+    // fallback cleanly to auth metadata
+  }
+
+  return baseUser;
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -133,9 +189,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     supabase.auth
       .getSession()
-      .then(({ data }) => {
+      .then(async ({ data }) => {
         if (!active) return;
-        setSupabaseUser(data.session?.user ? mapSupabaseUser(data.session.user) : null);
+        const next = data.session?.user
+          ? await loadOrEnsureProfileUser(data.session.user)
+          : null;
+        if (!active) return;
+        setSupabaseUser(next);
         setSupabaseReady(true);
       })
       .catch(() => {
@@ -146,8 +206,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!active) return;
-      setSupabaseUser(session?.user ? mapSupabaseUser(session.user) : null);
-      setSupabaseReady(true);
+      if (!session?.user) {
+        setSupabaseUser(null);
+        setSupabaseReady(true);
+        return;
+      }
+      void loadOrEnsureProfileUser(session.user).then((next) => {
+        if (!active) return;
+        setSupabaseUser(next);
+        setSupabaseReady(true);
+      });
     });
 
     return () => {
@@ -197,24 +265,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const updateProfile = useCallback(
-    (patch: Partial<Pick<User, 'name' | 'email' | 'phone'>>) => {
+    async (patch: Partial<Pick<User, 'name' | 'email' | 'phone'>>) => {
       if (supabaseUser && isSupabaseConfigured()) {
         const updated = { ...supabaseUser, ...patch };
-        setSupabaseUser(updated);
         const supabase = createClient();
-        void supabase.auth.updateUser({
+
+        const { error: profileErr } = await supabase
+          .from('profiles')
+          .update({
+            full_name: updated.name,
+            phone: updated.phone,
+            ...(updated.provider !== 'google' ? { email: updated.email } : {}),
+          })
+          .eq('id', supabaseUser.id);
+
+        if (profileErr) {
+          throw new Error(profileErr.message || 'Could not update profile.');
+        }
+
+        await supabase.auth.updateUser({
           data: {
             full_name: updated.name,
             phone: updated.phone,
           },
         });
-        void supabase
-          .from('profiles')
-          .update({
-            full_name: updated.name,
-            phone: updated.phone,
-          })
-          .eq('id', supabaseUser.id);
+
+        setSupabaseUser(updated);
         return;
       }
 
@@ -237,7 +313,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = useCallback(() => {
     if (isSupabaseConfigured()) {
       const supabase = createClient();
-      void supabase.auth.signOut();
+      void supabase.auth.signOut().catch(() => {});
     }
     setSupabaseUser(null);
     try {

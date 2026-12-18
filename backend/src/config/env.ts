@@ -20,6 +20,9 @@ const schema = z.object({
     .string()
     .optional()
     .default('Garments One Research & Development Pvt. Ltd.'),
+  RAZORPAY_KEY_ID: z.string().optional().default(''),
+  RAZORPAY_KEY_SECRET: z.string().optional().default(''),
+  RAZORPAY_WEBHOOK_SECRET: z.string().optional().default(''),
 });
 
 const parsed = schema.safeParse(process.env);

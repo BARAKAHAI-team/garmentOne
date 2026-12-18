@@ -14,7 +14,12 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { useAuth } from '@/context/AuthProvider';
 import { useBag } from '@/context/BagProvider';
 import { useToast } from '@/context/ToastProvider';
-import { createCheckoutOrder, getMyAddresses } from '@/lib/data';
+import {
+  createCheckoutOrderSession,
+  loadRazorpayCheckoutScript,
+  verifyRazorpayPayment,
+} from '@/lib/checkout/client';
+import { getMyAddresses, saveAddress } from '@/lib/data';
 import { formatINR } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import type { Address } from '@/types';
@@ -38,12 +43,13 @@ const addressSchema = z.object({
 function CheckoutContent() {
   const router = useRouter();
   const { user } = useAuth();
-  const { items, hydrated, subtotal, shipping, total, hasPhysicalItems, clearBag } = useBag();
+  const { items, hydrated, subtotal, shipping, total, hasPhysicalItems, clearBag, ensureSynced } = useBag();
   const { showToast } = useToast();
 
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [addressesLoaded, setAddressesLoaded] = useState(false);
   const [selectedAddressId, setSelectedAddressId] = useState<string>('new');
+  const [saveNewAddress, setSaveNewAddress] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const loadingAddresses = hasPhysicalItems && !addressesLoaded;
 
@@ -153,17 +159,106 @@ function CheckoutContent() {
 
     setSubmitting(true);
     try {
-      // TODO(integration): Open real Razorpay Checkout modal and verify signature server-side.
-      const order = await createCheckoutOrder({
-        user,
-        contact: contactForm.getValues(),
-        items,
+      await ensureSynced();
+
+      if (hasPhysicalItems && selectedAddressId === 'new' && chosenAddress && saveNewAddress) {
+        try {
+          const updatedList = await saveAddress({
+            fullName: chosenAddress.fullName,
+            phone: chosenAddress.phone,
+            line1: chosenAddress.line1,
+            line2: chosenAddress.line2,
+            city: chosenAddress.city,
+            state: chosenAddress.state,
+            pinCode: chosenAddress.pinCode,
+            isDefault: addresses.length === 0,
+          });
+          setAddresses(updatedList);
+        } catch {
+          // Proceed with checkout even if saving address fails
+        }
+      }
+
+      const contact = contactForm.getValues();
+      const session = await createCheckoutOrderSession({
+        contact,
         shippingAddress: chosenAddress,
       });
-      clearBag();
-      router.push(`/checkout/success?order=${encodeURIComponent(order.orderNumber)}`);
-    } catch {
-      showToast('Could not complete checkout. Try again.');
+
+      // Zero-rupee / free-only order completed directly on the server
+      if (!session.razorpayOrderId || session.amountPaise === 0) {
+        clearBag();
+        router.push(`/checkout/success?order=${encodeURIComponent(session.orderNumber)}`);
+        return;
+      }
+
+      const loaded = await loadRazorpayCheckoutScript();
+      if (!loaded || !window.Razorpay) {
+        throw new Error('Could not load the Razorpay checkout modal. Check your connection.');
+      }
+
+      const rzp = new window.Razorpay({
+        key: session.keyId,
+        amount: session.amountPaise,
+        currency: 'INR',
+        order_id: session.razorpayOrderId,
+        name: 'Garments One',
+        description: `Order ${session.orderNumber}`,
+        prefill: {
+          name: contact.name,
+          email: contact.email,
+          contact: contact.phone,
+        },
+        theme: { color: '#171717' },
+        modal: {
+          ondismiss: () => {
+            setSubmitting(false);
+            showToast('Payment was cancelled. Your bag is saved.');
+          },
+        },
+        handler: async (response: {
+          razorpay_order_id?: string;
+          razorpay_payment_id?: string;
+          razorpay_signature?: string;
+        }) => {
+          try {
+            if (
+              response.razorpay_order_id &&
+              response.razorpay_payment_id &&
+              response.razorpay_signature
+            ) {
+              await verifyRazorpayPayment({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+              });
+            }
+            clearBag();
+            router.push(`/checkout/success?order=${encodeURIComponent(session.orderNumber)}`);
+          } catch (verifyErr) {
+            setSubmitting(false);
+            showToast(
+              verifyErr instanceof Error
+                ? verifyErr.message
+                : 'Payment received, verifying order status.'
+            );
+          }
+        },
+      });
+
+      rzp.on('payment.failed', (res: unknown) => {
+        setSubmitting(false);
+        const desc =
+          (res as { error?: { description?: string } })?.error?.description ??
+          'Payment failed. Please try again.';
+        showToast(desc);
+      });
+
+      rzp.open();
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : 'Could not complete checkout. Try again.'
+      );
       setSubmitting(false);
     }
   };
@@ -304,6 +399,15 @@ function CheckoutContent() {
                       error={addressForm.formState.errors.pinCode?.message}
                       {...addressForm.register('pinCode')}
                     />
+                    <label className="sm:col-span-2 flex cursor-pointer items-center gap-2.5 pt-1 text-[13px] font-medium text-ink">
+                      <input
+                        type="checkbox"
+                        checked={saveNewAddress}
+                        onChange={(e) => setSaveNewAddress(e.target.checked)}
+                        className="h-4 w-4 accent-ink"
+                      />
+                      <span>Save this address to my account for future orders</span>
+                    </label>
                   </div>
                 )}
               </div>
@@ -357,7 +461,7 @@ function CheckoutContent() {
           </div>
 
           <Notice className="mt-4">
-            Mock payment flow: clicking below simulates Razorpay confirmation without charging a card or UPI account.
+            Razorpay test checkout is enabled. Payments are created and verified server-side without live card charges.
           </Notice>
 
           <div className="mt-5">
@@ -367,7 +471,7 @@ function CheckoutContent() {
               disabled={submitting}
               onClick={handlePayWithRazorpay}
             >
-              {submitting ? 'Confirming payment...' : 'Pay with Razorpay'}
+              {submitting ? 'Opening Razorpay...' : 'Pay with Razorpay'}
             </Button>
           </div>
         </div>

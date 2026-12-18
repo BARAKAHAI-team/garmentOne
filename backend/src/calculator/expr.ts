@@ -395,6 +395,7 @@ export function evaluateExpr(expr: string, scope: Record<string, number>, where 
             }
             return a ** b;
         }
+        break;
       }
       case 'cmp': {
         let left = ev(node.left);

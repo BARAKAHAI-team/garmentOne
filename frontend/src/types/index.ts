@@ -221,6 +221,7 @@ export interface User {
   phone: string;
   provider: 'phone' | 'google';
   role?: 'user' | 'seller' | 'admin';
+  avatarUrl?: string | null;
 }
 
 export interface PatternFileRecord {
