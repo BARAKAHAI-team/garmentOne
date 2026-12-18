@@ -59,8 +59,8 @@ export function FieldRenderer({
             onBlur(field.key);
           }}
           className={cn(
-            'relative inline-flex h-7 w-12 shrink-0 items-center rounded-[6px] border transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
-            checked ? 'border-ink bg-ink' : 'border-line bg-cream'
+            'relative inline-flex h-7 w-12 shrink-0 items-center rounded-[6px] border-[1.5px] transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
+            checked ? 'border-ink bg-ink' : 'border-ink/45 bg-placeholder'
           )}
         >
           <span
@@ -94,7 +94,7 @@ export function FieldRenderer({
             </p>
           )}
         </div>
-        <div className="inline-flex h-11 items-center rounded-[6px] border border-line bg-paper">
+        <div className="inline-flex h-11 items-center rounded-[6px] border-[1.5px] border-ink/45 bg-cream-warm">
           <button
             type="button"
             aria-label={`Decrease ${field.label}`}
@@ -103,7 +103,7 @@ export function FieldRenderer({
               onChange(field.key, String(Math.max(0, current - 1)));
               onBlur(field.key);
             }}
-            className="flex h-full w-11 items-center justify-center border-r border-line text-ink transition-colors duration-150 hover:bg-cream disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+            className="flex h-full w-11 items-center justify-center border-r border-ink/30 text-ink transition-colors duration-150 hover:bg-placeholder disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
           >
             <Minus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           </button>
@@ -133,7 +133,7 @@ export function FieldRenderer({
               onChange(field.key, String(Math.min(4, current + 1)));
               onBlur(field.key);
             }}
-            className="flex h-full w-11 items-center justify-center border-l border-line text-ink transition-colors duration-150 hover:bg-cream disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+            className="flex h-full w-11 items-center justify-center border-l border-ink/30 text-ink transition-colors duration-150 hover:bg-placeholder disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
           >
             <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           </button>
@@ -155,8 +155,8 @@ export function FieldRenderer({
 
       <div
         className={cn(
-          'flex h-12 w-full items-center overflow-hidden rounded-[6px] border bg-paper transition-[border-color] duration-150 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold',
-          error ? 'border-error' : 'border-line focus-within:border-ink'
+          'flex h-12 w-full items-center overflow-hidden rounded-[6px] border-[1.5px] bg-cream-warm transition-[border-color] duration-150 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold',
+          error ? 'border-error' : 'border-ink/45 focus-within:border-ink'
         )}
       >
         <input
@@ -176,10 +176,10 @@ export function FieldRenderer({
               onEnterNext?.(field.key);
             }
           }}
-          className="h-full w-full bg-transparent px-3 text-[16px] text-ink tabular-nums placeholder:text-muted/60 focus:outline-none"
+          className="h-full w-full bg-transparent px-3 text-[16px] font-medium text-ink tabular-nums placeholder:text-muted/85 focus:outline-none"
         />
         {field.unit && (
-          <span className="flex h-full items-center border-l border-line bg-cream px-3 text-[13px] font-medium text-muted select-none">
+          <span className="flex h-full items-center border-l border-ink/30 bg-placeholder px-3 text-[13px] font-semibold text-ink select-none">
             {field.unit}
           </span>
         )}

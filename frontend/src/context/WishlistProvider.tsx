@@ -93,14 +93,29 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const activeUserId = user?.id ?? null;
   const activeDbUserId =
     user && isSupabaseConfigured() && isUuid(user.id) ? user.id : null;
 
   useEffect(() => {
-    if (!activeDbUserId) return;
+    if (!activeUserId) return;
 
     let cancelled = false;
     const load = async () => {
+      if (!activeDbUserId) {
+        let localItems: WishlistItem[] = EMPTY_WISHLIST;
+        try {
+          const raw = window.localStorage.getItem(`g1_preview_wishlist_${activeUserId}`);
+          if (raw) localItems = JSON.parse(raw) as WishlistItem[];
+        } catch {
+          localItems = EMPTY_WISHLIST;
+        }
+        if (!cancelled) {
+          setWishlistState({ userId: activeUserId, items: localItems });
+        }
+        return;
+      }
+
       try {
         const supabase = createClient();
         const { data, error } = await supabase
@@ -131,18 +146,26 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [activeDbUserId]);
+  }, [activeUserId, activeDbUserId]);
 
   const items = useMemo(
     () =>
-      activeDbUserId && wishlistState.userId === activeDbUserId
+      activeUserId && wishlistState.userId === activeUserId
         ? wishlistState.items
         : EMPTY_WISHLIST,
-    [activeDbUserId, wishlistState]
+    [activeUserId, wishlistState]
   );
 
   const hydrated =
-    status !== 'loading' && (!activeDbUserId || wishlistState.userId === activeDbUserId);
+    status !== 'loading' && (!activeUserId || wishlistState.userId === activeUserId);
+
+  const persistLocalWishlist = useCallback((userId: string, nextItems: WishlistItem[]) => {
+    try {
+      window.localStorage.setItem(`g1_preview_wishlist_${userId}`, JSON.stringify(nextItems));
+    } catch {
+      // ignore
+    }
+  }, []);
 
   const isWishlisted = useCallback(
     (id: string) => items.some((item) => item.id === id),
@@ -151,14 +174,19 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
 
   const toggleItem = useCallback(
     (item: WishlistItem) => {
+      if (!activeUserId) return;
       const exists = items.some((x) => x.id === item.id);
       setWishlistState((prev) => {
-        const current = prev.userId === activeDbUserId ? prev.items : EMPTY_WISHLIST;
+        const current = prev.userId === activeUserId ? prev.items : EMPTY_WISHLIST;
+        const nextItems = exists
+          ? current.filter((x) => x.id !== item.id)
+          : [item, ...current];
+        if (!activeDbUserId) {
+          persistLocalWishlist(activeUserId, nextItems);
+        }
         return {
-          userId: activeDbUserId,
-          items: exists
-            ? current.filter((x) => x.id !== item.id)
-            : [item, ...current],
+          userId: activeUserId,
+          items: nextItems,
         };
       });
       showToast(
@@ -190,16 +218,23 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
         }
       })();
     },
-    [activeDbUserId, items, showToast]
+    [activeUserId, activeDbUserId, items, persistLocalWishlist, showToast]
   );
 
   const removeItem = useCallback(
     (id: string) => {
+      if (!activeUserId) return;
       const target = items.find((x) => x.id === id);
-      setWishlistState((prev) => ({
-        userId: prev.userId,
-        items: prev.items.filter((x) => x.id !== id),
-      }));
+      setWishlistState((prev) => {
+        const nextItems = prev.items.filter((x) => x.id !== id);
+        if (!activeDbUserId) {
+          persistLocalWishlist(activeUserId, nextItems);
+        }
+        return {
+          userId: prev.userId,
+          items: nextItems,
+        };
+      });
 
       if (!activeDbUserId || !isSupabaseConfigured() || !isUuid(id)) return;
       const supabase = createClient();
@@ -220,7 +255,7 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
         }
       })();
     },
-    [activeDbUserId, items]
+    [activeUserId, activeDbUserId, items, persistLocalWishlist]
   );
 
   return (

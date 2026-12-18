@@ -125,12 +125,12 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
   };
 
   return (
-    <div className="overflow-hidden rounded-[10px] border border-line bg-paper">
+    <div className="overflow-hidden rounded-[10px] border-[1.5px] border-ink/35 bg-paper">
       {/* Top Preset & Unit Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line px-5 py-4 md:px-7">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-ink/20 px-5 py-4 md:px-7">
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="text-[14px] font-medium text-ink">Presets</span>
-          <div role="group" aria-label="Garment presets" className="inline-flex flex-wrap gap-1 rounded-[6px] border border-line bg-cream p-0.5">
+          <div role="group" aria-label="Garment presets" className="inline-flex flex-wrap gap-1 rounded-[6px] border-[1.5px] border-ink/35 bg-placeholder p-0.5">
             {PRESETS.map((preset) => {
               const active = activePreset === preset.label;
               return (
@@ -155,7 +155,7 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
         <div
           role="group"
           aria-label="Fabric unit type"
-          className="inline-flex rounded-[6px] border border-line bg-cream p-0.5"
+          className="inline-flex rounded-[6px] border-[1.5px] border-ink/35 bg-placeholder p-0.5"
         >
           {(
             [
@@ -197,8 +197,8 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
               </label>
               <div
                 className={cn(
-                  'flex h-12 items-center overflow-hidden rounded-[6px] border bg-paper focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold',
-                  qtyCheck.error ? 'border-error' : 'border-line focus-within:border-ink'
+                  'flex h-12 items-center overflow-hidden rounded-[6px] border-[1.5px] bg-cream-warm focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold',
+                  qtyCheck.error ? 'border-error' : 'border-ink/45 focus-within:border-ink'
                 )}
               >
                 <input
@@ -215,14 +215,14 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
                   }}
                   className="h-full w-24 bg-transparent px-3 text-right text-[16px] font-semibold tabular-nums text-ink focus:outline-none"
                 />
-                <span className="border-l border-line bg-cream px-3 py-3 text-[13px] font-medium text-muted">
+                <span className="border-l border-ink/30 bg-placeholder px-3 py-3 text-[13px] font-semibold text-ink">
                   pcs
                 </span>
               </div>
             </div>
 
             <div className="relative flex h-6 items-center">
-              <div className="pointer-events-none absolute left-0 right-0 top-1/2 h-[2px] -translate-y-1/2 bg-line" />
+              <div className="pointer-events-none absolute left-0 right-0 top-1/2 h-[2px] -translate-y-1/2 bg-ink/25" />
               <div
                 className="pointer-events-none absolute left-0 top-1/2 h-[2px] -translate-y-1/2 bg-gold transition-[width] duration-200 ease-out"
                 style={{ width: `${qtyPct}%` }}
@@ -258,8 +258,8 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
               </label>
               <div
                 className={cn(
-                  'flex h-12 items-center overflow-hidden rounded-[6px] border bg-paper focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold',
-                  consCheck.error ? 'border-error' : 'border-line focus-within:border-ink'
+                  'flex h-12 items-center overflow-hidden rounded-[6px] border-[1.5px] bg-cream-warm focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold',
+                  consCheck.error ? 'border-error' : 'border-ink/45 focus-within:border-ink'
                 )}
               >
                 <input
@@ -276,14 +276,14 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
                   }}
                   className="h-full w-24 bg-transparent px-3 text-right text-[16px] font-semibold tabular-nums text-ink focus:outline-none"
                 />
-                <span className="border-l border-line bg-cream px-3 py-3 text-[13px] font-medium text-muted">
+                <span className="border-l border-ink/30 bg-placeholder px-3 py-3 text-[13px] font-semibold text-ink">
                   {estimate.unit}
                 </span>
               </div>
             </div>
 
             <div className="relative flex h-6 items-center">
-              <div className="pointer-events-none absolute left-0 right-0 top-1/2 h-[2px] -translate-y-1/2 bg-line" />
+              <div className="pointer-events-none absolute left-0 right-0 top-1/2 h-[2px] -translate-y-1/2 bg-ink/25" />
               <div
                 className="pointer-events-none absolute left-0 top-1/2 h-[2px] -translate-y-1/2 bg-gold transition-[width] duration-200 ease-out"
                 style={{ width: `${consPct}%` }}
@@ -320,8 +320,8 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
                 </label>
                 <div
                   className={cn(
-                    'flex h-12 items-center overflow-hidden rounded-[6px] border bg-paper focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold',
-                    wasteCheck.error ? 'border-error' : 'border-line focus-within:border-ink'
+                    'flex h-12 items-center overflow-hidden rounded-[6px] border-[1.5px] bg-cream-warm focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold',
+                    wasteCheck.error ? 'border-error' : 'border-ink/45 focus-within:border-ink'
                   )}
                 >
                   <input
@@ -338,7 +338,7 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
                     }}
                     className="h-full w-20 bg-transparent px-2.5 text-right text-[16px] font-semibold tabular-nums text-ink focus:outline-none"
                   />
-                  <span className="border-l border-line bg-cream px-3 py-3 text-[13px] font-medium text-muted">
+                  <span className="border-l border-ink/30 bg-placeholder px-3 py-3 text-[13px] font-semibold text-ink">
                     %
                   </span>
                 </div>
@@ -346,7 +346,7 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
 
               {!compact && (
                 <div className="relative flex h-6 items-center">
-                  <div className="pointer-events-none absolute left-0 right-0 top-1/2 h-[2px] -translate-y-1/2 bg-line" />
+                  <div className="pointer-events-none absolute left-0 right-0 top-1/2 h-[2px] -translate-y-1/2 bg-ink/25" />
                   <div
                     className="pointer-events-none absolute left-0 top-1/2 h-[2px] -translate-y-1/2 bg-gold transition-[width] duration-200 ease-out"
                     style={{ width: `${wastePct}%` }}
@@ -382,11 +382,11 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
                 </label>
                 <div
                   className={cn(
-                    'flex h-12 items-center overflow-hidden rounded-[6px] border bg-paper focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold',
-                    rateCheck.error ? 'border-error' : 'border-line focus-within:border-ink'
+                    'flex h-12 items-center overflow-hidden rounded-[6px] border-[1.5px] bg-cream-warm focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold',
+                    rateCheck.error ? 'border-error' : 'border-ink/45 focus-within:border-ink'
                   )}
                 >
-                  <span className="border-r border-line bg-cream px-3 py-3 text-[13px] font-medium text-muted">
+                  <span className="border-r border-ink/30 bg-placeholder px-3 py-3 text-[13px] font-semibold text-ink">
                     ₹
                   </span>
                   <input
@@ -403,7 +403,7 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
                     }}
                     className="h-full w-20 bg-transparent px-2.5 text-right text-[16px] font-semibold tabular-nums text-ink focus:outline-none"
                   />
-                  <span className="border-l border-line bg-cream px-2.5 py-3 text-[13px] font-medium text-muted">
+                  <span className="border-l border-ink/30 bg-placeholder px-2.5 py-3 text-[13px] font-semibold text-ink">
                     /{estimate.unit}
                   </span>
                 </div>
@@ -431,10 +431,10 @@ export function FabricCalculator({ compact = false }: FabricCalculatorProps) {
           </div>
         </div>
 
-        {/* Hairline Results Panel (no box-in-box tiles) */}
+        {/* Hairline Results Panel (darker warm contrast) */}
         <div
           aria-live="polite"
-          className="flex flex-col justify-between border-t border-line bg-paper p-6 text-ink md:p-7 lg:col-span-5 lg:border-l lg:border-t-0"
+          className="flex flex-col justify-between border-t border-ink/20 bg-cream-warm p-6 text-ink md:p-7 lg:col-span-5 lg:border-l lg:border-t-0"
         >
           <div>
             <p className="text-[14px] font-medium text-muted">Total fabric required</p>

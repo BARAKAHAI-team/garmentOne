@@ -128,14 +128,29 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  const activeUserId = user?.id ?? null;
   const activeDbUserId =
     user && isSupabaseConfigured() && isUuid(user.id) ? user.id : null;
 
   useEffect(() => {
-    if (!activeDbUserId) return;
+    if (!activeUserId) return;
 
     let cancelled = false;
     const load = async () => {
+      if (!activeDbUserId) {
+        let localItems: BagItem[] = EMPTY_BAG;
+        try {
+          const raw = window.localStorage.getItem(`g1_preview_bag_${activeUserId}`);
+          if (raw) localItems = JSON.parse(raw) as BagItem[];
+        } catch {
+          localItems = EMPTY_BAG;
+        }
+        if (!cancelled) {
+          setBagState({ userId: activeUserId, items: localItems });
+        }
+        return;
+      }
+
       try {
         const supabase = createClient();
         const { data, error } = await supabase
@@ -166,56 +181,66 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [activeDbUserId]);
+  }, [activeUserId, activeDbUserId]);
 
   const items = useMemo(
-    () => (activeDbUserId && bagState.userId === activeDbUserId ? bagState.items : EMPTY_BAG),
-    [activeDbUserId, bagState]
+    () => (activeUserId && bagState.userId === activeUserId ? bagState.items : EMPTY_BAG),
+    [activeUserId, bagState]
   );
 
-  const hydrated = status !== 'loading' && (!activeDbUserId || bagState.userId === activeDbUserId);
+  const hydrated = status !== 'loading' && (!activeUserId || bagState.userId === activeUserId);
+
+  const persistLocalPreviewBag = useCallback(
+    (userId: string, nextItems: BagItem[]) => {
+      try {
+        window.localStorage.setItem(`g1_preview_bag_${userId}`, JSON.stringify(nextItems));
+      } catch {
+        // ignore storage quota errors
+      }
+    },
+    []
+  );
 
   const addItem = useCallback(
     (item: BagItem) => {
-      let existingMatch: BagItem | undefined;
-      let duplicateDigital = false;
-
-      setBagState((prev) => {
-        const currentItems = prev.userId === activeDbUserId ? prev.items : EMPTY_BAG;
-        existingMatch = currentItems.find((i) => i.id === item.id);
-        if (existingMatch) {
-          if (item.type === 'digital') {
-            duplicateDigital = true;
-            return prev;
-          }
-          return {
-            userId: activeDbUserId,
-            items: currentItems.map((existing) =>
-              existing.id === item.id
-                ? { ...existing, quantity: Math.min(20, existing.quantity + item.quantity) }
-                : existing
-            ),
-          };
-        }
-        return {
-          userId: activeDbUserId,
-          items: [...currentItems, item],
-        };
-      });
-
-      if (duplicateDigital) {
+      if (!activeUserId) return;
+      const existingMatch = items.find((i) => i.id === item.id);
+      if (existingMatch && item.type === 'digital') {
         showToast(`${item.title} is already in your bag.`);
         return;
       }
+
+      const nextQty = existingMatch
+        ? Math.min(20, existingMatch.quantity + item.quantity)
+        : Math.min(20, item.quantity);
+
+      setBagState((prev) => {
+        const currentItems = prev.userId === activeUserId ? prev.items : EMPTY_BAG;
+        const matched = currentItems.find((i) => i.id === item.id);
+        const nextItems = matched
+          ? matched.type === 'digital'
+            ? currentItems
+            : currentItems.map((existing) =>
+                existing.id === item.id
+                  ? { ...existing, quantity: Math.min(20, existing.quantity + item.quantity) }
+                  : existing
+              )
+          : [...currentItems, { ...item, quantity: item.type === 'digital' ? 1 : nextQty }];
+
+        if (!activeDbUserId) {
+          persistLocalPreviewBag(activeUserId, nextItems);
+        }
+        return {
+          userId: activeUserId,
+          items: nextItems,
+        };
+      });
 
       showToast(`${item.title} added to bag.`);
 
       if (!activeDbUserId || !isSupabaseConfigured()) return;
 
       const supabase = createClient();
-      const nextQty = existingMatch
-        ? Math.min(20, existingMatch.quantity + item.quantity)
-        : Math.min(20, item.quantity);
 
       const syncTask = (async () => {
         try {
@@ -302,15 +327,21 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
 
       trackWrite(syncTask);
     },
-    [activeDbUserId, showToast, trackWrite]
+    [activeUserId, activeDbUserId, items, persistLocalPreviewBag, showToast, trackWrite]
   );
 
   const removeItem = useCallback(
     (id: string) => {
-      setBagState((prev) => ({
-        userId: prev.userId,
-        items: prev.items.filter((item) => item.id !== id),
-      }));
+      setBagState((prev) => {
+        const nextItems = prev.items.filter((item) => item.id !== id);
+        if (activeUserId && !activeDbUserId) {
+          persistLocalPreviewBag(activeUserId, nextItems);
+        }
+        return {
+          userId: prev.userId,
+          items: nextItems,
+        };
+      });
 
       if (!activeDbUserId || !isSupabaseConfigured()) return;
       const supabase = createClient();
@@ -338,18 +369,24 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
       })();
       trackWrite(task);
     },
-    [activeDbUserId, trackWrite]
+    [activeUserId, activeDbUserId, persistLocalPreviewBag, trackWrite]
   );
 
   const updateQuantity = useCallback(
     (id: string, quantity: number) => {
       const clamped = Math.max(1, Math.min(20, quantity));
-      setBagState((prev) => ({
-        userId: prev.userId,
-        items: prev.items.map((item) =>
+      setBagState((prev) => {
+        const nextItems = prev.items.map((item) =>
           item.id === id && item.type !== 'digital' ? { ...item, quantity: clamped } : item
-        ),
-      }));
+        );
+        if (activeUserId && !activeDbUserId) {
+          persistLocalPreviewBag(activeUserId, nextItems);
+        }
+        return {
+          userId: prev.userId,
+          items: nextItems,
+        };
+      });
 
       if (!activeDbUserId || !isSupabaseConfigured()) return;
       const supabase = createClient();
@@ -377,11 +414,14 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
       })();
       trackWrite(task);
     },
-    [activeDbUserId, trackWrite]
+    [activeUserId, activeDbUserId, persistLocalPreviewBag, trackWrite]
   );
 
   const clearBag = useCallback(() => {
-    setBagState({ userId: activeDbUserId, items: EMPTY_BAG });
+    setBagState({ userId: activeUserId, items: EMPTY_BAG });
+    if (activeUserId && !activeDbUserId) {
+      persistLocalPreviewBag(activeUserId, EMPTY_BAG);
+    }
     if (!activeDbUserId || !isSupabaseConfigured()) return;
     const supabase = createClient();
     const task = (async () => {
@@ -392,7 +432,7 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
       }
     })();
     trackWrite(task);
-  }, [activeDbUserId, trackWrite]);
+  }, [activeUserId, activeDbUserId, persistLocalPreviewBag, trackWrite]);
 
   const summary = useMemo(() => {
     const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);

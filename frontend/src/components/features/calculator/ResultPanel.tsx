@@ -80,7 +80,7 @@ export function ResultPanel({
   }, [result]);
 
   return (
-    <div className="rounded-[10px] border border-line bg-paper p-6">
+    <div className="rounded-[10px] border-[1.5px] border-ink/35 bg-paper p-6">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-[15px] font-medium text-muted">
           Consumption per {definition.name.toLowerCase()}
@@ -264,12 +264,12 @@ export function ResultPanel({
       </div>
 
       {/* Order section (Quantity + Rate per used fabric) */}
-      <div className="mt-5 border-t border-line pt-5">
+      <div className="mt-5 border-t border-ink/20 pt-5">
         <div className="flex items-center justify-between gap-4">
           <label htmlFor={`order-qty-${line.id}`} className="text-[14px] font-medium text-ink">
             Order quantity
           </label>
-          <div className="flex h-11 items-center overflow-hidden rounded-[6px] border border-line bg-paper focus-within:border-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold">
+          <div className="flex h-11 items-center overflow-hidden rounded-[6px] border-[1.5px] border-ink/45 bg-cream-warm focus-within:border-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold">
             <input
               id={`order-qty-${line.id}`}
               type="text"
@@ -278,7 +278,7 @@ export function ResultPanel({
               onChange={(e) => onChangeQuantity(e.target.value)}
               className="h-full w-24 bg-transparent px-3 text-right text-[15px] font-semibold text-ink tabular-nums focus:outline-none"
             />
-            <span className="flex h-full items-center border-l border-line bg-cream px-3 text-[13px] font-medium text-muted">
+            <span className="flex h-full items-center border-l border-ink/30 bg-placeholder px-3 text-[13px] font-semibold text-ink">
               pcs
             </span>
           </div>
@@ -291,8 +291,8 @@ export function ResultPanel({
               <label htmlFor={`order-rate-${line.id}-${key}`} className="text-[14px] font-medium text-ink">
                 {data && usedFabrics.length > 1 ? `${data.label} rate` : 'Fabric rate'}
               </label>
-              <div className="flex h-11 items-center overflow-hidden rounded-[6px] border border-line bg-paper focus-within:border-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold">
-                <span className="flex h-full items-center border-r border-line bg-cream px-3 text-[13px] font-medium text-muted">
+              <div className="flex h-11 items-center overflow-hidden rounded-[6px] border-[1.5px] border-ink/45 bg-cream-warm focus-within:border-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold">
+                <span className="flex h-full items-center border-r border-ink/30 bg-placeholder px-3 text-[13px] font-semibold text-ink">
                   ₹
                 </span>
                 <input
@@ -302,9 +302,9 @@ export function ResultPanel({
                   value={line.ratesRaw[key] ?? ''}
                   placeholder="0"
                   onChange={(e) => onChangeRate(key, e.target.value)}
-                  className="h-full w-20 bg-transparent px-2.5 text-right text-[15px] font-semibold text-ink tabular-nums focus:outline-none"
+                  className="h-full w-20 bg-transparent px-2.5 text-right text-[15px] font-semibold text-ink tabular-nums placeholder:text-muted/85 focus:outline-none"
                 />
-                <span className="flex h-full items-center border-l border-line bg-cream px-2.5 text-[13px] font-medium text-muted">
+                <span className="flex h-full items-center border-l border-ink/30 bg-placeholder px-2.5 text-[13px] font-semibold text-ink">
                   /m
                 </span>
               </div>
