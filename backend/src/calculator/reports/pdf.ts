@@ -1,4 +1,3 @@
-import PDFDocument from 'pdfkit';
 import { env } from '../../config/env';
 import type { StoredEstimate, StoredEstimateLine } from '../store';
 import type { CalculateResult, FabricUsedResult, OrderFabricLine } from '../types';
@@ -57,6 +56,7 @@ export async function generateEstimatePdf(
   estimate: StoredEstimate,
   fieldLabelsByVersion: Map<string, Array<{ key: string; label: string; unit: string | null }>>
 ): Promise<Buffer> {
+  const { default: PDFDocument } = await import('pdfkit');
   return new Promise((resolve, reject) => {
     const createdDate = new Date(estimate.created_at || '2026-01-01T00:00:00.000Z');
     const doc = new PDFDocument({
