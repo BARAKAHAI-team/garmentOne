@@ -16,9 +16,20 @@ function formatNum(value: number, decimals = 2): string {
   }).format(value);
 }
 
+function formatFabricName(
+  fKey: string,
+  fb: { label: string; name?: string },
+  fabricNames?: Record<string, string>
+): string {
+  const custom = fb.name ?? fabricNames?.[fKey];
+  return custom ? `${fb.label} (${custom})` : fb.label;
+}
+
 function getLineResult(line: StoredEstimateLine): {
   fabrics: Record<string, FabricUsedResult>;
+  components: NonNullable<CalculateResult['components']>;
   breakdown: Array<{ label: string; unit: string | null; value: number }>;
+  fabricNames: Record<string, string>;
   order?: {
     quantity: number;
     fabrics: Record<string, OrderFabricLine>;
@@ -38,11 +49,13 @@ function getLineResult(line: StoredEstimateLine): {
   }
   return {
     fabrics: usedFabrics,
+    components: res.components ?? [],
     breakdown: (res.breakdown ?? []).map((b) => ({
       label: b.label,
       unit: b.unit ?? null,
       value: b.value,
     })),
+    fabricNames: { ...(res.fabric_names ?? {}), ...(line.fabric_names ?? {}) },
     order: res.order,
     garmentName: line.garment_name ?? res.garment_name ?? 'Garment',
     versionNo: line.version_no ?? res.version_no ?? res.definition?.version ?? 1,
@@ -159,7 +172,7 @@ export async function generateEstimatePdf(
         const cost = orderFab?.cost ?? 0;
 
         doc.fillColor(ink).font('Helvetica').fontSize(9);
-        doc.text(fb.label, colX[0], rowY, { width: 120 });
+        doc.text(formatFabricName(fKey, fb, parsed.fabricNames), colX[0], rowY, { width: 120 });
         doc.text(`${formatNum(fb.width_in, 0)} in`, colX[1], rowY);
         doc.text(`${formatNum(fb.final_m)} m (${formatNum(fb.final_cm)} cm)`, colX[2], rowY, { width: 88 });
         doc.text(`${formatNum(totalM)} m`, colX[3], rowY);
@@ -178,54 +191,118 @@ export async function generateEstimatePdf(
         .fontSize(10)
         .text(`Line total: ${formatInr(lineTotal)}`, 42, doc.y, { width: pageW, align: 'right' });
 
-      // Pipeline steps summary per used fabric
+      // Pipeline steps table per used fabric
       doc.moveDown(0.8);
+      if (doc.y > doc.page.height - 150) doc.addPage();
       doc.fillColor(ink).font('Helvetica-Bold').fontSize(10).text('Pipeline breakdown (cm per garment)', 42);
       doc.moveDown(0.3);
-      for (const fb of Object.values(parsed.fabrics)) {
+      for (const [fKey, fb] of Object.entries(parsed.fabrics)) {
+        if (doc.y > doc.page.height - 105) doc.addPage();
         const s = fb.steps;
-        doc
-          .fillColor(muted)
-          .font('Helvetica')
-          .fontSize(8.5)
-          .text(
-            `${fb.label}: Area ${formatNum(fb.area_cm2)} cm2  |  Ready ${formatNum(s.ready_cm ?? 0)} cm  |  Buffered ${formatNum(s.buffered_cm ?? 0)} cm  |  With shrinkage ${formatNum(s.shrunk_cm ?? 0)} cm  |  Final ${formatNum(fb.final_cm)} cm`,
-            42,
-            doc.y,
-            { width: pageW }
-          );
-        doc.moveDown(0.2);
-      }
-
-      // Appendix: Part areas + Entered measurements
-      doc.moveDown(0.6);
-      doc.fillColor(ink).font('Helvetica-Bold').fontSize(10).text('Appendix: Part areas', 42);
-      doc.moveDown(0.3);
-      let partY = doc.y;
-      parsed.breakdown.forEach((b, bIdx) => {
-        if (partY > doc.page.height - 90) {
-          doc.addPage();
-          partY = 50;
-        }
-        const col = bIdx % 2;
-        const x = 42 + col * (pageW / 2);
-        doc.fillColor(muted).font('Helvetica').fontSize(8.5).text(b.label, x, partY, { width: 155 });
         doc
           .fillColor(ink)
           .font('Helvetica-Bold')
-          .fontSize(8.5)
-          .text(`${formatNum(b.value)} ${b.unit ?? ''}`, x + 160, partY);
-        if (col === 1 || bIdx === parsed.breakdown.length - 1) {
-          partY += 14;
+          .fontSize(9)
+          .text(formatFabricName(fKey, fb, parsed.fabricNames), 42);
+        const stepRows: Array<[string, number]> = [
+          ['Ready consumption', s.ready_cm ?? 0],
+          ['With allowance buffer', s.buffered_cm ?? 0],
+          ['With shrinkage', s.shrunk_cm ?? 0],
+          ['Final consumption', fb.final_cm],
+        ];
+        let sy = doc.y + 2;
+        for (const [label, val] of stepRows) {
+          doc.fillColor(muted).font('Helvetica').fontSize(8.5).text(label, 52, sy, { width: 220 });
+          doc
+            .fillColor(ink)
+            .font(label === 'Final consumption' ? 'Helvetica-Bold' : 'Helvetica')
+            .fontSize(8.5)
+            .text(`${formatNum(val)} cm`, 290, sy, { width: 110, align: 'right' });
+          sy += 13;
         }
-      });
+        doc.y = sy + 4;
+      }
 
-      doc.y = partY + 8;
+      // Appendix: Part assignment table (part, fabric, area)
+      doc.moveDown(0.4);
+      if (doc.y > doc.page.height - 130) doc.addPage();
+      doc.fillColor(ink).font('Helvetica-Bold').fontSize(10).text('Appendix: Part assignments and areas', 42);
+      doc.moveDown(0.3);
+
+      const pieceRows: Array<{ label: string; fabric: string; area: number }> = [];
+      for (const comp of parsed.components) {
+        if (comp.visible === false) continue;
+        for (const p of comp.pieces) {
+          const usedFb = parsed.fabrics[p.fabric];
+          const fabDisplay = usedFb
+            ? formatFabricName(p.fabric, usedFb, parsed.fabricNames)
+            : p.fabric;
+          pieceRows.push({
+            label: p.label,
+            fabric: fabDisplay,
+            area: p.area_cm2,
+          });
+        }
+      }
+
+      if (pieceRows.length > 0) {
+        let aY = doc.y;
+        doc.fillColor(muted).font('Helvetica-Bold').fontSize(8.5);
+        doc.text('Part', 42, aY, { width: 200 });
+        doc.text('Fabric', 250, aY, { width: 165 });
+        doc.text('Area (cm2)', 420, aY, { width: pageW - 378, align: 'right' });
+        aY += 13;
+        doc.moveTo(42, aY).lineTo(42 + pageW, aY).strokeColor(lineColor).lineWidth(0.6).stroke();
+        aY += 4;
+        for (const pr of pieceRows) {
+          if (aY > doc.page.height - 80) {
+            doc.addPage();
+            aY = 50;
+          }
+          doc.fillColor(ink).font('Helvetica').fontSize(8.5).text(pr.label, 42, aY, { width: 200 });
+          doc.fillColor(muted).font('Helvetica').fontSize(8.5).text(pr.fabric, 250, aY, { width: 165 });
+          doc
+            .fillColor(ink)
+            .font('Helvetica')
+            .fontSize(8.5)
+            .text(formatNum(pr.area), 420, aY, { width: pageW - 378, align: 'right' });
+          aY += 14;
+        }
+        doc.y = aY + 6;
+      } else {
+        let partY = doc.y;
+        parsed.breakdown.forEach((b, bIdx) => {
+          if (partY > doc.page.height - 90) {
+            doc.addPage();
+            partY = 50;
+          }
+          const col = bIdx % 2;
+          const x = 42 + col * (pageW / 2);
+          doc.fillColor(muted).font('Helvetica').fontSize(8.5).text(b.label, x, partY, { width: 155 });
+          doc
+            .fillColor(ink)
+            .font('Helvetica-Bold')
+            .fontSize(8.5)
+            .text(`${formatNum(b.value)} ${b.unit ?? ''}`, x + 160, partY);
+          if (col === 1 || bIdx === parsed.breakdown.length - 1) {
+            partY += 14;
+          }
+        });
+        doc.y = partY + 8;
+      }
+
       if (doc.y > doc.page.height - 130) doc.addPage();
       doc.fillColor(ink).font('Helvetica-Bold').fontSize(10).text('Entered measurements', 42);
       doc.moveDown(0.3);
       const fieldMeta = fieldLabelsByVersion.get(line.garment_version_id) ?? [];
-      const entered = Object.entries(line.inputs).filter(([, v]) => v !== null && v !== undefined && v !== '');
+      const unusedPrefixes = ['contrast_1', 'contrast_2', 'bias'].filter((fk) => !parsed.fabrics[fk]);
+      const entered = Object.entries(line.inputs).filter(
+        ([k, v]) =>
+          v !== null &&
+          v !== undefined &&
+          v !== '' &&
+          !unusedPrefixes.some((pf) => k.startsWith(`${pf}_`))
+      );
       let measY = doc.y;
       entered.forEach(([k, v], eIdx) => {
         if (measY > doc.page.height - 80) {
@@ -270,10 +347,11 @@ export async function generateEstimatePdf(
           const orderFab = parsed.order?.fabrics[fKey];
           const m = orderFab?.total_m ?? 0;
           const c = orderFab?.cost ?? 0;
-          const cur = fabricTotals.get(fb.label) ?? { label: fb.label, totalM: 0, cost: 0 };
+          const displayLabel = formatFabricName(fKey, fb, parsed.fabricNames);
+          const cur = fabricTotals.get(displayLabel) ?? { label: displayLabel, totalM: 0, cost: 0 };
           cur.totalM += m;
           cur.cost += c;
-          fabricTotals.set(fb.label, cur);
+          fabricTotals.set(displayLabel, cur);
         }
         doc.moveDown(0.3);
       }

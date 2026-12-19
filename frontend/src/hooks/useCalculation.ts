@@ -2,7 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { calculateGarment, CalculatorApiError } from '@/lib/calculator/api';
-import { parseDecimalInput, serializeInputsForApi } from '@/lib/calculator/format';
+import {
+  buildNumericScope,
+  parseDecimalInput,
+  serializeInputsForApi,
+} from '@/lib/calculator/format';
+import { getEffectiveAssignments } from '@/lib/calculator/visibility';
 import type {
   CalculateResponse,
   EstimateLineDraft,
@@ -26,7 +31,21 @@ export function useCalculation(
 
   const payload = useMemo(() => {
     if (!line || !definition) return null;
-    const inputs = serializeInputsForApi(definition.fields, line.rawInputs);
+    const numericScope = buildNumericScope(definition.fields, line.rawInputs);
+    const activeExtraFabrics = new Set(line.addedFabrics);
+    const inputs = serializeInputsForApi(definition.fields, line.rawInputs, activeExtraFabrics);
+    const effectiveAssignments = getEffectiveAssignments(
+      definition,
+      line.assignments,
+      line.addedFabrics,
+      numericScope
+    );
+    const fabricNames: Record<string, string> = {};
+    for (const key of ['main', ...line.addedFabrics]) {
+      const cleaned = (line.fabricNames[key] ?? '').trim();
+      if (cleaned) fabricNames[key] = cleaned.slice(0, 60);
+    }
+
     const qtyNum = Math.max(1, Math.trunc(parseDecimalInput(line.quantityRaw) ?? 1));
     const rates: Record<string, number | string> = {};
     for (const [k, raw] of Object.entries(line.ratesRaw)) {
@@ -37,7 +56,8 @@ export function useCalculation(
     }
     return {
       inputs,
-      assignments: line.contrastEnabled ? line.assignments : {},
+      assignments: effectiveAssignments,
+      ...(Object.keys(fabricNames).length > 0 ? { fabric_names: fabricNames } : {}),
       order: { quantity: qtyNum, rates },
     };
   }, [line, definition]);

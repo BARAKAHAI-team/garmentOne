@@ -40,21 +40,21 @@ export function Reveal({
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
+          if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight + 220) {
             markShown();
             observer.disconnect();
             break;
           }
         }
       },
-      { threshold: 0.04, rootMargin: '0px 0px -24px 0px' }
+      { threshold: 0, rootMargin: '220px 0px 220px 0px' }
     );
 
     const frame = window.requestAnimationFrame(() => {
       if (revealedRef.current) return;
       const rect = el.getBoundingClientRect();
-      // Only stage elements currently below the visible viewport; reveal anything at or above fold.
-      if (rect.top <= window.innerHeight * 0.96) {
+      // Reveal anything within or near the viewport immediately, and auto-reveal after a short fallback.
+      if (rect.top <= window.innerHeight + 160) {
         revealedRef.current = true;
         return;
       }
@@ -62,8 +62,14 @@ export function Reveal({
       observer.observe(el);
     });
 
+    const fallbackTimer = window.setTimeout(() => {
+      markShown();
+      observer.disconnect();
+    }, 350);
+
     return () => {
       window.cancelAnimationFrame(frame);
+      window.clearTimeout(fallbackTimer);
       observer.disconnect();
     };
   }, []);

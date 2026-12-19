@@ -58,6 +58,8 @@ export async function POST(
     const result = calculate(garment.definition, parsed.data.inputs, cleanAssignments, {
       strict: true,
       breakdownMode: calculatorEnv.CALC_BREAKDOWN_MODE,
+      mode: calculatorEnv.CALC_CONTRAST_MODE,
+      fabricNames: parsed.data.fabric_names,
       order: parsed.data.order,
     });
 

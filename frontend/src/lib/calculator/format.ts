@@ -77,10 +77,18 @@ export function buildNumericScope(
 
 export function serializeInputsForApi(
   fields: PublicFieldDef[],
-  rawInputs: Record<string, string>
+  rawInputs: Record<string, string>,
+  activeExtraFabrics?: Set<string>
 ): Record<string, number | boolean | null> {
   const out: Record<string, number | boolean | null> = {};
   for (const f of fields) {
+    if (
+      activeExtraFabrics &&
+      f.visible_when_fabric_used &&
+      !activeExtraFabrics.has(f.visible_when_fabric_used)
+    ) {
+      continue;
+    }
     const raw = rawInputs[f.key];
     if (f.type === 'toggle') {
       const parsed = parseDecimalInput(raw);
@@ -90,7 +98,9 @@ export function serializeInputsForApi(
     const parsed = parseDecimalInput(raw);
     if (parsed !== null && parsed >= 0) {
       out[f.key] = parsed;
-    } else if (f.default !== undefined && (raw === undefined || raw.trim() === '')) {
+    } else if (!f.required && f.default !== undefined && (raw === undefined || raw.trim() === '')) {
+      out[f.key] = f.default;
+    } else if (f.required && f.default !== undefined && raw === undefined) {
       out[f.key] = f.default;
     } else {
       out[f.key] = null;

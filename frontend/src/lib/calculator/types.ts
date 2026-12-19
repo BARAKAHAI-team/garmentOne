@@ -38,6 +38,8 @@ export interface PublicFieldDef {
 export interface PublicComponentDef {
   key: string;
   label: string;
+  group?: string | null;
+  visible_if?: VisibilityAstNode | null;
   assignable: boolean;
   pieces: Array<{ key: string; label: string }>;
 }
@@ -65,6 +67,7 @@ export interface PublicGarmentDefinition {
     fabric_width: string;
     result: string;
   };
+  groups: Record<string, string>;
   sections: CalculatorSectionDef[];
   fields: PublicFieldDef[];
   components: PublicComponentDef[];
@@ -93,6 +96,7 @@ export interface CalculationMessage {
 export interface FabricUsedResult {
   used: true;
   label: string;
+  name?: string;
   width_in: number;
   area_cm2: number;
   steps: Record<string, number>;
@@ -118,6 +122,7 @@ export interface BreakdownItem {
 export interface ComponentResult {
   key: string;
   label: string;
+  visible?: boolean;
   area_cm2: number;
   pieces: Array<{
     key: string;
@@ -130,6 +135,7 @@ export interface ComponentResult {
 export interface OrderFabricLine {
   fabric: string;
   label: string;
+  name?: string;
   width_in: number;
   final_cm: number;
   final_m: number;
@@ -144,6 +150,7 @@ export interface OrderFabricLine {
 export interface OrderTotalsResult {
   quantity: number;
   fabrics: Record<string, OrderFabricLine>;
+  lines?: OrderFabricLine[];
   total_m: number;
   total_m_str: string;
   line_total: number;
@@ -159,6 +166,9 @@ export interface CalculateResponse {
   breakdown: BreakdownItem[];
   version?: number;
   definition?: { slug: string; version: number };
+  mode?: 'corrected' | 'excel_compat';
+  main_saving_cm?: number;
+  fabric_names?: Record<string, string>;
   order?: OrderTotalsResult;
 }
 
@@ -180,6 +190,8 @@ export interface EstimateLineDraft {
   /** Raw string inputs kept verbatim per key so comma/partial typing never jumps */
   rawInputs: Record<string, string>;
   assignments: Record<string, string>;
+  addedFabrics: string[];
+  fabricNames: Record<string, string>;
   contrastEnabled: boolean;
   quantityRaw: string;
   ratesRaw: Record<string, string>;
@@ -197,6 +209,7 @@ export interface StoredEstimateLine {
   quantity: number;
   inputs: Record<string, unknown>;
   assignments: Record<string, string>;
+  fabric_names?: Record<string, string>;
   rates: Record<string, number | string>;
   result: CalculateResponse & { garment_slug?: string; garment_name?: string; version_no?: number };
   position: number;

@@ -5,6 +5,11 @@ import type { FabricResult, OrderFabricLine, OrderTotalsResult } from './types';
  * strictly obey ROUND_HALF_UP without IEEE-754 floating-point drift.
  */
 
+const BIGINT_ZERO = BigInt(0);
+const BIGINT_ONE = BigInt(1);
+const BIGINT_TWO = BigInt(2);
+const BIGINT_TEN = BigInt(10);
+
 interface ParsedDecimal {
   sign: -1 | 1;
   digits: bigint;
@@ -35,11 +40,11 @@ function parseDecimal(raw: string | number): ParsedDecimal {
     const netScale = baseScale - exp;
     const big = BigInt(baseDigits);
     if (netScale >= 0) {
-      return { sign: big === 0n ? 1 : sign, digits: big, scale: netScale };
+      return { sign: big === BIGINT_ZERO ? 1 : sign, digits: big, scale: netScale };
     }
     return {
-      sign: big === 0n ? 1 : sign,
-      digits: big * 10n ** BigInt(-netScale),
+      sign: big === BIGINT_ZERO ? 1 : sign,
+      digits: big * BIGINT_TEN ** BigInt(-netScale),
       scale: 0,
     };
   }
@@ -51,55 +56,55 @@ function parseDecimal(raw: string | number): ParsedDecimal {
   const dotIdx = str.indexOf('.');
   if (dotIdx === -1) {
     const big = BigInt(str);
-    return { sign: big === 0n ? 1 : sign, digits: big, scale: 0 };
+    return { sign: big === BIGINT_ZERO ? 1 : sign, digits: big, scale: 0 };
   }
   const intPart = str.slice(0, dotIdx);
   const fracPart = str.slice(dotIdx + 1);
   const big = BigInt(`${intPart}${fracPart}`);
   return {
-    sign: big === 0n ? 1 : sign,
+    sign: big === BIGINT_ZERO ? 1 : sign,
     digits: big,
     scale: fracPart.length,
   };
 }
 
 function roundParsedHalfUp(d: ParsedDecimal, places: number): ParsedDecimal {
-  if (d.digits === 0n) return { sign: 1, digits: 0n, scale: places };
+  if (d.digits === BIGINT_ZERO) return { sign: 1, digits: BIGINT_ZERO, scale: places };
   if (d.scale <= places) {
-    const padded = d.digits * 10n ** BigInt(places - d.scale);
+    const padded = d.digits * BIGINT_TEN ** BigInt(places - d.scale);
     return { sign: d.sign, digits: padded, scale: places };
   }
   const diff = BigInt(d.scale - places);
-  const divisor = 10n ** diff;
+  const divisor = BIGINT_TEN ** diff;
   const quotient = d.digits / divisor;
   const remainder = d.digits % divisor;
-  const half = divisor / 2n;
-  const rounded = remainder >= half ? quotient + 1n : quotient;
-  return { sign: rounded === 0n ? 1 : d.sign, digits: rounded, scale: places };
+  const half = divisor / BIGINT_TWO;
+  const rounded = remainder >= half ? quotient + BIGINT_ONE : quotient;
+  return { sign: rounded === BIGINT_ZERO ? 1 : d.sign, digits: rounded, scale: places };
 }
 
 function multiplyParsed(a: ParsedDecimal, b: ParsedDecimal): ParsedDecimal {
   const prod = a.digits * b.digits;
-  const sign: -1 | 1 = prod === 0n ? 1 : ((a.sign * b.sign) as -1 | 1);
+  const sign: -1 | 1 = prod === BIGINT_ZERO ? 1 : ((a.sign * b.sign) as -1 | 1);
   return { sign, digits: prod, scale: a.scale + b.scale };
 }
 
 function addParsed(a: ParsedDecimal, b: ParsedDecimal): ParsedDecimal {
   const maxScale = Math.max(a.scale, b.scale);
-  const aScaled = a.digits * 10n ** BigInt(maxScale - a.scale) * BigInt(a.sign);
-  const bScaled = b.digits * 10n ** BigInt(maxScale - b.scale) * BigInt(b.sign);
+  const aScaled = a.digits * BIGINT_TEN ** BigInt(maxScale - a.scale) * BigInt(a.sign);
+  const bScaled = b.digits * BIGINT_TEN ** BigInt(maxScale - b.scale) * BigInt(b.sign);
   const sum = aScaled + bScaled;
-  if (sum === 0n) return { sign: 1, digits: 0n, scale: maxScale };
+  if (sum === BIGINT_ZERO) return { sign: 1, digits: BIGINT_ZERO, scale: maxScale };
   return {
-    sign: sum < 0n ? -1 : 1,
-    digits: sum < 0n ? -sum : sum,
+    sign: sum < BIGINT_ZERO ? -1 : 1,
+    digits: sum < BIGINT_ZERO ? -sum : sum,
     scale: maxScale,
   };
 }
 
 function formatParsed(d: ParsedDecimal): string {
   const str = d.digits.toString().padStart(d.scale + 1, '0');
-  const prefix = d.sign < 0 && d.digits > 0n ? '-' : '';
+  const prefix = d.sign < 0 && d.digits > BIGINT_ZERO ? '-' : '';
   if (d.scale === 0) return `${prefix}${str}`;
   const split = str.length - d.scale;
   return `${prefix}${str.slice(0, split)}.${str.slice(split)}`;
@@ -136,6 +141,7 @@ export function computeOrderTotals(
   const perCmToMetres = parseDecimal('0.01');
 
   const fabricLines: Record<string, OrderFabricLine> = {};
+  const orderedLines: OrderFabricLine[] = [];
   let totalMetresAcc = parseDecimal(0);
   let lineTotalAcc = parseDecimal(0);
 
@@ -158,9 +164,10 @@ export function computeOrderTotals(
     const rateStr = formatParsed(safeRate);
     const costStr = formatParsed(costDec);
 
-    fabricLines[key] = {
+    const entry: OrderFabricLine = {
       fabric: key,
       label: fb.label,
+      ...(fb.name ? { name: fb.name } : {}),
       width_in: fb.width_in,
       final_cm: fb.final_cm,
       final_m: fb.final_m,
@@ -171,6 +178,8 @@ export function computeOrderTotals(
       cost: Number.parseFloat(costStr),
       cost_str: costStr,
     };
+    fabricLines[key] = entry;
+    orderedLines.push(entry);
 
     totalMetresAcc = addParsed(totalMetresAcc, totalMDec);
     lineTotalAcc = addParsed(lineTotalAcc, costDec);
@@ -182,6 +191,7 @@ export function computeOrderTotals(
   return {
     quantity: safeQty,
     fabrics: fabricLines,
+    lines: orderedLines,
     total_m: Number.parseFloat(formatParsed(totalMSum)),
     total_m_str: formatParsed(totalMSum),
     line_total: Number.parseFloat(formatParsed(lineTotalSum)),

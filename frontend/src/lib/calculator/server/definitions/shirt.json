@@ -3,13 +3,21 @@
   "garment": {
     "slug": "shirt",
     "name": "Shirt",
-    "version": 1,
+    "version": 2,
     "source_file": "CONSUMPTION_FORMAT.xlsx"
   },
   "units": {
     "measurements": "cm",
     "fabric_width": "inch",
     "result": "cm"
+  },
+  "groups": {
+    "collar_and_band": "Collar and band",
+    "cuffs": "Cuffs",
+    "plackets": "Plackets",
+    "yoke": "Back yoke",
+    "pocket_and_flap": "Pocket and flap",
+    "other": "Other parts"
   },
   "sections": [
     {
@@ -772,6 +780,7 @@
       "key": "cuff",
       "label": "Cuffs",
       "area": "cuff_area",
+      "group": "cuffs",
       "assignable": true,
       "pieces": [
         {
@@ -790,6 +799,7 @@
       "key": "back_yoke",
       "label": "Back yoke",
       "area": "yoke_area",
+      "group": "yoke",
       "assignable": true,
       "pieces": [
         {
@@ -808,6 +818,8 @@
       "key": "pocket",
       "label": "Pocket",
       "area": "pocket_area",
+      "group": "pocket_and_flap",
+      "visible_if": "pocket_qty > 0",
       "assignable": true,
       "pieces": [
         {
@@ -821,6 +833,8 @@
       "key": "pocket_flap",
       "label": "Pocket flap",
       "area": "flap_area",
+      "group": "pocket_and_flap",
+      "visible_if": "flap_qty > 0",
       "assignable": true,
       "pieces": [
         {
@@ -834,6 +848,8 @@
       "key": "pocket_patch",
       "label": "Pocket patch",
       "area": "pocket_patch_area",
+      "group": "pocket_and_flap",
+      "visible_if": "has_pocket_patch == 1",
       "assignable": true,
       "pieces": [
         {
@@ -847,6 +863,7 @@
       "key": "collar",
       "label": "Collar",
       "area": "collar_area",
+      "group": "collar_and_band",
       "assignable": true,
       "pieces": [
         {
@@ -865,6 +882,7 @@
       "key": "collar_band",
       "label": "Collar band",
       "area": "band_area",
+      "group": "collar_and_band",
       "assignable": true,
       "pieces": [
         {
@@ -883,6 +901,7 @@
       "key": "front_placket",
       "label": "Front placket",
       "area": "front_placket_area",
+      "group": "plackets",
       "assignable": true,
       "pieces": [
         {
@@ -901,6 +920,7 @@
       "key": "sleeve_placket",
       "label": "Sleeve placket",
       "area": "sleeve_placket_area",
+      "group": "plackets",
       "assignable": true,
       "pieces": [
         {
@@ -932,6 +952,7 @@
       "key": "pleat",
       "label": "Back pleat",
       "area": "pleat_area",
+      "visible_if": "has_back_pleat == 1",
       "assignable": false,
       "pieces": [
         {
@@ -945,6 +966,8 @@
       "key": "side_gusset",
       "label": "Side gusset",
       "area": "gusset_area",
+      "group": "other",
+      "visible_if": "has_side_gusset == 1",
       "assignable": true,
       "pieces": [
         {
@@ -958,6 +981,8 @@
       "key": "neck_piping",
       "label": "Neck piping",
       "area": "neck_piping_area",
+      "group": "other",
+      "visible_if": "has_neck_piping == 1",
       "assignable": true,
       "pieces": [
         {
@@ -1040,6 +1065,36 @@
       "source": "FORMULA!M5, N5, O5"
     }
   ],
+  "pipeline_overrides": {
+    "excel_compat": {
+      "main": [
+        {
+          "key": "ready_cm",
+          "label": "Ready consumption",
+          "expr": "total_area / width_cm + extra_length",
+          "source": "FORMULA!H11"
+        },
+        {
+          "key": "buffered_cm",
+          "label": "With buffer",
+          "expr": "ready_cm + (ready_cm - others_ready_cm) * buffer + extra_buffer",
+          "source": "FORMULA!H5"
+        },
+        {
+          "key": "shrunk_cm",
+          "label": "With shrinkage",
+          "expr": "buffered_cm * (1 + shrink_factor)",
+          "source": "FORMULA!K5, L5"
+        },
+        {
+          "key": "final_cm",
+          "label": "Final consumption per garment",
+          "expr": "shrunk_cm + embroidery_margin + print_margin",
+          "source": "FORMULA!M5, N5, O5"
+        }
+      ]
+    }
+  },
   "presets": [
     {
       "key": "sample",

@@ -85,7 +85,15 @@ export function GarmentsRail({
           isOk && res.fabrics.main && res.fabrics.main.used
             ? (res.fabrics.main as FabricUsedResult)
             : null;
-        const metreLabel = isOk && mainFab ? `${formatMetres(mainFab.final_m)} m` : null;
+        const otherUsedCount = isOk
+          ? Object.entries(res.fabrics).filter(([k, fb]) => k !== 'main' && fb.used).length
+          : 0;
+        const metreLabel =
+          isOk && mainFab
+            ? otherUsedCount > 0
+              ? `${formatMetres(mainFab.final_m)} m main, ${otherUsedCount} other ${otherUsedCount === 1 ? 'fabric' : 'fabrics'}`
+              : `${formatMetres(mainFab.final_m)} m`
+            : null;
 
         return (
           <div

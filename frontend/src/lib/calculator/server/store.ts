@@ -25,6 +25,7 @@ export interface StoredEstimateLine {
   quantity: number;
   inputs: Record<string, unknown>;
   assignments: Record<string, string>;
+  fabric_names?: Record<string, string>;
   rates: Record<string, number | string>;
   result: Record<string, unknown>;
   position: number;
@@ -478,7 +479,7 @@ export class CalculatorStore {
       }
     }
 
-    const nextVersion = latest ? latest.version_no + 1 : 1;
+    const nextVersion = latest ? latest.version_no + 1 : (defn.garment.version || 1);
     const storedDef: GarmentDefinition = {
       ...defn,
       garment: { ...defn.garment, version: nextVersion },
@@ -577,6 +578,7 @@ export class CalculatorStore {
       quantity: number;
       inputs: Record<string, unknown>;
       assignments: Record<string, string>;
+      fabric_names?: Record<string, string>;
       rates: Record<string, number | string>;
       result: Record<string, unknown>;
       position: number;
@@ -652,6 +654,9 @@ export class CalculatorStore {
         garment_slug: l.garment_slug,
         garment_name: l.garment_name,
         version_no: l.version_no,
+        ...(l.fabric_names && Object.keys(l.fabric_names).length > 0
+          ? { fabric_names: l.fabric_names }
+          : {}),
       },
       position: l.position,
     }));

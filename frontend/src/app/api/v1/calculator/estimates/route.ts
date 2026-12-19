@@ -91,6 +91,7 @@ export async function POST(req: Request) {
         quantity: l.quantity,
         inputs: l.inputs,
         assignments: l.assignments,
+        fabric_names: l.fabric_names,
         rates: l.rates,
         result: l.result as unknown as Record<string, unknown>,
         position: idx,

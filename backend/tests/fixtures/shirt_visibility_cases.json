@@ -9984,5 +9984,7495 @@
       },
       "expected": true
     }
+  ],
+  "component_cases": [
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket",
+      "expr": "pocket_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_flap",
+      "expr": "flap_qty > 0",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pocket_patch",
+      "expr": "has_pocket_patch == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "pleat",
+      "expr": "has_back_pleat == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "side_gusset",
+      "expr": "has_side_gusset == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 0,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 0,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": false
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 0,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 1,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 0,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 0,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 0
+      },
+      "expected": true
+    },
+    {
+      "component": "neck_piping",
+      "expr": "has_neck_piping == 1",
+      "inputs": {
+        "has_back_pleat": 1,
+        "has_neck_piping": 1,
+        "pocket_qty": 2,
+        "flap_qty": 1,
+        "has_pocket_patch": 1,
+        "has_side_gusset": 1
+      },
+      "expected": true
+    }
   ]
 }

@@ -26,22 +26,17 @@ export function LogoMark({
     >
       <span
         className={cn(
-          'relative block shrink-0 overflow-hidden transition-transform duration-150 group-hover/logo:scale-[1.02]',
-          isSmall ? 'h-[34px] w-[178px]' : 'h-[36px] w-[192px] sm:h-[40px] sm:w-[214px]'
+          'relative inline-flex shrink-0 items-center transition-transform duration-150 group-hover/logo:scale-[1.02]',
+          isSmall ? 'h-[48px]' : '-my-1.5 h-[56px] sm:h-[78px]'
         )}
       >
         <Image
-          src="/logo.png"
-          alt="Garment One Research & Development"
-          width={2250}
-          height={2250}
+          src="/new-logo.png"
+          alt="Garments One Research & Development"
+          width={2172}
+          height={724}
           priority
-          className={cn(
-            'pointer-events-none absolute max-w-none select-none',
-            isSmall
-              ? '-left-[12px] -top-[84px] h-[220px] w-[220px]'
-              : '-left-[13px] -top-[91px] h-[238px] w-[238px] sm:-left-[15px] sm:-top-[101px] sm:h-[264px] sm:w-[264px]'
-          )}
+          className="pointer-events-none h-full w-auto select-none object-contain"
         />
       </span>
     </span>

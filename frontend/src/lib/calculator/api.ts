@@ -49,6 +49,7 @@ export async function calculateGarment(
   payload: {
     inputs: Record<string, number | boolean | null>;
     assignments?: Record<string, string>;
+    fabric_names?: Record<string, string>;
     order?: { quantity: number; rates?: Record<string, number | string> };
   },
   signal?: AbortSignal
@@ -77,6 +78,7 @@ export async function saveEstimateRequest(
       quantity: number;
       inputs: Record<string, number | boolean | null>;
       assignments: Record<string, string>;
+      fabric_names?: Record<string, string>;
       rates: Record<string, number | string>;
     }>;
     meta: EstimateMeta;

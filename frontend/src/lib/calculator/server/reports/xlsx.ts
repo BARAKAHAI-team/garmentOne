@@ -1,10 +1,27 @@
 import ExcelJS from 'exceljs';
-import { calculatorEnv as env } from '../config';
+import { env } from '../config';
 import type { StoredEstimate, StoredEstimateLine } from '../store';
 import type { CalculateResult, FabricUsedResult, OrderFabricLine } from '../types';
 
+const REPORT_FABRIC_LABELS: Record<string, string> = {
+  main: 'Main fabric',
+  contrast_1: 'Contrast 1',
+  contrast_2: 'Contrast 2',
+  bias: 'Bias',
+};
+
+function formatReportFabric(
+  fKey: string,
+  fb: { label: string; name?: string },
+  fabricNames?: Record<string, string>
+): string {
+  const base = REPORT_FABRIC_LABELS[fKey] ?? fb.label;
+  const custom = fb.name ?? fabricNames?.[fKey];
+  return custom ? `${base} (${custom})` : base;
+}
+
 /**
- * Generates a deterministic two-sheet Excel workbook (`REPORT` and `INPUTS`) per §8.
+ * Generates a deterministic two-sheet Excel workbook (`REPORT` and `INPUTS`) per §6 & §8.
  * Writes static numbers (no formulas) and omits placeholder columns ("one garment one way", etc.).
  */
 export async function generateEstimateXlsx(
@@ -17,17 +34,18 @@ export async function generateEstimateXlsx(
   wb.created = createdDate;
   wb.modified = createdDate;
 
-  // Sheet 1: REPORT (matching client PRINT sheet structure without unused columns)
+  // Sheet 1: REPORT (matching client PRINT sheet structure: Main fabric, Contrast 1, Contrast 2, Bias)
   const report = wb.addWorksheet('REPORT');
   report.columns = [
     { width: 28 },
-    { width: 22 },
-    { width: 14 },
+    { width: 26 },
     { width: 18 },
+    { width: 24 },
+    { width: 18 },
+    { width: 14 },
     { width: 16 },
     { width: 14 },
     { width: 16 },
-    { width: 18 },
   ];
 
   const titleRow = report.addRow(['COSTING CONSUMPTION REPORT', '', '', '', '', '', 'Reference', estimate.reference_no]);
@@ -55,8 +73,8 @@ export async function generateEstimateXlsx(
   const hdr = report.addRow([
     'Garment / Line',
     'Fabric',
-    'Width (in)',
-    'Consumption (cm)',
+    'Fabric width (inch)',
+    'Standard consumption (cm)',
     'Consumption (m)',
     'Quantity (pcs)',
     'Total (m)',
@@ -74,6 +92,7 @@ export async function generateEstimateXlsx(
     };
     const versionNo = line.version_no ?? res.version_no ?? res.definition?.version ?? 1;
     const order = res.order;
+    const fabricNames = { ...(res.fabric_names ?? {}), ...(line.fabric_names ?? {}) };
 
     for (const [fKey, fbRaw] of Object.entries(res.fabrics ?? {})) {
       if (!fbRaw || !fbRaw.used) continue;
@@ -86,7 +105,7 @@ export async function generateEstimateXlsx(
 
       const r = report.addRow([
         `${line.label} (v${versionNo})`,
-        fb.label,
+        formatReportFabric(fKey, fb, fabricNames),
         fb.width_in,
         Number(fb.final_cm.toFixed(2)),
         Number(fb.final_m.toFixed(2)),
@@ -111,16 +130,22 @@ export async function generateEstimateXlsx(
   report.addRow([]);
   report.addRow(['Estimate based on the values entered. Actual consumption depends on marker efficiency and fabric.']);
 
-  // Sheet 2: INPUTS
+  // Sheet 2: INPUTS (Measurements + Part assignments table)
   const inputsSheet = wb.addWorksheet('INPUTS');
-  inputsSheet.columns = [{ width: 24 }, { width: 30 }, { width: 16 }, { width: 12 }];
+  inputsSheet.columns = [{ width: 24 }, { width: 32 }, { width: 24 }, { width: 16 }];
   const inHdr = inputsSheet.addRow(['Line', 'Measurement / Field', 'Value', 'Unit']);
   inHdr.font = { bold: true };
 
   for (const line of estimate.lines) {
+    const res = line.result as unknown as CalculateResult;
     const fieldMeta = fieldLabelsByVersion.get(line.garment_version_id) ?? [];
+    const unusedPrefixes = ['contrast_1', 'contrast_2', 'bias'].filter(
+      (fk) => !res.fabrics?.[fk]?.used
+    );
+
     for (const [k, v] of Object.entries(line.inputs)) {
       if (v === null || v === undefined || v === '') continue;
+      if (unusedPrefixes.some((pf) => k.startsWith(`${pf}_`))) continue;
       const meta = fieldMeta.find((f) => f.key === k);
       const numVal = typeof v === 'number' ? v : Number(v);
       inputsSheet.addRow([
@@ -129,6 +154,34 @@ export async function generateEstimateXlsx(
         Number.isFinite(numVal) ? numVal : String(v),
         meta?.unit ?? '',
       ]);
+    }
+  }
+
+  inputsSheet.addRow([]);
+  const assignTitle = inputsSheet.addRow(['PART ASSIGNMENTS']);
+  assignTitle.font = { bold: true };
+  const assignHdr = inputsSheet.addRow(['Line', 'Part', 'Fabric', 'Area (cm2)']);
+  assignHdr.font = { bold: true };
+
+  for (const line of estimate.lines) {
+    const res = line.result as unknown as CalculateResult;
+    const fabricNames = { ...(res.fabric_names ?? {}), ...(line.fabric_names ?? {}) };
+    for (const comp of res.components ?? []) {
+      if (comp.visible === false) continue;
+      for (const piece of comp.pieces) {
+        const fbRaw = res.fabrics?.[piece.fabric];
+        const fabDisplay =
+          fbRaw && fbRaw.used
+            ? formatReportFabric(piece.fabric, fbRaw, fabricNames)
+            : (REPORT_FABRIC_LABELS[piece.fabric] ?? piece.fabric);
+        const r = inputsSheet.addRow([
+          line.label,
+          piece.label,
+          fabDisplay,
+          Number(piece.area_cm2.toFixed(2)),
+        ]);
+        r.getCell(4).numFmt = '0.00';
+      }
     }
   }
 

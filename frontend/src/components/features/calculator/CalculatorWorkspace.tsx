@@ -18,7 +18,11 @@ import {
   buildNumericScope,
   parseDecimalInput,
 } from '@/lib/calculator/format';
-import { getUsedFabrics, isFieldVisible } from '@/lib/calculator/visibility';
+import {
+  getEffectiveAssignments,
+  getUsedFabrics,
+  isFieldVisible,
+} from '@/lib/calculator/visibility';
 import type {
   EstimateLineDraft,
   EstimateMeta,
@@ -54,9 +58,27 @@ type Action =
   | { type: 'REMOVE_LINE'; id: string }
   | { type: 'SET_FIELD'; lineId: string; key: string; raw: string }
   | { type: 'BLUR_FIELD'; lineId: string; key: string }
-  | { type: 'APPLY_PRESET'; lineId: string; rawInputs: Record<string, string> }
-  | { type: 'TOGGLE_CONTRAST'; lineId: string; enabled: boolean }
+  | {
+      type: 'APPLY_PRESET';
+      lineId: string;
+      rawInputs: Record<string, string>;
+      addedFabrics?: string[];
+    }
+  | {
+      type: 'ADD_FABRIC';
+      lineId: string;
+      fabricKey: string;
+      widthField: string;
+      printField: string;
+      embroideryField: string;
+      mainWidthField: string;
+      mainPrintField: string;
+      mainEmbroideryField: string;
+    }
+  | { type: 'REMOVE_FABRIC'; lineId: string; fabricKey: string }
+  | { type: 'SET_FABRIC_NAME'; lineId: string; fabricKey: string; name: string }
   | { type: 'SET_ASSIGNMENT'; lineId: string; pieceKey: string; fabricKey: string }
+  | { type: 'SET_GROUP_ASSIGNMENT'; lineId: string; pieceKeys: string[]; fabricKey: string }
   | { type: 'SET_QUANTITY'; lineId: string; raw: string }
   | { type: 'SET_RATE'; lineId: string; fabricKey: string; raw: string }
   | { type: 'SET_META'; meta: EstimateMeta };
@@ -70,6 +92,8 @@ function createLineDraft(def: PublicGarmentDefinition, indexNum: number): Estima
     label: `${def.name} ${indexNum}`,
     rawInputs: buildInitialRawInputs(def.fields),
     assignments: {},
+    addedFabrics: [],
+    fabricNames: {},
     contrastEnabled: false,
     quantityRaw: '1',
     ratesRaw: { main: '' },
@@ -144,17 +168,73 @@ function reducer(state: WorkspaceState, action: Action): WorkspaceState {
             ? {
                 ...l,
                 rawInputs: { ...l.rawInputs, ...action.rawInputs },
+                addedFabrics: action.addedFabrics ?? l.addedFabrics,
+                contrastEnabled: Boolean(
+                  (action.addedFabrics && action.addedFabrics.length > 0) || l.contrastEnabled
+                ),
                 touched: {},
               }
             : l
         ),
       };
-    case 'TOGGLE_CONTRAST':
+    case 'ADD_FABRIC':
+      return {
+        ...state,
+        lines: state.lines.map((l) => {
+          if (l.id !== action.lineId) return l;
+          const addedFabrics = l.addedFabrics.includes(action.fabricKey)
+            ? l.addedFabrics
+            : [...l.addedFabrics, action.fabricKey];
+          const wasCustomized =
+            Boolean(l.touched[action.widthField]) ||
+            Boolean(l.touched[action.printField]) ||
+            Boolean(l.touched[action.embroideryField]);
+          const nextRawInputs = !wasCustomized
+            ? {
+                ...l.rawInputs,
+                [action.widthField]: l.rawInputs[action.mainWidthField] ?? '56',
+                [action.printField]: l.rawInputs[action.mainPrintField] ?? '0',
+                [action.embroideryField]: l.rawInputs[action.mainEmbroideryField] ?? '0',
+              }
+            : l.rawInputs;
+          return {
+            ...l,
+            addedFabrics,
+            contrastEnabled: true,
+            rawInputs: nextRawInputs,
+          };
+        }),
+      };
+    case 'REMOVE_FABRIC':
+      return {
+        ...state,
+        lines: state.lines.map((l) => {
+          if (l.id !== action.lineId) return l;
+          const addedFabrics = l.addedFabrics.filter((fk) => fk !== action.fabricKey);
+          const nextAssignments: Record<string, string> = {};
+          for (const [pk, fk] of Object.entries(l.assignments)) {
+            if (fk !== action.fabricKey) nextAssignments[pk] = fk;
+          }
+          return {
+            ...l,
+            addedFabrics,
+            assignments: nextAssignments,
+            contrastEnabled: addedFabrics.length > 0,
+          };
+        }),
+      };
+    case 'SET_FABRIC_NAME':
       return {
         ...state,
         lines: state.lines.map((l) =>
           l.id === action.lineId
-            ? { ...l, contrastEnabled: action.enabled }
+            ? {
+                ...l,
+                fabricNames: {
+                  ...l.fabricNames,
+                  [action.fabricKey]: action.name.slice(0, 60),
+                },
+              }
             : l
         ),
       };
@@ -169,6 +249,18 @@ function reducer(state: WorkspaceState, action: Action): WorkspaceState {
               }
             : l
         ),
+      };
+    case 'SET_GROUP_ASSIGNMENT':
+      return {
+        ...state,
+        lines: state.lines.map((l) => {
+          if (l.id !== action.lineId) return l;
+          const nextAssignments = { ...l.assignments };
+          for (const pk of action.pieceKeys) {
+            nextAssignments[pk] = action.fabricKey;
+          }
+          return { ...l, assignments: nextAssignments };
+        }),
       };
     case 'SET_QUANTITY':
       return {
@@ -219,6 +311,7 @@ export function CalculatorWorkspace({
   const [reviewOpen, setReviewOpen] = React.useState(false);
   const [showAllErrors, setShowAllErrors] = React.useState(false);
   const [isMobile, setIsMobile] = React.useState(false);
+  const [isMatrixMobile, setIsMatrixMobile] = React.useState(false);
   const railRef = React.useRef<HTMLDivElement | null>(null);
   const [openSections, setOpenSections] = React.useState<string[]>(() => {
     if (!initialDefaultDef) return ['body'];
@@ -230,13 +323,21 @@ export function CalculatorWorkspace({
 
   const fieldRefs = React.useRef<Record<string, HTMLElement | null>>({});
 
-  // Track mobile breakpoint cleanly
+  // Track breakpoints cleanly so mobile/desktop layouts mount strictly once
   React.useEffect(() => {
-    const mq = window.matchMedia('(max-width: 1023px)');
-    const sync = () => setIsMobile(mq.matches);
+    const mqLg = window.matchMedia('(max-width: 1023px)');
+    const mqMd = window.matchMedia('(max-width: 767px)');
+    const sync = () => {
+      setIsMobile(mqLg.matches);
+      setIsMatrixMobile(mqMd.matches);
+    };
     sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
+    mqLg.addEventListener('change', sync);
+    mqMd.addEventListener('change', sync);
+    return () => {
+      mqLg.removeEventListener('change', sync);
+      mqMd.removeEventListener('change', sync);
+    };
   }, []);
 
   // Load garments list (and preselected garment only when explicitly requested via URL param)
@@ -287,8 +388,13 @@ export function CalculatorWorkspace({
     if (!saved) return;
     const hasContent =
       saved.lines.length > 1 ||
-      saved.lines.some((l) =>
-        Object.values(l.rawInputs).some((v) => v !== '' && v !== '0' && v !== '56' && v !== '5' && v !== '1')
+      saved.lines.some(
+        (l) =>
+          l.addedFabrics.length > 0 ||
+          Object.keys(l.assignments).length > 0 ||
+          Object.values(l.rawInputs).some(
+            (v) => v !== '' && v !== '0' && v !== '56' && v !== '5' && v !== '1'
+          )
       );
     if (!hasContent) return;
     const t = window.setTimeout(() => setPendingDraft(saved), 0);
@@ -387,17 +493,34 @@ export function CalculatorWorkspace({
     if (versionChanged) setVersionUpdatedNotice(true);
   };
 
+  const handleOpenContrastSection = () => {
+    setOpenSections((prev) =>
+      isMobile
+        ? ['contrast']
+        : prev.includes('contrast')
+          ? prev
+          : [...prev, 'contrast']
+    );
+    window.setTimeout(() => {
+      document
+        .getElementById('calc-contrast-section')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  };
+
   const handleJumpToField = (fieldKey: string) => {
     if (!activeDef) return;
     const field = activeDef.fields.find((f) => f.key === fieldKey);
     if (!field) return;
 
+    const targetSection = field.visible_when_fabric_used ? 'contrast' : field.section;
+
     setOpenSections((prev) =>
       isMobile
-        ? [field.section]
-        : prev.includes(field.section)
+        ? [targetSection]
+        : prev.includes(targetSection)
           ? prev
-          : [...prev, field.section]
+          : [...prev, targetSection]
     );
 
     window.setTimeout(() => {
@@ -414,7 +537,27 @@ export function CalculatorWorkspace({
     const preset = activeDef.presets[0];
     if (!preset) return;
     const fresh = buildInitialRawInputs(activeDef.fields, preset.values);
-    dispatch({ type: 'APPLY_PRESET', lineId: activeLine.id, rawInputs: fresh });
+    const mainFab = activeDef.fabrics.find((f) => f.key === 'main');
+    if (mainFab) {
+      const mainWidth = fresh[mainFab.width_field] || '56';
+      const mainPrint = fresh[mainFab.print_margin_field] || '0';
+      const mainEmb = fresh[mainFab.embroidery_margin_field] || '0';
+      for (const fb of activeDef.fabrics) {
+        if (fb.key === 'main') continue;
+        fresh[fb.width_field] = mainWidth;
+        fresh[fb.print_margin_field] = mainPrint;
+        fresh[fb.embroidery_margin_field] = mainEmb;
+      }
+    }
+    const extraFabricKeys = garmentsList?.features.contrast
+      ? activeDef.fabrics.filter((f) => f.key !== 'main').map((f) => f.key)
+      : undefined;
+    dispatch({
+      type: 'APPLY_PRESET',
+      lineId: activeLine.id,
+      rawInputs: fresh,
+      addedFabrics: extraFabricKeys,
+    });
   };
 
   const allLinesValid = React.useMemo(() => {
@@ -422,14 +565,24 @@ export function CalculatorWorkspace({
     return state.lines.every((l) => {
       const res = resultsByLine[l.id];
       if (res?.status === 'ok') return true;
+      if (res?.status === 'invalid') return false;
       const def = definitionsBySlug[l.garmentSlug];
       if (!def) return false;
       const scope = buildNumericScope(def.fields, l.rawInputs);
-      const used = l.contrastEnabled
-        ? getUsedFabrics(def, l.assignments)
-        : new Set<string>(['main']);
+      const effectiveAssignments = getEffectiveAssignments(
+        def,
+        l.assignments,
+        l.addedFabrics,
+        scope
+      );
+      const used = getUsedFabrics(def, effectiveAssignments, scope);
       return def.fields
-        .filter((f) => f.required && f.default === undefined && isFieldVisible(f, scope, used))
+        .filter(
+          (f) =>
+            f.required &&
+            (f.default === undefined || Boolean(f.visible_when_fabric_used)) &&
+            isFieldVisible(f, scope, used)
+        )
         .every((f) => {
           const val = parseDecimalInput(l.rawInputs[f.key]);
           return val !== null && val > 0;
@@ -446,7 +599,7 @@ export function CalculatorWorkspace({
       <div className="rounded-[10px] border border-error/40 bg-paper p-6">
         <p className="text-[16px] font-semibold text-error">{bootError}</p>
         <p className="mt-1 text-[14px] text-muted">
-          Ensure the backend API server is running and reload this page.
+          Please reload this page to retry loading the calculator specification.
         </p>
       </div>
     );
@@ -532,12 +685,14 @@ export function CalculatorWorkspace({
               <GarmentForm
                 definition={activeDef}
                 line={activeLine}
+                result={activeResult}
                 contrastFeatureEnabled={Boolean(garmentsList?.features.contrast)}
                 errors={activeResult?.status === 'invalid' ? activeResult.errors : []}
                 warnings={activeResult?.warnings ?? []}
                 showAllErrors={showAllErrors}
                 openSections={openSections}
                 isMobile={isMobile}
+                isMatrixMobile={isMatrixMobile}
                 onOpenSectionsChange={setOpenSections}
                 fieldRefs={fieldRefs}
                 onChangeField={(key, raw) =>
@@ -547,8 +702,34 @@ export function CalculatorWorkspace({
                   dispatch({ type: 'BLUR_FIELD', lineId: activeLine.id, key })
                 }
                 onApplySample={handleApplySample}
-                onToggleContrast={(enabled) =>
-                  dispatch({ type: 'TOGGLE_CONTRAST', lineId: activeLine.id, enabled })
+                onOpenContrastSection={handleOpenContrastSection}
+                onAddFabric={(fabricKey) => {
+                  const fbDef = activeDef.fabrics.find((f) => f.key === fabricKey);
+                  const mainDef = activeDef.fabrics.find((f) => f.key === 'main');
+                  dispatch({
+                    type: 'ADD_FABRIC',
+                    lineId: activeLine.id,
+                    fabricKey,
+                    widthField: fbDef?.width_field ?? `${fabricKey}_width_in`,
+                    printField: fbDef?.print_margin_field ?? `${fabricKey}_print_margin`,
+                    embroideryField:
+                      fbDef?.embroidery_margin_field ?? `${fabricKey}_embroidery_margin`,
+                    mainWidthField: mainDef?.width_field ?? 'main_width_in',
+                    mainPrintField: mainDef?.print_margin_field ?? 'main_print_margin',
+                    mainEmbroideryField:
+                      mainDef?.embroidery_margin_field ?? 'main_embroidery_margin',
+                  });
+                }}
+                onRemoveFabric={(fabricKey) =>
+                  dispatch({ type: 'REMOVE_FABRIC', lineId: activeLine.id, fabricKey })
+                }
+                onChangeFabricName={(fabricKey, name) =>
+                  dispatch({
+                    type: 'SET_FABRIC_NAME',
+                    lineId: activeLine.id,
+                    fabricKey,
+                    name,
+                  })
                 }
                 onChangeAssignment={(pieceKey, fabricKey) =>
                   dispatch({
@@ -558,10 +739,52 @@ export function CalculatorWorkspace({
                     fabricKey,
                   })
                 }
+                onChangeGroupAssignment={(pieceKeys, fabricKey) =>
+                  dispatch({
+                    type: 'SET_GROUP_ASSIGNMENT',
+                    lineId: activeLine.id,
+                    pieceKeys,
+                    fabricKey,
+                  })
+                }
               />
             </div>
 
-            <div className="hidden lg:sticky lg:top-[96px] lg:col-span-5 lg:block">
+            {!isMobile && (
+              <div className="lg:sticky lg:top-[96px] lg:col-span-5">
+                <ResultPanel
+                  line={activeLine}
+                  definition={activeDef}
+                  result={activeResult}
+                  isUpdating={isUpdating}
+                  errorMsg={errorMsg}
+                  allLinesValid={allLinesValid}
+                  invalidLinesCount={invalidLinesCount}
+                  onRetry={retry}
+                  onJumpToField={handleJumpToField}
+                  onChangeQuantity={(raw) =>
+                    dispatch({ type: 'SET_QUANTITY', lineId: activeLine.id, raw })
+                  }
+                  onChangeRate={(fabricKey, raw) =>
+                    dispatch({ type: 'SET_RATE', lineId: activeLine.id, fabricKey, raw })
+                  }
+                  onAddGarment={handleAddGarmentClick}
+                  onReviewDownload={() => {
+                    setShowAllErrors(true);
+                    if (allLinesValid) setReviewOpen(true);
+                  }}
+                />
+              </div>
+            )}
+          </div>
+
+          {/* Mobile sticky bar + focus-trapped bottom details sheet (single ResultPanel instance across breakpoints) */}
+          {isMobile && (
+            <MobileStickyBar
+              result={activeResult}
+              garmentName={activeDef.name}
+              isUpdating={isUpdating}
+            >
               <ResultPanel
                 line={activeLine}
                 definition={activeDef}
@@ -584,38 +807,8 @@ export function CalculatorWorkspace({
                   if (allLinesValid) setReviewOpen(true);
                 }}
               />
-            </div>
-          </div>
-
-          {/* Mobile sticky bar + focus-trapped bottom details sheet */}
-          <MobileStickyBar
-            result={activeResult}
-            garmentName={activeDef.name}
-            isUpdating={isUpdating}
-          >
-            <ResultPanel
-              line={activeLine}
-              definition={activeDef}
-              result={activeResult}
-              isUpdating={isUpdating}
-              errorMsg={errorMsg}
-              allLinesValid={allLinesValid}
-              invalidLinesCount={invalidLinesCount}
-              onRetry={retry}
-              onJumpToField={handleJumpToField}
-              onChangeQuantity={(raw) =>
-                dispatch({ type: 'SET_QUANTITY', lineId: activeLine.id, raw })
-              }
-              onChangeRate={(fabricKey, raw) =>
-                dispatch({ type: 'SET_RATE', lineId: activeLine.id, fabricKey, raw })
-              }
-              onAddGarment={handleAddGarmentClick}
-              onReviewDownload={() => {
-                setShowAllErrors(true);
-                if (allLinesValid) setReviewOpen(true);
-              }}
-            />
-          </MobileStickyBar>
+            </MobileStickyBar>
+          )}
         </>
       )}
 

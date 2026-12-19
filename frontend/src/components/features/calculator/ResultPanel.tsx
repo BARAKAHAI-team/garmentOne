@@ -17,6 +17,26 @@ import type {
   PublicGarmentDefinition,
 } from '@/lib/calculator/types';
 
+const SHORT_FABRIC_LABELS: Record<string, string> = {
+  main: 'Main fabric',
+  contrast_1: 'Contrast 1',
+  contrast_2: 'Contrast 2',
+  bias: 'Bias',
+};
+
+function formatFabricHeading(
+  fKey: string,
+  fallbackLabel: string,
+  customName?: string
+): string {
+  const short = SHORT_FABRIC_LABELS[fKey] ?? fallbackLabel;
+  const trimmed = customName?.trim();
+  if (trimmed) {
+    return `${short}, ${trimmed}`;
+  }
+  return fallbackLabel;
+}
+
 interface ResultPanelProps {
   line: EstimateLineDraft;
   definition: PublicGarmentDefinition;
@@ -57,6 +77,20 @@ export function ResultPanel({
       .map(([k, v]) => ({ key: k, data: v as FabricUsedResult }));
   }, [result]);
 
+  const unusedAddedFabrics = React.useMemo(() => {
+    if (!result || result.status !== 'ok') return [];
+    const usedSet = new Set(usedFabrics.map((u) => u.key));
+    return line.addedFabrics
+      .filter((fk) => !usedSet.has(fk))
+      .map((fk) => {
+        const fbDef = definition.fabrics.find((f) => f.key === fk);
+        return {
+          key: fk,
+          label: fbDef?.label ?? fk,
+        };
+      });
+  }, [result, usedFabrics, line.addedFabrics, definition.fabrics]);
+
   const missingErrors = result?.status === 'invalid' ? result.errors : [];
   const topMissing = missingErrors.slice(0, 5);
   const moreMissingCount = Math.max(0, missingErrors.length - topMissing.length);
@@ -67,17 +101,30 @@ export function ResultPanel({
     return map;
   }, [definition.fields]);
 
-  const pieceLookup = React.useMemo(() => {
-    const map = new Map<string, string>();
-    if (result?.status === 'ok') {
-      for (const comp of result.components) {
-        for (const piece of comp.pieces) {
-          map.set(comp.key, piece.fabric);
-        }
+  const fabricHeading = (fKey: string, defaultLabel: string, resName?: string) =>
+    formatFabricHeading(fKey, defaultLabel, resName ?? line.fabricNames[fKey]);
+
+  const partBreakdownRows = React.useMemo(() => {
+    if (!result || result.status !== 'ok') return [];
+    const rows: Array<{ key: string; label: string; area: number; fabricLabel: string }> = [];
+    for (const comp of result.components) {
+      if (comp.visible === false) continue;
+      for (const piece of comp.pieces) {
+        const usedFb = result.fabrics[piece.fabric];
+        const fallbackLabel =
+          definition.fabrics.find((fb) => fb.key === piece.fabric)?.label ?? 'Main fabric';
+        const customName =
+          usedFb && usedFb.used ? usedFb.name : line.fabricNames[piece.fabric];
+        rows.push({
+          key: `${comp.key}.${piece.key}`,
+          label: piece.label,
+          area: piece.area_cm2,
+          fabricLabel: formatFabricHeading(piece.fabric, fallbackLabel, customName),
+        });
       }
     }
-    return map;
-  }, [result]);
+    return rows;
+  }, [result, definition.fabrics, line.fabricNames]);
 
   return (
     <div className="rounded-[10px] border-[1.5px] border-ink/35 bg-paper p-6">
@@ -143,19 +190,40 @@ export function ResultPanel({
         ) : (
           <div>
             <div className="space-y-4">
-              {usedFabrics.map(({ key, data }) => (
-                <div key={key}>
-                  {usedFabrics.length > 1 && (
-                    <p className="text-[13px] font-medium text-muted">{data.label}</p>
-                  )}
-                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <p className="font-heading-section text-ink tabular-nums">
-                      {formatMetres(data.final_m)} m
-                    </p>
-                    <span className="text-[15px] text-muted tabular-nums">
-                      ({formatCm(data.final_cm)} cm, {formatAreaCm2(data.width_in)} in)
-                    </span>
+              {usedFabrics.map(({ key, data }) => {
+                const displayTitle = fabricHeading(key, data.label, data.name);
+                const showMainSaving =
+                  key === 'main' &&
+                  result.mode !== 'excel_compat' &&
+                  typeof result.main_saving_cm === 'number' &&
+                  result.main_saving_cm > 0.005;
+
+                return (
+                  <div key={key}>
+                    {(usedFabrics.length > 1 || unusedAddedFabrics.length > 0 || Boolean(line.fabricNames[key]?.trim())) && (
+                      <p className="text-[13px] font-medium text-muted">{displayTitle}</p>
+                    )}
+                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <p className="font-heading-section text-ink tabular-nums">
+                        {formatMetres(data.final_m)} m
+                      </p>
+                      <span className="text-[15px] text-muted tabular-nums">
+                        ({formatCm(data.final_cm)} cm, {formatAreaCm2(data.width_in)} in)
+                      </span>
+                    </div>
+                    {showMainSaving && (
+                      <p className="mt-1 text-[13px] text-gold-text tabular-nums">
+                        Moving parts to other fabrics saves {formatMetres((result.main_saving_cm ?? 0) / 100)} m of main fabric.
+                      </p>
+                    )}
                   </div>
+                );
+              })}
+
+              {unusedAddedFabrics.map(({ key, label }) => (
+                <div key={key} className="flex items-baseline justify-between gap-2 text-[13px] text-muted">
+                  <span>{fabricHeading(key, label)}</span>
+                  <span>Not used yet</span>
                 </div>
               ))}
             </div>
@@ -204,16 +272,14 @@ export function ResultPanel({
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-line">
-                        {result.components.map((comp) => (
-                          <tr key={comp.key}>
-                            <td className="py-2 pr-3 text-ink">{comp.label}</td>
+                        {partBreakdownRows.map((row) => (
+                          <tr key={row.key}>
+                            <td className="py-2 pr-3 text-ink">{row.label}</td>
                             <td className="py-2 pr-3 text-right text-ink">
-                              {formatAreaCm2(comp.area_cm2)}
+                              {formatAreaCm2(row.area)}
                             </td>
                             <td className="py-2 text-right text-muted">
-                              {definition.fabrics.find(
-                                (fb) => fb.key === (pieceLookup.get(comp.key) ?? 'main')
-                              )?.label ?? 'Main fabric'}
+                              {row.fabricLabel}
                             </td>
                           </tr>
                         ))}
@@ -224,7 +290,7 @@ export function ResultPanel({
                   {usedFabrics.map(({ key, data }) => (
                     <div key={key} className="overflow-x-auto border-t border-line pt-3">
                       <p className="mb-2 text-[13px] font-semibold text-ink">
-                        {data.label} pipeline
+                        {fabricHeading(key, data.label, data.name)}
                       </p>
                       <table className="w-full text-left text-[13px] tabular-nums">
                         <tbody className="divide-y divide-line">
@@ -286,10 +352,15 @@ export function ResultPanel({
 
         {(usedFabrics.length > 0 ? usedFabrics : [{ key: 'main', data: null }]).map(({ key, data }) => {
           const orderFab = result?.order?.fabrics[key];
+          const fabLabel = data
+            ? fabricHeading(key, data.label, data.name)
+            : 'Main fabric';
           return (
             <div key={key} className="mt-3 flex items-center justify-between gap-4">
               <label htmlFor={`order-rate-${line.id}-${key}`} className="text-[14px] font-medium text-ink">
-                {data && usedFabrics.length > 1 ? `${data.label} rate` : 'Fabric rate'}
+                {data && (usedFabrics.length > 1 || Boolean(line.fabricNames[key]?.trim()))
+                  ? `${fabLabel} rate`
+                  : 'Fabric rate'}
               </label>
               <div className="flex h-11 items-center overflow-hidden rounded-[6px] border-[1.5px] border-ink/45 bg-cream-warm focus-within:border-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold">
                 <span className="flex h-full items-center border-r border-ink/30 bg-placeholder px-3 text-[13px] font-semibold text-ink">
@@ -323,7 +394,7 @@ export function ResultPanel({
               <div key={fKey} className="flex items-baseline justify-between gap-4 py-2.5">
                 <dt className="text-muted">
                   {Object.keys(result.order?.fabrics ?? {}).length > 1
-                    ? `${fOrder.label} (${formatMetres(fOrder.total_m)} m)`
+                    ? `${fabricHeading(fKey, fOrder.label, fOrder.name)} (${formatMetres(fOrder.total_m)} m)`
                     : 'Total metres'}
                 </dt>
                 <dd className="font-semibold text-ink">

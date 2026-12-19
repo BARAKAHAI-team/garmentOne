@@ -9,7 +9,13 @@ export const calculatorEnv = {
     '',
   SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY ?? '',
   CALC_CONTRAST_ENABLED:
-    (process.env.CALC_CONTRAST_ENABLED ?? 'false').toLowerCase() === 'true',
+    process.env.CALC_CONTRAST_ENABLED !== undefined
+      ? process.env.CALC_CONTRAST_ENABLED.toLowerCase() === 'true'
+      : process.env.NODE_ENV !== 'production',
+  CALC_CONTRAST_MODE:
+    process.env.CALC_CONTRAST_MODE === 'excel_compat'
+      ? ('excel_compat' as const)
+      : ('corrected' as const),
   CALC_BREAKDOWN_MODE:
     process.env.CALC_BREAKDOWN_MODE === 'full' ? ('full' as const) : ('areas' as const),
   CALC_STORE_MODE:
@@ -21,6 +27,8 @@ export const calculatorEnv = {
   COMPANY_NAME:
     process.env.COMPANY_NAME ?? 'Garments One Research & Development Pvt. Ltd.',
 };
+
+export const env = calculatorEnv;
 
 let adminClient: SupabaseClient | null = null;
 let authClient: SupabaseClient | null = null;

@@ -28,7 +28,7 @@
 
   /* Floating layers only (dropdown menu, modal, drawer, toast) */
   --shadow-floating: 0 18px 38px -12px rgba(23, 23, 23, 0.16), 0 4px 12px -2px rgba(23, 23, 23, 0.06);
-  --section-y: clamp(64px, 8vw, 112px);
+  --section-y: clamp(40px, 4.5vw, 56px);
 }
 
 @theme inline {

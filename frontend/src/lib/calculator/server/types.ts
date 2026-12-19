@@ -45,10 +45,14 @@ export interface CalculatorComponentPieceDef {
   share: number;
 }
 
+export type ContrastMode = 'corrected' | 'excel_compat';
+
 export interface CalculatorComponentDef {
   key: string;
   label: string;
   area: string;
+  group?: string;
+  visible_if?: string;
   assignable: boolean;
   pieces: CalculatorComponentPieceDef[];
 }
@@ -91,6 +95,7 @@ export interface GarmentDefinition {
     fabric_width: string;
     result: string;
   };
+  groups?: Record<string, string>;
   sections: CalculatorSectionDef[];
   fields: CalculatorFieldDef[];
   constants?: Record<string, CalculatorConstantDef>;
@@ -98,6 +103,7 @@ export interface GarmentDefinition {
   components: CalculatorComponentDef[];
   fabrics: CalculatorFabricDef[];
   fabric_pipeline: CalculatorPipelineStepDef[];
+  pipeline_overrides?: Partial<Record<ContrastMode, Record<string, CalculatorPipelineStepDef[]>>>;
   presets?: CalculatorPresetDef[];
 }
 
@@ -134,11 +140,14 @@ export interface PublicGarmentDefinition {
     fabric_width: string;
     result: string;
   };
+  groups: Record<string, string>;
   sections: CalculatorSectionDef[];
   fields: PublicFieldDef[];
   components: Array<{
     key: string;
     label: string;
+    group?: string | null;
+    visible_if?: VisibilityAstNode | null;
     assignable: boolean;
     pieces: Array<{ key: string; label: string }>;
   }>;
@@ -160,6 +169,7 @@ export interface CalculationMessage {
 export interface FabricUsedResult {
   used: true;
   label: string;
+  name?: string;
   width_in: number;
   area_cm2: number;
   steps: Record<string, number>;
@@ -185,6 +195,7 @@ export interface BreakdownItem {
 export interface ComponentResult {
   key: string;
   label: string;
+  visible: boolean;
   area_cm2: number;
   pieces: Array<{
     key: string;
@@ -197,6 +208,7 @@ export interface ComponentResult {
 export interface OrderFabricLine {
   fabric: string;
   label: string;
+  name?: string;
   width_in: number;
   final_cm: number;
   final_m: number;
@@ -211,6 +223,7 @@ export interface OrderFabricLine {
 export interface OrderTotalsResult {
   quantity: number;
   fabrics: Record<string, OrderFabricLine>;
+  lines: OrderFabricLine[];
   total_m: number;
   total_m_str: string;
   line_total: number;
@@ -226,6 +239,9 @@ export interface CalculateResult {
   breakdown: BreakdownItem[];
   version?: number;
   definition?: { slug: string; version: number };
+  mode?: ContrastMode;
+  main_saving_cm?: number;
+  fabric_names?: Record<string, string>;
   order?: OrderTotalsResult;
 }
 

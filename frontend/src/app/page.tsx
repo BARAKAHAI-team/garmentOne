@@ -191,7 +191,7 @@ export default async function HomePage() {
       <Section tone="cream" hairline={false}>
         <HomePatternCategories categories={categories} patterns={allPatterns} />
 
-        <div className="mt-16 border-t border-line pt-12">
+        <div className="mt-10 border-t border-line pt-10">
           <HomeProductCategories initialProducts={allProducts} />
         </div>
       </Section>
@@ -200,7 +200,7 @@ export default async function HomePage() {
       <Section tone="cream">
         <HomePatternShowcase categories={categories} patterns={allPatterns} />
 
-        <div className="mt-16 border-t border-line pt-12">
+        <div className="mt-10 border-t border-line pt-10">
           <Reveal>
             <SectionHeading
               title="Featured products"
@@ -209,7 +209,7 @@ export default async function HomePage() {
               actionHref="/shop"
             />
           </Reveal>
-          <div className="mt-8">
+          <div className="mt-6">
             <HomeShopShowcase initialProducts={featuredProducts} />
           </div>
         </div>
@@ -287,7 +287,7 @@ export default async function HomePage() {
           />
         </Reveal>
 
-        <div className="mt-10">
+        <div className="mt-7">
           <HomeJournalShowcase initialPosts={latestPosts} />
         </div>
       </Section>

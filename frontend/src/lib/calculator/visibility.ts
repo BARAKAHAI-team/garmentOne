@@ -1,4 +1,9 @@
-import type { PublicFieldDef, PublicGarmentDefinition, VisibilityAstNode } from './types';
+import type {
+  PublicComponentDef,
+  PublicFieldDef,
+  PublicGarmentDefinition,
+  VisibilityAstNode,
+} from './types';
 
 function cmpPair(op: '<' | '<=' | '>' | '>=' | '==' | '!=', a: number, b: number): boolean {
   switch (op) {
@@ -76,18 +81,50 @@ export function evaluateVisibilityAst(
   }
 }
 
+export function isComponentVisible(
+  comp: PublicComponentDef,
+  numericScope: Record<string, number>
+): boolean {
+  if (!comp.visible_if) return true;
+  return Boolean(evaluateVisibilityAst(comp.visible_if, numericScope));
+}
+
 export function getUsedFabrics(
   def: PublicGarmentDefinition,
-  assignments: Record<string, string>
+  assignments: Record<string, string>,
+  numericScope?: Record<string, number>
 ): Set<string> {
   const used = new Set<string>(['main']);
   for (const c of def.components) {
+    if (numericScope && !isComponentVisible(c, numericScope)) continue;
+    if (!c.assignable) continue;
     for (const p of c.pieces) {
       const target = assignments[`${c.key}.${p.key}`];
       if (target) used.add(target);
     }
   }
   return used;
+}
+
+export function getEffectiveAssignments(
+  def: PublicGarmentDefinition,
+  assignments: Record<string, string>,
+  addedFabrics: string[],
+  numericScope: Record<string, number>
+): Record<string, string> {
+  const allowed = new Set<string>(addedFabrics);
+  const out: Record<string, string> = {};
+  for (const c of def.components) {
+    if (!c.assignable || !isComponentVisible(c, numericScope)) continue;
+    for (const p of c.pieces) {
+      const pieceKey = `${c.key}.${p.key}`;
+      const target = assignments[pieceKey];
+      if (target && target !== 'main' && allowed.has(target)) {
+        out[pieceKey] = target;
+      }
+    }
+  }
+  return out;
 }
 
 export function isFieldVisible(

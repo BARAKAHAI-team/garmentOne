@@ -9,50 +9,71 @@ import {
   AccordionTrigger,
 } from '@/components/ui/Accordion';
 import { cn } from '@/lib/cn';
-import { buildNumericScope, parseDecimalInput } from '@/lib/calculator/format';
-import { getUsedFabrics, isFieldVisible } from '@/lib/calculator/visibility';
+import {
+  buildNumericScope,
+  parseDecimalInput,
+} from '@/lib/calculator/format';
+import {
+  getEffectiveAssignments,
+  getUsedFabrics,
+  isFieldVisible,
+} from '@/lib/calculator/visibility';
 import type {
+  CalculateResponse,
   CalculationMessage,
   EstimateLineDraft,
   PublicFieldDef,
   PublicGarmentDefinition,
 } from '@/lib/calculator/types';
+import { ContrastSection } from './ContrastSection';
 import { FieldRenderer } from './FieldRenderer';
 
 interface GarmentFormProps {
   definition: PublicGarmentDefinition;
   line: EstimateLineDraft;
+  result: CalculateResponse | null;
   contrastFeatureEnabled: boolean;
   errors: CalculationMessage[];
   warnings: CalculationMessage[];
   showAllErrors: boolean;
   openSections: string[];
   isMobile: boolean;
+  isMatrixMobile: boolean;
   onOpenSectionsChange: (next: string[]) => void;
   fieldRefs: React.MutableRefObject<Record<string, HTMLElement | null>>;
   onChangeField: (key: string, raw: string) => void;
   onBlurField: (key: string) => void;
   onApplySample: () => void;
-  onToggleContrast: (enabled: boolean) => void;
+  onOpenContrastSection: () => void;
+  onAddFabric: (fabricKey: string) => void;
+  onRemoveFabric: (fabricKey: string) => void;
+  onChangeFabricName: (fabricKey: string, name: string) => void;
   onChangeAssignment: (pieceKey: string, fabricKey: string) => void;
+  onChangeGroupAssignment: (pieceKeys: string[], fabricKey: string) => void;
 }
 
 export function GarmentForm({
   definition,
   line,
+  result,
   contrastFeatureEnabled,
   errors,
   warnings,
   showAllErrors,
   openSections,
   isMobile,
+  isMatrixMobile,
   onOpenSectionsChange,
   fieldRefs,
   onChangeField,
   onBlurField,
   onApplySample,
-  onToggleContrast,
+  onOpenContrastSection,
+  onAddFabric,
+  onRemoveFabric,
+  onChangeFabricName,
   onChangeAssignment,
+  onChangeGroupAssignment,
 }: GarmentFormProps) {
   const [marginsOpen, setMarginsOpen] = React.useState(false);
   const [confirmSample, setConfirmSample] = React.useState(false);
@@ -64,10 +85,20 @@ export function GarmentForm({
 
   const usedFabrics = React.useMemo(
     () =>
-      line.contrastEnabled
-        ? getUsedFabrics(definition, line.assignments)
-        : new Set<string>(['main']),
-    [definition, line.assignments, line.contrastEnabled]
+      getUsedFabrics(
+        definition,
+        getEffectiveAssignments(definition, line.assignments, line.addedFabrics, numericScope),
+        numericScope
+      ),
+    [definition, line.assignments, line.addedFabrics, numericScope]
+  );
+
+  const movedPartsCount = React.useMemo(
+    () =>
+      Object.keys(
+        getEffectiveAssignments(definition, line.assignments, line.addedFabrics, numericScope)
+      ).length,
+    [definition, line.assignments, line.addedFabrics, numericScope]
   );
 
   const errorMap = React.useMemo(() => {
@@ -133,14 +164,17 @@ export function GarmentForm({
     onApplySample();
   };
 
-  const fabricOptions = definition.fabrics.map((fb) => ({
-    value: fb.key,
-    label: fb.label,
-  }));
+  const contrastStatusText =
+    movedPartsCount > 0
+      ? `${movedPartsCount} ${movedPartsCount === 1 ? 'part' : 'parts'} moved`
+      : 'Optional';
 
   const sectionStatus = (sectionKey: string): string => {
     const secFields = definition.fields.filter(
-      (f) => f.section === sectionKey && isFieldVisible(f, numericScope, usedFabrics)
+      (f) =>
+        f.section === sectionKey &&
+        !f.visible_when_fabric_used &&
+        isFieldVisible(f, numericScope, usedFabrics)
     );
     const reqFields = secFields.filter((f) => f.required && f.default === undefined);
     if (reqFields.length === 0) return 'Optional';
@@ -155,7 +189,10 @@ export function GarmentForm({
 
   const renderSectionContent = (secKey: string) => {
     const allInSec = definition.fields.filter(
-      (f) => f.section === secKey && isFieldVisible(f, numericScope, usedFabrics)
+      (f) =>
+        f.section === secKey &&
+        !f.visible_when_fabric_used &&
+        isFieldVisible(f, numericScope, usedFabrics)
     );
     const regularFields = allInSec.filter((f) => !marginKeys.has(f.key));
     const marginFields = allInSec.filter((f) => marginKeys.has(f.key));
@@ -185,6 +222,18 @@ export function GarmentForm({
             );
           })}
         </div>
+
+        {secKey === 'fabric' && contrastFeatureEnabled && (
+          <div className="pt-1">
+            <button
+              type="button"
+              onClick={onOpenContrastSection}
+              className="min-h-[36px] text-[14px] font-medium text-gold-text underline underline-offset-4 transition-colors duration-150 hover:text-ink cursor-pointer"
+            >
+              Cut some parts from another fabric
+            </button>
+          </div>
+        )}
 
         {secKey === 'fabric' && marginFields.length > 0 && (
           <div className="border-t border-line pt-3">
@@ -310,6 +359,43 @@ export function GarmentForm({
                 </AccordionItem>
               );
             })}
+            {contrastFeatureEnabled && (
+              <AccordionItem value="contrast">
+                <AccordionTrigger>
+                  <span className="flex w-full items-center justify-between pr-3">
+                    <span className="font-semibold">Contrast and bias fabrics</span>
+                    <span
+                      className={cn(
+                        'text-[13px] font-medium tabular-nums',
+                        movedPartsCount > 0 ? 'text-ink' : 'text-muted'
+                      )}
+                    >
+                      {contrastStatusText}
+                    </span>
+                  </span>
+                </AccordionTrigger>
+                <AccordionContent>
+                  <ContrastSection
+                    definition={definition}
+                    line={line}
+                    result={result}
+                    numericScope={numericScope}
+                    errorMap={errorMap}
+                    warningMap={warningMap}
+                    showAllErrors={showAllErrors}
+                    isCompactMobile={isMatrixMobile}
+                    fieldRefs={fieldRefs}
+                    onChangeField={onChangeField}
+                    onBlurField={onBlurField}
+                    onAddFabric={onAddFabric}
+                    onRemoveFabric={onRemoveFabric}
+                    onChangeFabricName={onChangeFabricName}
+                    onChangeAssignment={onChangeAssignment}
+                    onChangeGroupAssignment={onChangeGroupAssignment}
+                  />
+                </AccordionContent>
+              </AccordionItem>
+            )}
           </Accordion>
         ) : (
           <Accordion
@@ -342,87 +428,44 @@ export function GarmentForm({
                 </AccordionItem>
               );
             })}
-          </Accordion>
-        )}
-
-        {/* §9.7 Contrast or bias fabric assignment (hidden cleanly when feature flag is false) */}
-        {contrastFeatureEnabled && (
-          <div className="border-t border-line py-5">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <p className="text-[15px] font-semibold text-ink">
-                  Use a contrast or bias fabric
-                </p>
-                <p className="text-[13px] text-muted">
-                  Assign individual collar, cuff, yoke or pocket pieces to another fabric group.
-                </p>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={line.contrastEnabled}
-                onClick={() => onToggleContrast(!line.contrastEnabled)}
-                className={cn(
-                  'relative inline-flex h-7 w-12 shrink-0 items-center rounded-[6px] border-[1.5px] transition-colors duration-150 cursor-pointer',
-                  line.contrastEnabled ? 'border-ink bg-ink' : 'border-ink/45 bg-placeholder'
-                )}
-              >
-                <span
-                  className={cn(
-                    'inline-block h-5 w-5 rounded-[4px] transition-transform duration-150',
-                    line.contrastEnabled ? 'translate-x-6 bg-gold' : 'translate-x-0.5 bg-ink'
-                  )}
-                />
-                <span className="sr-only">Use a contrast or bias fabric</span>
-              </button>
-            </div>
-
-            {line.contrastEnabled && (
-              <div className="mt-4 overflow-x-auto border-t border-line pt-3">
-                <table className="w-full text-left text-[14px]">
-                  <thead>
-                    <tr className="border-b border-line text-[13px] text-muted">
-                      <th className="py-2 pr-4 font-medium">Piece</th>
-                      <th className="py-2 font-medium">Cut from</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-line">
-                    {definition.components.flatMap((comp) =>
-                      comp.pieces.map((piece) => {
-                        const pieceKey = `${comp.key}.${piece.key}`;
-                        const currentVal = line.assignments[pieceKey] ?? 'main';
-                        return (
-                          <tr key={pieceKey}>
-                            <td className="py-2.5 pr-4 text-ink">
-                              {piece.label}
-                            </td>
-                            <td className="py-2">
-                              {comp.assignable ? (
-                                <select
-                                  aria-label={`Cut ${piece.label} from`}
-                                  value={currentVal}
-                                  onChange={(e) => onChangeAssignment(pieceKey, e.target.value)}
-                                  className="h-10 rounded-[6px] border-[1.5px] border-ink/45 bg-cream-warm px-2.5 text-[14px] text-ink focus:border-ink focus:outline-2 focus:outline-offset-2 focus:outline-gold"
-                                >
-                                  {fabricOptions.map((opt) => (
-                                    <option key={opt.value} value={opt.value}>
-                                      {opt.label}
-                                    </option>
-                                  ))}
-                                </select>
-                              ) : (
-                                <span className="text-[14px] text-muted">Main fabric</span>
-                              )}
-                            </td>
-                          </tr>
-                        );
-                      })
-                    )}
-                  </tbody>
-                </table>
-              </div>
+            {contrastFeatureEnabled && (
+              <AccordionItem value="contrast">
+                <AccordionTrigger>
+                  <span className="flex w-full items-center justify-between pr-3">
+                    <span className="font-semibold">Contrast and bias fabrics</span>
+                    <span
+                      className={cn(
+                        'text-[13px] font-medium tabular-nums',
+                        movedPartsCount > 0 ? 'text-ink' : 'text-muted'
+                      )}
+                    >
+                      {contrastStatusText}
+                    </span>
+                  </span>
+                </AccordionTrigger>
+                <AccordionContent>
+                  <ContrastSection
+                    definition={definition}
+                    line={line}
+                    result={result}
+                    numericScope={numericScope}
+                    errorMap={errorMap}
+                    warningMap={warningMap}
+                    showAllErrors={showAllErrors}
+                    isCompactMobile={isMatrixMobile}
+                    fieldRefs={fieldRefs}
+                    onChangeField={onChangeField}
+                    onBlurField={onBlurField}
+                    onAddFabric={onAddFabric}
+                    onRemoveFabric={onRemoveFabric}
+                    onChangeFabricName={onChangeFabricName}
+                    onChangeAssignment={onChangeAssignment}
+                    onChangeGroupAssignment={onChangeGroupAssignment}
+                  />
+                </AccordionContent>
+              </AccordionItem>
             )}
-          </div>
+          </Accordion>
         )}
       </div>
     </div>

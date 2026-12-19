@@ -58,7 +58,7 @@ export function JournalCatalogClient({ initialPosts }: { initialPosts: Post[] })
 
   return (
     <div>
-      <nav aria-label="Journal categories" className="mb-10 border-b border-line">
+      <nav aria-label="Journal categories" className="mb-6 border-b border-line">
         <div className="flex flex-wrap gap-6" role="tablist">
           {CATEGORIES.map((cat) => {
             const active = activeCategory === cat.value;

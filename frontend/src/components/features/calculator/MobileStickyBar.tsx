@@ -27,6 +27,11 @@ export function MobileStickyBar({
       ? (result.fabrics.main as FabricUsedResult)
       : null;
 
+  const otherUsedCount =
+    result?.status === 'ok'
+      ? Object.entries(result.fabrics).filter(([k, v]) => k !== 'main' && v.used).length
+      : 0;
+
   return (
     <>
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper px-4 py-3 pb-[calc(12px+env(safe-area-inset-bottom))] lg:hidden">
@@ -41,6 +46,11 @@ export function MobileStickyBar({
                 <span className="text-[13px] font-normal text-muted">
                   ({formatCm(mainFab.final_cm)} cm)
                 </span>
+                {otherUsedCount > 0 && (
+                  <span className="ml-2 text-[13px] font-medium text-gold-text">
+                    +{otherUsedCount} {otherUsedCount === 1 ? 'fabric' : 'fabrics'}
+                  </span>
+                )}
               </p>
             ) : (
               <p className="text-[16px] font-semibold text-ink tabular-nums">

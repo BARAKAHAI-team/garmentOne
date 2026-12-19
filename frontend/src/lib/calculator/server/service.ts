@@ -72,6 +72,7 @@ export async function evaluateLines(
         quantity: number;
         inputs: Record<string, unknown>;
         assignments: Record<string, string>;
+        fabric_names: Record<string, string>;
         rates: Record<string, number | string>;
         result: ReturnType<typeof calculate>;
       }>;
@@ -116,6 +117,8 @@ export async function evaluateLines(
     const calcRes = calculate(garment.definition, line.inputs, line.assignments ?? {}, {
       strict: true,
       breakdownMode: calculatorEnv.CALC_BREAKDOWN_MODE,
+      mode: calculatorEnv.CALC_CONTRAST_MODE,
+      fabricNames: line.fabric_names ?? {},
       order: {
         quantity: line.quantity,
         rates: line.rates ?? {},
@@ -131,6 +134,7 @@ export async function evaluateLines(
         quantity: line.quantity,
         inputs: line.inputs,
         assignments: line.assignments ?? {},
+        fabric_names: line.fabric_names ?? {},
         rates: line.rates ?? {},
         result: calcRes,
       });

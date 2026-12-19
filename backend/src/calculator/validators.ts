@@ -1,7 +1,17 @@
 import { z } from 'zod';
 
 const KEY_PATTERN = /^[a-z][a-z0-9_]{0,63}$/;
-const ASSIGNMENT_KEY_PATTERN = /^[a-z][a-z0-9_]{0,63}\.[a-z][a-z0-9_]{0,63}$/;
+const ASSIGNMENT_KEY_PATTERN = /^[a-z_]+\.[a-z_]+$/;
+
+export function sanitizePlainText(raw: string): string {
+  return Array.from(raw)
+    .filter((ch) => {
+      const code = ch.charCodeAt(0);
+      return code >= 32 && code !== 127 && (code < 128 || code > 159);
+    })
+    .join('')
+    .trim();
+}
 
 const inputValSchema = z.union([
   z.boolean(),
@@ -24,8 +34,27 @@ export const inputsRecordSchema = z
 
 export const assignmentsRecordSchema = z
   .record(z.string(), z.string().regex(KEY_PATTERN))
-  .refine((obj) => Object.keys(obj).every((k) => ASSIGNMENT_KEY_PATTERN.test(k)), {
+  .refine((obj) => Object.keys(obj).length <= 40, {
+    message: 'Too many assignment entries (maximum 40)',
+  })
+  .refine((obj) => Object.keys(obj).every((k) => k.length <= 80 && ASSIGNMENT_KEY_PATTERN.test(k)), {
     message: 'Invalid assignment key format',
+  })
+  .optional()
+  .default({});
+
+export const fabricNamesRecordSchema = z
+  .record(
+    z.string().regex(KEY_PATTERN),
+    z
+      .string()
+      .transform(sanitizePlainText)
+      .refine((s) => s.length <= 60, {
+        message: 'Fabric name cannot exceed 60 characters',
+      })
+  )
+  .refine((obj) => Object.keys(obj).length <= 10, {
+    message: 'Too many fabric names',
   })
   .optional()
   .default({});
@@ -55,6 +84,7 @@ export const calculateOrderSchema = z
 export const calculateBodySchema = z.object({
   inputs: inputsRecordSchema,
   assignments: assignmentsRecordSchema,
+  fabric_names: fabricNamesRecordSchema,
   order: calculateOrderSchema,
 });
 
@@ -76,6 +106,7 @@ export const estimateLineInputSchema = z.object({
   quantity: z.number().int().min(1).max(10_000_000).default(1),
   inputs: inputsRecordSchema,
   assignments: assignmentsRecordSchema,
+  fabric_names: fabricNamesRecordSchema,
   rates: ratesRecordSchema,
 });
 

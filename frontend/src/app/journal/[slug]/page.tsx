@@ -20,16 +20,22 @@ export async function generateMetadata({
 
 function JournalDetailFallback() {
   return (
-    <div className="bg-cream py-12 md:py-16">
+    <div className="bg-cream py-10 md:py-14">
       <Container>
-        <div className="mx-auto max-w-3xl space-y-6">
-          <div className="h-4 w-48 rounded-[6px] bg-placeholder animate-pulse" />
-          <div className="h-10 w-3/4 rounded-[6px] bg-placeholder animate-pulse" />
-          <div className="h-72 w-full rounded-[10px] bg-placeholder animate-pulse" />
-          <div className="space-y-3">
-            <div className="h-4 w-full rounded-[6px] bg-placeholder animate-pulse" />
-            <div className="h-4 w-5/6 rounded-[6px] bg-placeholder animate-pulse" />
-            <div className="h-4 w-2/3 rounded-[6px] bg-placeholder animate-pulse" />
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+          <div className="space-y-6 lg:col-span-8">
+            <div className="h-4 w-48 rounded-[6px] bg-placeholder animate-pulse" />
+            <div className="h-10 w-3/4 rounded-[6px] bg-placeholder animate-pulse" />
+            <div className="h-72 w-full rounded-[10px] bg-placeholder animate-pulse" />
+            <div className="space-y-3">
+              <div className="h-4 w-full rounded-[6px] bg-placeholder animate-pulse" />
+              <div className="h-4 w-5/6 rounded-[6px] bg-placeholder animate-pulse" />
+              <div className="h-4 w-2/3 rounded-[6px] bg-placeholder animate-pulse" />
+            </div>
+          </div>
+          <div className="space-y-5 lg:col-span-4">
+            <div className="h-44 w-full rounded-[10px] bg-placeholder animate-pulse" />
+            <div className="h-44 w-full rounded-[10px] bg-placeholder animate-pulse" />
           </div>
         </div>
       </Container>

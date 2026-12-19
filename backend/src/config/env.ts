@@ -12,8 +12,10 @@ const schema = z.object({
   CALC_CONTRAST_ENABLED: z
     .enum(['true', 'false'])
     .optional()
-    .default('false')
-    .transform((v) => v === 'true'),
+    .transform((v) =>
+      v === undefined ? process.env.NODE_ENV !== 'production' : v === 'true'
+    ),
+  CALC_CONTRAST_MODE: z.enum(['corrected', 'excel_compat']).optional().default('corrected'),
   CALC_BREAKDOWN_MODE: z.enum(['areas', 'full']).optional().default('areas'),
   CALC_STORE_MODE: z.enum(['auto', 'supabase', 'memory']).optional().default('auto'),
   COMPANY_NAME: z

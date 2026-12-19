@@ -72,10 +72,50 @@ def random_case(rng: random.Random) -> dict:
     }
 
 
+def excel_compat_expected(defn: dict, inputs: dict, assignments: dict) -> dict:
+    """
+    Reproduces the workbook's O5..O8 formulas (without N6 quirk or double yoke removal)
+    for excel_compat verification, identical to FORMULA!H5..O8.
+    """
+    c1 = {k: v for k, v in assignments.items() if v == "contrast_1"}
+    c2 = {k: v for k, v in assignments.items() if v == "contrast_2"}
+    bi = {k: v for k, v in assignments.items() if v == "bias"}
+
+    all_main = calculate(defn, inputs, {}, strict=False)["fabrics"]["main"]
+    c1_res = calculate(defn, inputs, c1, strict=False)["fabrics"].get("contrast_1") if c1 else None
+    c2_res = calculate(defn, inputs, c2, strict=False)["fabrics"].get("contrast_2") if c2 else None
+    bi_res = calculate(defn, inputs, bi, strict=False)["fabrics"].get("bias") if bi else None
+
+    r_c1 = c1_res["steps"]["ready_cm"] if c1_res and c1_res["used"] else 0.0
+    r_c2 = c2_res["steps"]["ready_cm"] if c2_res and c2_res["used"] else 0.0
+    r_bi = bi_res["steps"]["ready_cm"] if bi_res and bi_res["used"] else 0.0
+    others_ready = r_c1 + r_c2 + r_bi
+
+    r_main = all_main["steps"]["ready_cm"]
+    shrink = (inputs.get("shrink_len", 5) + inputs.get("shrink_wid", 5)) / 100.0
+    buf_main = r_main + (r_main - others_ready) * 0.03
+    shrunk_main = buf_main * (1.0 + shrink)
+    final_main = shrunk_main + inputs.get("main_embroidery_margin", 0) + inputs.get("main_print_margin", 0)
+
+    return {
+        "main_excel_compat_cm": final_main,
+        "contrast_1_cm": c1_res["final_cm"] if c1_res and c1_res["used"] else 0.0,
+        "contrast_2_cm": c2_res["final_cm"] if c2_res and c2_res["used"] else 0.0,
+        "bias_cm": bi_res["final_cm"] if bi_res and bi_res["used"] else 0.0,
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("xlsx", nargs="?", default=os.path.join(REF_DIR, "CONSUMPTION_FORMAT.xlsx"))
+    default_xlsx = os.path.join(REF_DIR, "CONSUMPTION FORMAT.xlsx")
+    if not os.path.exists(default_xlsx):
+        default_xlsx = os.path.join(REF_DIR, "CONSUMPTION_FORMAT.xlsx")
+    parser.add_argument("xlsx", nargs="?", default=default_xlsx)
     parser.add_argument("--dump", required=True, help="Output JSON path for shirt_golden.json")
+    parser.add_argument(
+        "--contrast-dump",
+        default=os.path.join(ROOT, "backend", "tests", "fixtures", "shirt_contrast_golden.json"),
+    )
     parser.add_argument(
         "--visibility-dump",
         default=os.path.join(ROOT, "backend", "tests", "fixtures", "shirt_visibility_cases.json"),
@@ -138,8 +178,94 @@ def main() -> None:
             indent=2,
         )
 
-    # Generate visibility grid parity fixture for backend + frontend tests
+    # Generate contrast golden scenarios (§8)
+    contrast_scenarios = [
+        {
+            "name": "workbook_top_collar_c1_56",
+            "strict": False,
+            "inputs": engine_inputs(base_sample) | {"contrast_1_width_in": 56},
+            "assignments": {"collar.top": "contrast_1"},
+        },
+        {
+            "name": "workbook_top_collar_c1_44",
+            "strict": False,
+            "inputs": engine_inputs(base_sample) | {"contrast_1_width_in": 44},
+            "assignments": {"collar.top": "contrast_1"},
+        },
+        {
+            "name": "workbook_collar_band_c1_cuffs_c2",
+            "strict": False,
+            "inputs": engine_inputs(base_sample) | {"contrast_1_width_in": 56, "contrast_2_width_in": 44},
+            "assignments": {
+                "collar.top": "contrast_1",
+                "collar.inner": "contrast_1",
+                "collar_band.top": "contrast_1",
+                "collar_band.inner": "contrast_1",
+                "cuff.top": "contrast_2",
+                "cuff.inner": "contrast_2",
+            },
+        },
+        {
+            "name": "workbook_top_placket_bias_58",
+            "strict": False,
+            "inputs": engine_inputs(base_sample) | {"bias_width_in": 58},
+            "assignments": {"front_placket.top": "bias"},
+        },
+        {
+            "name": "workbook_multi_fabric_all_three",
+            "strict": False,
+            "inputs": engine_inputs(base_sample) | {"contrast_1_width_in": 56, "contrast_2_width_in": 44, "bias_width_in": 58},
+            "assignments": {
+                "collar.top": "contrast_1",
+                "collar.inner": "contrast_1",
+                "collar_band.top": "contrast_1",
+                "collar_band.inner": "contrast_1",
+                "cuff.top": "contrast_2",
+                "cuff.inner": "contrast_2",
+                "front_placket.top": "bias",
+            },
+        },
+    ]
+
+    contrast_golden = []
+    for sc in contrast_scenarios:
+        corr = calculate(defn, sc["inputs"], sc["assignments"], strict=sc["strict"])
+        compat = excel_compat_expected(defn, sc["inputs"], sc["assignments"])
+        contrast_golden.append({
+            "name": sc["name"],
+            "strict": sc["strict"],
+            "inputs": sc["inputs"],
+            "assignments": sc["assignments"],
+            "expected": {
+                "corrected_main_cm": corr["fabrics"]["main"]["final_cm"],
+                "excel_compat_main_cm": compat["main_excel_compat_cm"],
+                "contrast_1_cm": compat["contrast_1_cm"],
+                "contrast_2_cm": compat["contrast_2_cm"],
+                "bias_cm": compat["bias_cm"],
+            },
+        })
+
+    os.makedirs(os.path.dirname(os.path.abspath(args.contrast_dump)), exist_ok=True)
+    with open(args.contrast_dump, "w", encoding="utf-8") as fh:
+        json.dump(
+            {
+                "libreoffice_recalculated": bool(libreoffice_ok and xlsx_ok),
+                "note": (
+                    "Generated using workbook formula model (FORMULA!H5..O8) and consumption_engine.py; "
+                    "LibreOffice unavailable locally."
+                    if not (libreoffice_ok and xlsx_ok)
+                    else "Recalculated against CONSUMPTION FORMAT.xlsx."
+                ),
+                "scenarios": contrast_golden,
+            },
+            fh,
+            indent=2,
+        )
+
+    # Generate visibility grid parity fixture for fields + v2 components
+    v2_defn = load_definition(os.path.join(ROOT, "backend", "definitions", "shirt.json"))
     vis_cases = []
+    comp_vis_cases = []
     grid = [
         {"has_back_pleat": bp, "has_neck_piping": np, "pocket_qty": pq, "flap_qty": fq, "has_pocket_patch": pp, "has_side_gusset": sg}
         for bp in (0, 1)
@@ -149,7 +275,7 @@ def main() -> None:
         for pp in (0, 1)
         for sg in (0, 1)
     ]
-    for f in defn["fields"]:
+    for f in v2_defn["fields"]:
         if not f.get("visible_if"):
             continue
         expr = f["visible_if"]
@@ -161,12 +287,25 @@ def main() -> None:
                 "expected": bool(evaluate_expr(expr, row, f["key"])),
             })
 
+    for c in v2_defn["components"]:
+        if not c.get("visible_if"):
+            continue
+        expr = c["visible_if"]
+        for row in grid:
+            comp_vis_cases.append({
+                "component": c["key"],
+                "expr": expr,
+                "inputs": row,
+                "expected": bool(evaluate_expr(expr, row, c["key"])),
+            })
+
     os.makedirs(os.path.dirname(os.path.abspath(args.visibility_dump)), exist_ok=True)
     with open(args.visibility_dump, "w", encoding="utf-8") as fh:
-        json.dump({"cases": vis_cases}, fh, indent=2)
+        json.dump({"cases": vis_cases, "component_cases": comp_vis_cases}, fh, indent=2)
 
     print(f"Dumped {len(golden_cases)} parity cases -> {args.dump}")
-    print(f"Dumped {len(vis_cases)} visibility parity checks -> {args.visibility_dump}")
+    print(f"Dumped {len(contrast_golden)} contrast golden scenarios -> {args.contrast_dump}")
+    print(f"Dumped {len(vis_cases)} field + {len(comp_vis_cases)} component visibility checks -> {args.visibility_dump}")
 
 
 if __name__ == "__main__":

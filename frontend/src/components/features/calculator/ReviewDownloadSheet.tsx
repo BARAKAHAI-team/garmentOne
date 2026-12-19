@@ -12,11 +12,14 @@ import {
   saveEstimateRequest,
 } from '@/lib/calculator/api';
 import {
+  buildNumericScope,
+  formatAreaCm2,
   formatMetres,
   formatMoneyINR,
   parseDecimalInput,
   serializeInputsForApi,
 } from '@/lib/calculator/format';
+import { getEffectiveAssignments } from '@/lib/calculator/visibility';
 import type {
   CalculateResponse,
   EstimateLineDraft,
@@ -27,6 +30,22 @@ import type {
 } from '@/lib/calculator/types';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
 
+const SHORT_FABRIC_LABELS: Record<string, string> = {
+  main: 'Main fabric',
+  contrast_1: 'Contrast 1',
+  contrast_2: 'Contrast 2',
+  bias: 'Bias',
+};
+
+function formatFabricRowLabel(
+  fKey: string,
+  defaultLabel: string,
+  customName?: string
+): string {
+  const short = SHORT_FABRIC_LABELS[fKey] ?? defaultLabel;
+  const trimmed = customName?.trim();
+  return trimmed ? `${short}, ${trimmed}` : defaultLabel;
+}
 interface ReviewDownloadSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -59,27 +78,45 @@ export function ReviewDownloadSheet({
   const [savedEstimate, setSavedEstimate] = React.useState<StoredEstimate | null>(null);
   const pendingSaveAfterLoginRef = React.useRef(false);
 
-  // Compute estimate summary rows using Decimal-exact server line results
+  // Compute estimate summary rows using Decimal-exact server line results (with per-fabric sub-rows)
   const lineSummaries = React.useMemo(() => {
     const rows = lines.map((line) => {
       const res = resultsByLine[line.id];
       const qty = Math.max(1, Math.trunc(parseDecimalInput(line.quantityRaw) ?? 1));
-      const usedFabrics = res?.status === 'ok'
-        ? Object.entries(res.fabrics).filter(([, fb]) => fb.used)
-        : [];
-      const primaryFab = usedFabrics[0]?.[1] as FabricUsedResult | undefined;
+      const usedEntries =
+        res?.status === 'ok'
+          ? Object.entries(res.fabrics).filter(([, fb]) => fb.used)
+          : [];
       const lineTotalM = res?.order?.total_m ?? 0;
       const lineCost = res?.order?.line_total ?? 0;
-      const rateVals = Object.values(res?.order?.fabrics ?? {}).map((f) => f.rate);
+
+      const fabricRows = usedEntries.map(([fKey, fbRaw]) => {
+        const fb = fbRaw as FabricUsedResult;
+        const orderFab = res?.order?.fabrics[fKey];
+        const customName =
+          fb.name ?? res?.fabric_names?.[fKey] ?? line.fabricNames[fKey];
+        const totalM =
+          orderFab?.total_m ?? Number(((fb.final_cm / 100) * qty).toFixed(2));
+        const rate = orderFab?.rate ?? (parseDecimalInput(line.ratesRaw[fKey]) ?? 0);
+        const cost = orderFab?.cost ?? 0;
+        return {
+          fabricKey: fKey,
+          fabricLabel: formatFabricRowLabel(fKey, fb.label, customName),
+          widthIn: fb.width_in,
+          perGarmentM: fb.final_m,
+          totalM,
+          rate,
+          cost,
+        };
+      });
 
       return {
         id: line.id,
         label: line.label,
         qty,
-        perGarmentM: primaryFab?.final_m ?? 0,
         totalM: lineTotalM,
-        rateDisplay: rateVals.length === 1 ? formatMoneyINR(rateVals[0], true) : 'Multi-fabric',
         cost: lineCost,
+        fabricRows,
       };
     });
 
@@ -122,12 +159,24 @@ export function ReviewDownloadSheet({
           const parsed = parseDecimalInput(raw);
           if (parsed !== null && parsed >= 0) rates[k] = Number(parsed.toFixed(2));
         }
+        const scope = def ? buildNumericScope(def.fields, line.rawInputs) : {};
+        const activeExtra = new Set(line.addedFabrics);
+        const assignments = def
+          ? getEffectiveAssignments(def, line.assignments, line.addedFabrics, scope)
+          : {};
+        const fabricNames: Record<string, string> = {};
+        for (const fk of ['main', ...line.addedFabrics]) {
+          const cleaned = (line.fabricNames[fk] ?? '').trim();
+          if (cleaned) fabricNames[fk] = cleaned.slice(0, 60);
+        }
+
         return {
           garment_slug: line.garmentSlug,
           label: line.label,
           quantity: qty,
-          inputs: def ? serializeInputsForApi(def.fields, line.rawInputs) : {},
-          assignments: line.contrastEnabled ? line.assignments : {},
+          inputs: def ? serializeInputsForApi(def.fields, line.rawInputs, activeExtra) : {},
+          assignments,
+          ...(Object.keys(fabricNames).length > 0 ? { fabric_names: fabricNames } : {}),
           rates,
         };
       });
@@ -197,13 +246,13 @@ export function ReviewDownloadSheet({
       maxWidthClassName="max-w-[820px]"
     >
       <div className="space-y-6">
-        {/* 1. Lines table */}
+        {/* 1. Lines table with per-fabric sub-rows */}
         <div className="overflow-x-auto rounded-[6px] border border-line">
           <table className="w-full text-left text-[14px] tabular-nums">
             <thead>
               <tr className="border-b border-line bg-cream text-[13px] text-muted">
-                <th className="px-4 py-2.5 font-medium">Garment</th>
-                <th className="px-4 py-2.5 text-right font-medium">Qty</th>
+                <th className="px-4 py-2.5 font-medium">Fabric / Line</th>
+                <th className="px-4 py-2.5 text-right font-medium">Width</th>
                 <th className="px-4 py-2.5 text-right font-medium">Per garment</th>
                 <th className="px-4 py-2.5 text-right font-medium">Total m</th>
                 <th className="px-4 py-2.5 text-right font-medium">Rate</th>
@@ -212,16 +261,36 @@ export function ReviewDownloadSheet({
             </thead>
             <tbody className="divide-y divide-line">
               {lineSummaries.rows.map((row) => (
-                <tr key={row.id}>
-                  <td className="px-4 py-3 font-medium text-ink">{row.label}</td>
-                  <td className="px-4 py-3 text-right text-ink">{row.qty}</td>
-                  <td className="px-4 py-3 text-right text-ink">{formatMetres(row.perGarmentM)} m</td>
-                  <td className="px-4 py-3 text-right font-medium text-ink">{formatMetres(row.totalM)} m</td>
-                  <td className="px-4 py-3 text-right text-muted">{row.rateDisplay}</td>
-                  <td className="px-4 py-3 text-right font-semibold text-ink">
-                    {formatMoneyINR(row.cost, false)}
-                  </td>
-                </tr>
+                <React.Fragment key={row.id}>
+                  <tr className="bg-cream/40">
+                    <td className="px-4 py-2.5 font-semibold text-ink" colSpan={5}>
+                      {row.label} — {row.qty} {row.qty === 1 ? 'pc' : 'pcs'}
+                    </td>
+                    <td className="px-4 py-2.5 text-right font-semibold text-ink">
+                      {formatMoneyINR(row.cost, false)}
+                    </td>
+                  </tr>
+                  {row.fabricRows.map((fr) => (
+                    <tr key={`${row.id}-${fr.fabricKey}`}>
+                      <td className="px-4 py-2.5 pl-6 text-ink">{fr.fabricLabel}</td>
+                      <td className="px-4 py-2.5 text-right text-muted">
+                        {formatAreaCm2(fr.widthIn)} in
+                      </td>
+                      <td className="px-4 py-2.5 text-right text-ink">
+                        {formatMetres(fr.perGarmentM)} m
+                      </td>
+                      <td className="px-4 py-2.5 text-right font-medium text-ink">
+                        {formatMetres(fr.totalM)} m
+                      </td>
+                      <td className="px-4 py-2.5 text-right text-muted">
+                        {formatMoneyINR(fr.rate, true)}
+                      </td>
+                      <td className="px-4 py-2.5 text-right text-ink">
+                        {formatMoneyINR(fr.cost, false)}
+                      </td>
+                    </tr>
+                  ))}
+                </React.Fragment>
               ))}
             </tbody>
             <tfoot>

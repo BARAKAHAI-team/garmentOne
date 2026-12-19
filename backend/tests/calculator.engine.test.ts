@@ -16,6 +16,7 @@ import type { GarmentDefinition, VisibilityAstNode } from '../src/calculator/typ
 const REPO_ROOT = path.resolve(import.meta.dirname, '../..');
 const SHIRT_PATH = path.join(REPO_ROOT, 'backend', 'definitions', 'shirt.json');
 const GOLDEN_PATH = path.join(REPO_ROOT, 'backend', 'tests', 'fixtures', 'shirt_golden.json');
+const CONTRAST_GOLDEN_PATH = path.join(REPO_ROOT, 'backend', 'tests', 'fixtures', 'shirt_contrast_golden.json');
 const VIS_PATH = path.join(REPO_ROOT, 'backend', 'tests', 'fixtures', 'shirt_visibility_cases.json');
 
 const SHIRT_DEF = JSON.parse(fs.readFileSync(SHIRT_PATH, 'utf-8')) as GarmentDefinition;
@@ -33,9 +34,30 @@ const GOLDEN = JSON.parse(fs.readFileSync(GOLDEN_PATH, 'utf-8')) as {
     contrast_1_print_margin_5_cm: number;
   };
 };
+const CONTRAST_GOLDEN = JSON.parse(fs.readFileSync(CONTRAST_GOLDEN_PATH, 'utf-8')) as {
+  scenarios: Array<{
+    name: string;
+    strict: boolean;
+    inputs: Record<string, unknown>;
+    assignments: Record<string, string>;
+    expected: {
+      corrected_main_cm: number;
+      excel_compat_main_cm: number;
+      contrast_1_cm: number;
+      contrast_2_cm: number;
+      bias_cm: number;
+    };
+  }>;
+};
 const VIS_FIXTURE = JSON.parse(fs.readFileSync(VIS_PATH, 'utf-8')) as {
   cases: Array<{
     field: string;
+    expr: string;
+    inputs: Record<string, number>;
+    expected: boolean;
+  }>;
+  component_cases: Array<{
+    component: string;
     expr: string;
     inputs: Record<string, number>;
     expected: boolean;
@@ -339,5 +361,305 @@ describe('Second garment extensibility without code changes (§13)', () => {
     const calcRes = calculate(loaded.definition, { outseam: 100, thigh: 32, main_width_in: 58 });
     assert.equal(calcRes.status, 'ok');
     assert.equal(calcRes.fabrics.main.used, true);
+  });
+});
+
+describe('Contrast 1, Contrast 2 & Bias fabrics (v2, §2, §3, §7, §8)', () => {
+  it('matches all contrast golden workbook scenarios in excel_compat and corrected modes to 1e-9', () => {
+    for (const sc of CONTRAST_GOLDEN.scenarios) {
+      const corr = calculate(SHIRT_DEF, sc.inputs, sc.assignments, {
+        strict: sc.strict,
+        mode: 'corrected',
+      });
+      const compat = calculate(SHIRT_DEF, sc.inputs, sc.assignments, {
+        strict: sc.strict,
+        mode: 'excel_compat',
+      });
+      assert.equal(corr.status, 'ok', `corrected failed: ${sc.name}`);
+      assert.equal(compat.status, 'ok', `excel_compat failed: ${sc.name}`);
+
+      if (corr.fabrics.main.used && compat.fabrics.main.used) {
+        assert.ok(
+          Math.abs(corr.fabrics.main.final_cm - sc.expected.corrected_main_cm) <= 1e-9,
+          `${sc.name} corrected main mismatch`
+        );
+        assert.ok(
+          Math.abs(compat.fabrics.main.final_cm - sc.expected.excel_compat_main_cm) <= 1e-9,
+          `${sc.name} excel_compat main mismatch`
+        );
+        assert.ok(
+          compat.fabrics.main.final_cm > corr.fabrics.main.final_cm + 0.5,
+          `${sc.name} expected corrected main to reduce realistically vs excel_compat`
+        );
+      }
+
+      if (sc.expected.contrast_1_cm > 0) {
+        assert.equal(corr.fabrics.contrast_1.used, true);
+        assert.equal(compat.fabrics.contrast_1.used, true);
+        if (corr.fabrics.contrast_1.used && compat.fabrics.contrast_1.used) {
+          assert.ok(Math.abs(corr.fabrics.contrast_1.final_cm - sc.expected.contrast_1_cm) <= 1e-9);
+          assert.ok(Math.abs(compat.fabrics.contrast_1.final_cm - sc.expected.contrast_1_cm) <= 1e-9);
+        }
+      }
+      if (sc.expected.contrast_2_cm > 0) {
+        assert.equal(corr.fabrics.contrast_2.used, true);
+        assert.equal(compat.fabrics.contrast_2.used, true);
+        if (corr.fabrics.contrast_2.used && compat.fabrics.contrast_2.used) {
+          assert.ok(Math.abs(corr.fabrics.contrast_2.final_cm - sc.expected.contrast_2_cm) <= 1e-9);
+          assert.ok(Math.abs(compat.fabrics.contrast_2.final_cm - sc.expected.contrast_2_cm) <= 1e-9);
+        }
+      }
+      if (sc.expected.bias_cm > 0) {
+        assert.equal(corr.fabrics.bias.used, true);
+        assert.equal(compat.fabrics.bias.used, true);
+        if (corr.fabrics.bias.used && compat.fabrics.bias.used) {
+          assert.ok(Math.abs(corr.fabrics.bias.final_cm - sc.expected.bias_cm) <= 1e-9);
+          assert.ok(Math.abs(compat.fabrics.bias.final_cm - sc.expected.bias_cm) <= 1e-9);
+        }
+      }
+    }
+  });
+
+  it('reproduces all UI sample preset scenarios accurately to 4 decimal places', () => {
+    const sample = SHIRT_DEF.presets![0].values;
+
+    // 1. All main
+    const s1 = calculate(SHIRT_DEF, sample, {}, { strict: true, mode: 'corrected' });
+    assert.equal(s1.status, 'ok');
+    assert.equal(s1.mode, 'corrected');
+    assert.equal(s1.main_saving_cm, 0);
+    if (s1.fabrics.main.used) {
+      assert.ok(Math.abs(s1.fabrics.main.final_cm - 181.6607) <= 1e-4);
+    }
+
+    // Also identical between corrected and excel_compat when all pieces on main (§7 #10)
+    const s1Compat = calculate(SHIRT_DEF, sample, {}, { strict: true, mode: 'excel_compat' });
+    assert.equal(s1Compat.status, 'ok');
+    assert.equal(s1Compat.main_saving_cm, undefined);
+    if (s1.fabrics.main.used && s1Compat.fabrics.main.used) {
+      assert.ok(Math.abs(s1.fabrics.main.final_cm - s1Compat.fabrics.main.final_cm) <= 1e-12);
+    }
+
+    // 2. Top collar to contrast 1, width 56
+    const s2 = calculate(
+      SHIRT_DEF,
+      { ...sample, contrast_1_width_in: 56 },
+      { 'collar.top': 'contrast_1' },
+      { strict: true, mode: 'corrected' }
+    );
+    assert.equal(s2.status, 'ok');
+    if (s2.fabrics.main.used && s2.fabrics.contrast_1.used) {
+      assert.ok(Math.abs(s2.fabrics.main.final_cm - 178.5534) <= 1e-4);
+      assert.ok(Math.abs(s2.fabrics.contrast_1.final_cm - 3.6202) <= 1e-4);
+      assert.ok(typeof s2.main_saving_cm === 'number' && Math.abs(s2.main_saving_cm - (181.6607 - 178.5534)) <= 1e-3);
+    }
+
+    // 3. Collar (top + inner) and cuffs (top + inner) to contrast 1, width 44
+    const s3 = calculate(
+      SHIRT_DEF,
+      { ...sample, contrast_1_width_in: 44 },
+      {
+        'collar.top': 'contrast_1',
+        'collar.inner': 'contrast_1',
+        'cuff.top': 'contrast_1',
+        'cuff.inner': 'contrast_1',
+      },
+      { strict: true, mode: 'corrected' }
+    );
+    assert.equal(s3.status, 'ok');
+    if (s3.fabrics.main.used && s3.fabrics.contrast_1.used) {
+      assert.ok(Math.abs(s3.fabrics.main.final_cm - 169.0738) <= 1e-4);
+      assert.ok(Math.abs(s3.fabrics.contrast_1.final_cm - 18.6638) <= 1e-4);
+      assert.ok(Math.abs(s3.fabrics.contrast_1.area_cm2 - 1580.2) <= 0.1);
+    }
+
+    // 4. Collar & band to contrast 1 (56), cuffs to contrast 2 (44), top front placket to bias (58)
+    const s4 = calculate(
+      SHIRT_DEF,
+      { ...sample, contrast_1_width_in: 56, contrast_2_width_in: 44, bias_width_in: 58 },
+      {
+        'collar.top': 'contrast_1',
+        'collar.inner': 'contrast_1',
+        'collar_band.top': 'contrast_1',
+        'collar_band.inner': 'contrast_1',
+        'cuff.top': 'contrast_2',
+        'cuff.inner': 'contrast_2',
+        'front_placket.top': 'bias',
+      },
+      { strict: true, mode: 'corrected' }
+    );
+    assert.equal(s4.status, 'ok');
+    if (
+      s4.fabrics.main.used &&
+      s4.fabrics.contrast_1.used &&
+      s4.fabrics.contrast_2.used &&
+      s4.fabrics.bias.used
+    ) {
+      assert.ok(Math.abs(s4.fabrics.main.final_cm - 160.1127) <= 1e-4);
+      assert.ok(Math.abs(s4.fabrics.contrast_1.final_cm - 12.5485) <= 1e-4);
+      assert.ok(Math.abs(s4.fabrics.contrast_2.final_cm - 9.4488) <= 1e-4);
+      assert.ok(Math.abs(s4.fabrics.bias.final_cm - 4.9549) <= 1e-4);
+    }
+
+    // 5. Top collar to contrast 1 with a 5 cm printing margin
+    const s5 = calculate(
+      SHIRT_DEF,
+      { ...sample, contrast_1_width_in: 56, contrast_1_print_margin: 5 },
+      { 'collar.top': 'contrast_1' },
+      { strict: true, mode: 'corrected' }
+    );
+    assert.equal(s5.status, 'ok');
+    if (s5.fabrics.contrast_1.used) {
+      assert.ok(Math.abs(s5.fabrics.contrast_1.final_cm - 8.6202) <= 1e-4);
+    }
+  });
+
+  it('conserves total fabric area under random assignments without double counting (property test)', () => {
+    const sample = SHIRT_DEF.presets![0].values;
+    const inputs = {
+      ...sample,
+      has_pocket_patch: 1,
+      pocket_patch_height: 3,
+      has_side_gusset: 1,
+      gusset_length: 5,
+      gusset_width: 3,
+      pocket_qty: 1,
+      pocket_length: 14,
+      pocket_width: 12,
+      flap_qty: 1,
+      flap_height: 5,
+      has_neck_piping: 1,
+      neck_piping: 1.5,
+      contrast_1_width_in: 56,
+      contrast_2_width_in: 44,
+      bias_width_in: 58,
+    };
+
+    const assignablePieces: string[] = [];
+    for (const c of SHIRT_DEF.components) {
+      if (!c.assignable) continue;
+      for (const p of c.pieces) assignablePieces.push(`${c.key}.${p.key}`);
+    }
+
+    const targets = ['main', 'contrast_1', 'contrast_2', 'bias'];
+    let seed = 42;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 0x100000000;
+    };
+
+    for (let trial = 0; trial < 50; trial += 1) {
+      const assignments: Record<string, string> = {};
+      for (const pk of assignablePieces) {
+        assignments[pk] = targets[Math.floor(rand() * targets.length)];
+      }
+      const res = calculate(SHIRT_DEF, inputs, assignments, { strict: true });
+      assert.equal(res.status, 'ok');
+
+      const sumCompAreas = res.components.reduce((acc, c) => acc + c.area_cm2, 0);
+      const sumPieceAreas = res.components.reduce(
+        (acc, c) => acc + c.pieces.reduce((pa, p) => pa + p.area_cm2, 0),
+        0
+      );
+      const sumFabAreas = Object.values(res.fabrics).reduce(
+        (acc, fb) => acc + (fb.used ? fb.area_cm2 : 0),
+        0
+      );
+
+      assert.ok(Math.abs(sumPieceAreas - sumCompAreas) <= 1e-8);
+      assert.ok(Math.abs(sumFabAreas - sumCompAreas) <= 1e-8);
+    }
+  });
+
+  it('enforces validation rules, invisible component ignoring, unused margins, and component visibility ASTs', () => {
+    const sample = SHIRT_DEF.presets![0].values;
+
+    // Non-assignable component assigned -> error
+    const nonAssign = calculate(
+      SHIRT_DEF,
+      { ...sample, contrast_1_width_in: 56 },
+      { 'body.whole': 'contrast_1' },
+      { strict: true }
+    );
+    assert.equal(nonAssign.status, 'invalid');
+    assert.ok(nonAssign.errors.some((e) => e.field === 'body.whole'));
+
+    // Unknown fabric -> error
+    const unknownFab = calculate(SHIRT_DEF, sample, { 'collar.top': 'silk_trim' }, { strict: true });
+    assert.equal(unknownFab.status, 'invalid');
+    assert.ok(unknownFab.errors.some((e) => e.field === 'collar.top'));
+
+    // Used fabric without width -> field error
+    const missingWidth = calculate(
+      SHIRT_DEF,
+      { ...sample, contrast_1_width_in: null },
+      { 'collar.top': 'contrast_1' },
+      { strict: true }
+    );
+    assert.equal(missingWidth.status, 'invalid');
+    assert.ok(
+      missingWidth.errors.some(
+        (e) => e.field === 'contrast_1_width_in' && e.message === 'Enter contrast fabric 1 width'
+      )
+    );
+
+    // Used fabric omitted width in strict mode -> field error
+    const omittedWidth = calculate(
+      SHIRT_DEF,
+      sample,
+      { 'collar.top': 'contrast_1' },
+      { strict: true }
+    );
+    assert.equal(omittedWidth.status, 'invalid');
+    assert.ok(omittedWidth.errors.some((e) => e.field === 'contrast_1_width_in'));
+
+    // Assignment on invisible component ignored, unused fabric margins ignored
+    const hiddenPartAssigned = calculate(
+      SHIRT_DEF,
+      {
+        ...sample,
+        pocket_qty: 0,
+        contrast_2_width_in: 56,
+        contrast_2_print_margin: 99,
+      },
+      { 'pocket.whole': 'contrast_2' },
+      { strict: true }
+    );
+    assert.equal(hiddenPartAssigned.status, 'ok');
+    assert.equal(hiddenPartAssigned.fabrics.contrast_2.used, false);
+    assert.ok(
+      hiddenPartAssigned.warnings.some((w) => w.field === 'contrast_2_width_in')
+    );
+
+    // All assignable pieces moved off main -> valid using non-assignable parts on main
+    const allMoved: Record<string, string> = {};
+    for (const c of SHIRT_DEF.components) {
+      if (c.assignable) {
+        for (const p of c.pieces) allMoved[`${c.key}.${p.key}`] = 'contrast_1';
+      }
+    }
+    const allMovedRes = calculate(
+      SHIRT_DEF,
+      { ...sample, contrast_1_width_in: 56 },
+      allMoved,
+      { strict: true }
+    );
+    assert.equal(allMovedRes.status, 'ok');
+    assert.equal(allMovedRes.fabrics.main.used, true);
+    assert.equal(allMovedRes.fabrics.contrast_1.used, true);
+
+    // Component visible_if AST parity across all 576 fixture rows
+    const pub = toPublicDefinition(SHIRT_DEF);
+    const compAstMap = new Map(pub.components.map((c) => [c.key, c.visible_if]));
+    for (const row of VIS_FIXTURE.component_cases) {
+      const node = compAstMap.get(row.component);
+      assert.ok(node, `Missing component AST for ${row.component}`);
+      assert.equal(Boolean(evalVisibilityAstRef(node, row.inputs)), row.expected);
+    }
+
+    // Pipeline override validation rejects unknown variable names
+    const badOverride = structuredClone(SHIRT_DEF);
+    badOverride.pipeline_overrides!.excel_compat!.main![0].expr = 'non_existent_var / width_cm';
+    assert.ok(validateDefinition(badOverride).some((p) => p.includes('unknown names')));
   });
 });

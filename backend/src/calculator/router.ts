@@ -7,7 +7,7 @@ import { sumEstimateTotals } from './money';
 import { generateEstimatePdf } from './reports/pdf';
 import { generateEstimateXlsx } from './reports/xlsx';
 import { CalculatorStore, defaultCalculatorStore, type PublishedGarmentVersion } from './store';
-import type { FabricResult } from './types';
+import type { ContrastMode, FabricResult } from './types';
 import { calculateBodySchema, estimateRequestSchema } from './validators';
 
 const MAX_BODY_BYTES = 32 * 1024;
@@ -30,6 +30,7 @@ export interface CalculatorRouterOptions {
   store?: CalculatorStore;
   requireAuthMiddleware?: (req: Request, res: Response, next: NextFunction) => unknown;
   contrastEnabled?: boolean;
+  contrastMode?: ContrastMode;
   breakdownMode?: 'areas' | 'full';
   disableRateLimit?: boolean;
 }
@@ -39,6 +40,7 @@ export function createCalculatorRouter(options: CalculatorRouterOptions = {}): R
   const store = options.store ?? defaultCalculatorStore;
   const authGuard = options.requireAuthMiddleware ?? defaultRequireAuth;
   const contrastEnabled = options.contrastEnabled ?? env.CALC_CONTRAST_ENABLED;
+  const contrastMode = options.contrastMode ?? env.CALC_CONTRAST_MODE;
   const breakdownMode = options.breakdownMode ?? env.CALC_BREAKDOWN_MODE;
 
   const noopLimiter = (_req: Request, _res: Response, next: NextFunction) => next();
@@ -154,6 +156,8 @@ export function createCalculatorRouter(options: CalculatorRouterOptions = {}): R
           {
             strict: true,
             breakdownMode,
+            mode: contrastMode,
+            fabricNames: parsed.data.fabric_names,
             order: parsed.data.order,
           }
         );
@@ -178,6 +182,7 @@ export function createCalculatorRouter(options: CalculatorRouterOptions = {}): R
           quantity: number;
           inputs: Record<string, unknown>;
           assignments: Record<string, string>;
+          fabric_names: Record<string, string>;
           rates: Record<string, number | string>;
           result: ReturnType<typeof calculate>;
         }>;
@@ -222,6 +227,8 @@ export function createCalculatorRouter(options: CalculatorRouterOptions = {}): R
       const calcRes = calculate(garment.definition, line.inputs, line.assignments ?? {}, {
         strict: true,
         breakdownMode,
+        mode: contrastMode,
+        fabricNames: line.fabric_names ?? {},
         order: {
           quantity: line.quantity,
           rates: line.rates ?? {},
@@ -237,6 +244,7 @@ export function createCalculatorRouter(options: CalculatorRouterOptions = {}): R
           quantity: line.quantity,
           inputs: line.inputs,
           assignments: line.assignments ?? {},
+          fabric_names: line.fabric_names ?? {},
           rates: line.rates ?? {},
           result: calcRes,
         });
@@ -382,6 +390,7 @@ export function createCalculatorRouter(options: CalculatorRouterOptions = {}): R
             quantity: l.quantity,
             inputs: l.inputs,
             assignments: l.assignments,
+            fabric_names: l.fabric_names,
             rates: l.rates,
             result: l.result as unknown as Record<string, unknown>,
             position: idx,
