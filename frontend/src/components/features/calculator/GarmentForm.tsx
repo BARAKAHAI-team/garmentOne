@@ -233,9 +233,9 @@ export function GarmentForm({
   };
 
   return (
-    <div className="rounded-[10px] border border-line bg-paper">
+    <div className="rounded-[10px] border-[1.5px] border-ink/35 bg-paper">
       {/* Header toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/20 px-5 py-4">
         <div>
           <h2 className="font-heading-line text-ink">{line.label}</h2>
           <p className="text-[13px] text-muted tabular-nums">
@@ -363,8 +363,8 @@ export function GarmentForm({
                 aria-checked={line.contrastEnabled}
                 onClick={() => onToggleContrast(!line.contrastEnabled)}
                 className={cn(
-                  'relative inline-flex h-7 w-12 shrink-0 items-center rounded-[6px] border transition-colors duration-150 cursor-pointer',
-                  line.contrastEnabled ? 'border-ink bg-ink' : 'border-line bg-cream'
+                  'relative inline-flex h-7 w-12 shrink-0 items-center rounded-[6px] border-[1.5px] transition-colors duration-150 cursor-pointer',
+                  line.contrastEnabled ? 'border-ink bg-ink' : 'border-ink/45 bg-placeholder'
                 )}
               >
                 <span
@@ -402,7 +402,7 @@ export function GarmentForm({
                                   aria-label={`Cut ${piece.label} from`}
                                   value={currentVal}
                                   onChange={(e) => onChangeAssignment(pieceKey, e.target.value)}
-                                  className="h-10 rounded-[6px] border border-line bg-paper px-2.5 text-[14px] text-ink focus:border-ink focus:outline-2 focus:outline-offset-2 focus:outline-gold"
+                                  className="h-10 rounded-[6px] border-[1.5px] border-ink/45 bg-cream-warm px-2.5 text-[14px] text-ink focus:border-ink focus:outline-2 focus:outline-offset-2 focus:outline-gold"
                                 >
                                   {fabricOptions.map((opt) => (
                                     <option key={opt.value} value={opt.value}>

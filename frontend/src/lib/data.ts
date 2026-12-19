@@ -334,12 +334,72 @@ export async function getPost(slug: string): Promise<Post | null> {
 // Account: Orders, Entitlements, Addresses, Job Orders
 // ---------------------------------------------------------------------------
 
+export function savePreviewOrder(
+  input: CreateCheckoutOrderInput & {
+    orderNumber?: string;
+    paymentMethod?: string;
+    paymentId?: string;
+  }
+): Order {
+  const subtotal = input.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const physicalSubtotal = input.items
+    .filter((item) => item.type === 'physical' || item.type === 'print_addon')
+    .reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const shipping = calculateShipping(physicalSubtotal);
+  const total = subtotal + shipping;
+  const year = new Date().getFullYear();
+  const suffix = Math.floor(100000 + Math.random() * 900000);
+  const order: Order = {
+    id: `preview-${suffix}`,
+    orderNumber: input.orderNumber ?? `GO-${year}-${suffix}`,
+    createdAt: new Date().toISOString(),
+    status: 'Placed',
+    subtotal,
+    shipping,
+    total,
+    paymentMethod: input.paymentMethod ?? 'Razorpay',
+    paymentId: input.paymentId ?? `pay_preview_${suffix}`,
+    shippingAddress: physicalSubtotal > 0 ? input.shippingAddress : undefined,
+    items: input.items.map((item, idx) => ({
+      id: `preview-item-${suffix}-${idx}`,
+      type: item.type,
+      itemId: item.itemId,
+      title: item.title,
+      slug: item.slug,
+      variantLabel: item.variantLabel,
+      formats: item.formats,
+      price: item.price,
+      quantity: item.quantity,
+    })),
+  };
+  try {
+    const key = 'g1_preview_orders_v1';
+    const raw = window.localStorage.getItem(key);
+    const prev = raw ? (JSON.parse(raw) as Order[]) : [];
+    window.localStorage.setItem(key, JSON.stringify([order, ...prev].slice(0, 20)));
+  } catch {
+    // ignore storage quota errors
+  }
+  return order;
+}
+
+function getLocalPreviewOrders(): Order[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem('g1_preview_orders_v1');
+    return raw ? (JSON.parse(raw) as Order[]) : [];
+  } catch {
+    return [];
+  }
+}
+
 export async function getMyOrders(): Promise<Order[]> {
-  if (typeof window === 'undefined' || !isSupabaseConfigured()) return [];
+  const localOrders = getLocalPreviewOrders();
+  if (typeof window === 'undefined' || !isSupabaseConfigured()) return localOrders;
 
   const supabase = createClient();
   const { data: authData } = await supabase.auth.getUser();
-  if (!authData.user) return [];
+  if (!authData.user) return localOrders;
 
   const { data, error } = await supabase
     .from('orders')
@@ -347,12 +407,13 @@ export async function getMyOrders(): Promise<Order[]> {
     .eq('user_id', authData.user.id)
     .order('created_at', { ascending: false });
 
-  if (error || !data) return [];
-  return data.map((row) => mapOrderRow(row as Record<string, unknown>));
+  if (error || !data) return localOrders;
+  const dbOrders = data.map((row) => mapOrderRow(row as Record<string, unknown>));
+  return dbOrders.length > 0 ? dbOrders : localOrders;
 }
 
 export async function getMyOrder(orderIdOrNumber: string): Promise<Order | null> {
-  if (typeof window === 'undefined' || !isSupabaseConfigured()) return null;
+  if (typeof window === 'undefined') return null;
 
   const orders = await getMyOrders();
   return (

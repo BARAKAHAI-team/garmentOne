@@ -1,4 +1,5 @@
 'use client';
+// @refresh reset
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -19,7 +20,11 @@ import {
   loadRazorpayCheckoutScript,
   verifyRazorpayPayment,
 } from '@/lib/checkout/client';
-import { getMyAddresses, saveAddress } from '@/lib/data';
+import {
+  getMyAddresses,
+  saveAddress,
+  savePreviewOrder,
+} from '@/lib/data';
 import { formatINR } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import type { Address } from '@/types';
@@ -51,6 +56,7 @@ function CheckoutContent() {
   const [selectedAddressId, setSelectedAddressId] = useState<string>('new');
   const [saveNewAddress, setSaveNewAddress] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [verifying, setVerifying] = useState(false);
   const loadingAddresses = hasPhysicalItems && !addressesLoaded;
 
   const contactForm = useForm<z.infer<typeof contactSchema>>({
@@ -74,6 +80,16 @@ function CheckoutContent() {
       pinCode: '',
     },
   });
+
+  useEffect(() => {
+    void loadRazorpayCheckoutScript();
+    const resetSubmitting = () => {
+      setSubmitting(false);
+      setVerifying(false);
+    };
+    window.addEventListener('pageshow', resetSubmitting);
+    return () => window.removeEventListener('pageshow', resetSubmitting);
+  }, []);
 
   useEffect(() => {
     if (!user) return;
@@ -183,10 +199,22 @@ function CheckoutContent() {
       const session = await createCheckoutOrderSession({
         contact,
         shippingAddress: chosenAddress,
+        items,
       });
 
       // Zero-rupee / free-only order completed directly on the server
       if (!session.razorpayOrderId || session.amountPaise === 0) {
+        if (!session.persistedInSupabase) {
+          savePreviewOrder({
+            user,
+            contact,
+            items,
+            shippingAddress: chosenAddress,
+            orderNumber: session.orderNumber,
+            paymentMethod: 'Razorpay',
+            paymentId: `free_${session.orderNumber}`,
+          });
+        }
         clearBag();
         router.push(`/checkout/success?order=${encodeURIComponent(session.orderNumber)}`);
         return;
@@ -221,6 +249,7 @@ function CheckoutContent() {
           razorpay_payment_id?: string;
           razorpay_signature?: string;
         }) => {
+          setVerifying(true);
           try {
             if (
               response.razorpay_order_id &&
@@ -231,12 +260,24 @@ function CheckoutContent() {
                 razorpay_order_id: response.razorpay_order_id,
                 razorpay_payment_id: response.razorpay_payment_id,
                 razorpay_signature: response.razorpay_signature,
+                orderNumber: session.orderNumber,
+              });
+            }
+            if (!session.persistedInSupabase) {
+              savePreviewOrder({
+                user,
+                contact,
+                items,
+                shippingAddress: chosenAddress,
+                orderNumber: session.orderNumber,
+                paymentMethod: 'Razorpay',
+                paymentId: response.razorpay_payment_id ?? undefined,
               });
             }
             clearBag();
             router.push(`/checkout/success?order=${encodeURIComponent(session.orderNumber)}`);
           } catch (verifyErr) {
-            setSubmitting(false);
+            setVerifying(false);
             showToast(
               verifyErr instanceof Error
                 ? verifyErr.message
@@ -248,6 +289,7 @@ function CheckoutContent() {
 
       rzp.on('payment.failed', (res: unknown) => {
         setSubmitting(false);
+        setVerifying(false);
         const desc =
           (res as { error?: { description?: string } })?.error?.description ??
           'Payment failed. Please try again.';
@@ -255,6 +297,7 @@ function CheckoutContent() {
       });
 
       rzp.open();
+      setSubmitting(false);
     } catch (err) {
       showToast(
         err instanceof Error ? err.message : 'Could not complete checkout. Try again.'
@@ -468,10 +511,14 @@ function CheckoutContent() {
             <Button
               variant="primary"
               className="w-full"
-              disabled={submitting}
+              disabled={submitting || verifying}
               onClick={handlePayWithRazorpay}
             >
-              {submitting ? 'Opening Razorpay...' : 'Pay with Razorpay'}
+              {verifying
+                ? 'Verifying payment...'
+                : submitting
+                  ? 'Opening Razorpay...'
+                  : 'Pay with Razorpay'}
             </Button>
           </div>
         </div>

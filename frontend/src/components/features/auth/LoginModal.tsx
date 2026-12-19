@@ -13,6 +13,7 @@ import { useAuth } from '@/context/AuthProvider';
 import { useToast } from '@/context/ToastProvider';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
 import { isAdminEmail } from '@/lib/admin';
+import { publicEnv } from '@/lib/env';
 import { cn } from '@/lib/cn';
 
 const phoneSchema = z.object({
@@ -77,6 +78,10 @@ function GoogleLogoSvg() {
   );
 }
 
+function generateDevOtp(): string {
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
+
 function LoginModalContent() {
   const router = useRouter();
   const { completeLogin } = useAuth();
@@ -85,6 +90,7 @@ function LoginModalContent() {
   const [step, setStep] = useState<'phone' | 'otp' | 'profile'>('phone');
   const [phoneDigits, setPhoneDigits] = useState('');
   const [otpDigits, setOtpDigits] = useState<string[]>(['', '', '', '', '', '']);
+  const [devOtpCode, setDevOtpCode] = useState<string>('');
   const [otpError, setOtpError] = useState<string | null>(null);
   const [countdown, setCountdown] = useState(0);
   const [pendingSubmit, setPendingSubmit] = useState(false);
@@ -152,6 +158,7 @@ function LoginModalContent() {
     // TODO(integration): Trigger real SMS OTP via Supabase Auth / MSG91.
     setPhoneDigits(values.phone);
     setOtpDigits(['', '', '', '', '', '']);
+    setDevOtpCode(publicEnv.devOtpMode ? generateDevOtp() : '');
     setOtpError(null);
     setStep('otp');
     setCountdown(30);
@@ -202,6 +209,10 @@ function LoginModalContent() {
       setOtpError('Enter the 6-digit code.');
       return;
     }
+    if (publicEnv.devOtpMode && devOtpCode && code !== devOtpCode) {
+      setOtpError('Incorrect OTP. Enter the dev code displayed above.');
+      return;
+    }
     setPendingSubmit(true);
     await new Promise((r) => setTimeout(r, 240));
     setPendingSubmit(false);
@@ -228,6 +239,10 @@ function LoginModalContent() {
 
   const handleResend = () => {
     if (countdown > 0) return;
+    if (publicEnv.devOtpMode) {
+      setDevOtpCode(generateDevOtp());
+      setOtpDigits(['', '', '', '', '', '']);
+    }
     setCountdown(30);
     setOtpError(null);
     showToast(`Code resent to +91 ${phoneDigits}.`);
@@ -342,6 +357,30 @@ function LoginModalContent() {
             </button>
           </div>
 
+          {publicEnv.devOtpMode && devOtpCode && (
+            <div
+              role="status"
+              className="flex items-center justify-between gap-3 rounded-[6px] border border-notice-border bg-notice-bg px-3.5 py-2.5 text-[13px] text-notice-text"
+            >
+              <div>
+                <span className="font-medium">Dev mode OTP: </span>
+                <strong className="font-bold tracking-[0.14em] text-ink tabular-nums">
+                  {devOtpCode}
+                </strong>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setOtpDigits(devOtpCode.split(''));
+                  setOtpError(null);
+                }}
+                className="shrink-0 rounded-[4px] border border-ink/30 bg-paper px-2.5 py-1 text-[12px] font-semibold text-ink transition-colors hover:bg-cream cursor-pointer"
+              >
+                Fill code
+              </button>
+            </div>
+          )}
+
           <div>
             <div className="grid grid-cols-6 gap-2">
               {otpDigits.map((digit, index) => (
@@ -359,8 +398,8 @@ function LoginModalContent() {
                   onChange={(e) => handleOtpChange(index, e.target.value)}
                   onKeyDown={(e) => handleOtpKeyDown(index, e)}
                   className={cn(
-                    'h-12 w-full rounded-[6px] border text-center text-[18px] font-semibold text-ink tabular-nums transition-colors duration-150 focus:border-ink focus:outline-2 focus:outline-offset-2 focus:outline-gold',
-                    digit ? 'border-ink bg-cream' : 'border-line bg-paper'
+                    'h-12 w-full rounded-[6px] border-[1.5px] text-center text-[18px] font-semibold text-ink tabular-nums transition-colors duration-150 focus:border-ink focus:outline-2 focus:outline-offset-2 focus:outline-gold',
+                    digit ? 'border-ink bg-cream-warm' : 'border-ink/45 bg-paper'
                   )}
                 />
               ))}
@@ -381,7 +420,11 @@ function LoginModalContent() {
           </button>
 
           <div className="flex items-center justify-between text-[13px]">
-            <span className="text-muted">Any 6 digits accepted in preview</span>
+            <span className="text-muted">
+              {publicEnv.devOtpMode
+                ? 'Dev OTP mode active'
+                : 'Any 6 digits accepted in preview'}
+            </span>
             {countdown > 0 ? (
               <span className="text-muted tabular-nums">Resend ({countdown}s)</span>
             ) : (

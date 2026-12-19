@@ -74,7 +74,7 @@ export function GarmentsRail({
   };
 
   return (
-    <div ref={containerRef} className="mb-6 flex flex-wrap items-center gap-2.5 border-b border-line pb-4">
+    <div ref={containerRef} className="mb-6 flex flex-wrap items-center gap-2.5 border-b border-ink/20 pb-4">
       <span className="mr-1 text-[13px] font-medium text-muted">Garments in estimate</span>
 
       {lines.map((line) => {
@@ -91,8 +91,8 @@ export function GarmentsRail({
           <div
             key={line.id}
             className={cn(
-              'relative inline-flex items-center rounded-[6px] border bg-paper transition-colors duration-150',
-              active ? 'border-ink' : 'border-line hover:border-ink/60'
+              'relative inline-flex items-center rounded-[6px] border-[1.5px] transition-colors duration-150',
+              active ? 'border-ink bg-paper' : 'border-ink/35 bg-cream-warm hover:border-ink/70'
             )}
           >
             {editingId === line.id ? (
@@ -135,7 +135,7 @@ export function GarmentsRail({
                 onAddMenuOpenChange(false);
                 setOpenMenuId((cur) => (cur === line.id ? null : line.id));
               }}
-              className="flex h-10 w-9 items-center justify-center border-l border-line text-muted hover:text-ink cursor-pointer"
+              className="flex h-10 w-9 items-center justify-center border-l border-ink/25 text-ink/70 hover:text-ink cursor-pointer"
             >
               <MoreVertical className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
             </button>
@@ -199,8 +199,8 @@ export function GarmentsRail({
             onAddMenuOpenChange(!addMenuOpen);
           }}
           className={cn(
-            'inline-flex min-h-[42px] items-center gap-2 rounded-[6px] border bg-paper px-3.5 text-[14px] font-medium text-ink transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
-            addMenuOpen ? 'border-ink' : 'border-line hover:border-ink'
+            'inline-flex min-h-[42px] items-center gap-2 rounded-[6px] border-[1.5px] bg-cream-warm px-3.5 text-[14px] font-medium text-ink transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
+            addMenuOpen ? 'border-ink' : 'border-ink/45 hover:border-ink'
           )}
         >
           <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
