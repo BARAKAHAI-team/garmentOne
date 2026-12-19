@@ -24,15 +24,26 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
 }
 
 const DEFAULT_ADMIN_EMAILS = ['iammusharraf11@gmail.com'];
+const DEFAULT_ADMIN_PHONES = ['9876543210'];
 
-/** Requires authenticated user with admin role in `profiles` or configured admin email. */
+function isAdminPhoneServer(phone?: string): boolean {
+  if (process.env.NEXT_PUBLIC_ENABLE_ADMIN_PHONE !== 'true' || !phone) return false;
+  const digits = phone.replace(/\D/g, '').slice(-10);
+  const configured = (process.env.NEXT_PUBLIC_ADMIN_PHONES ?? DEFAULT_ADMIN_PHONES.join(','))
+    .split(',')
+    .map((p) => p.replace(/\D/g, '').slice(-10))
+    .filter((d) => d.length === 10);
+  return configured.includes(digits);
+}
+
+/** Requires authenticated user with admin role in `profiles` or configured admin email/phone. */
 export async function requireAdmin(req: Request, res: Response, next: NextFunction) {
   await requireAuth(req, res, async (err?: unknown) => {
     if (err) return next(err);
     if (!req.user) return;
     try {
       const email = req.user.email?.trim().toLowerCase() ?? '';
-      if (DEFAULT_ADMIN_EMAILS.includes(email)) {
+      if (DEFAULT_ADMIN_EMAILS.includes(email) || isAdminPhoneServer((req.user as { phone?: string }).phone)) {
         return next();
       }
       const { data } = await getSupabaseAdmin()

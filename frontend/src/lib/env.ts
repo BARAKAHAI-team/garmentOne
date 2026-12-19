@@ -8,4 +8,5 @@ export const publicEnv = {
     '',
   whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '919800000000',
   devOtpMode: process.env.NEXT_PUBLIC_DEV_OTP_MODE === 'true',
+  enableAdminPhone: process.env.NEXT_PUBLIC_ENABLE_ADMIN_PHONE === 'true',
 };

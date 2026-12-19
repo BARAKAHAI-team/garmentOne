@@ -12,7 +12,7 @@ import { LogoMark } from '@/components/layout/Logo';
 import { useAuth } from '@/context/AuthProvider';
 import { useToast } from '@/context/ToastProvider';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
-import { isAdminEmail } from '@/lib/admin';
+import { ADMIN_EMAILS, isAdminEmail, isAdminPhone } from '@/lib/admin';
 import { publicEnv } from '@/lib/env';
 import { cn } from '@/lib/cn';
 
@@ -218,12 +218,22 @@ function LoginModalContent() {
     setPendingSubmit(false);
 
     const existing = getStoredProfile(phoneDigits);
+    const phoneAdmin = isAdminPhone(phoneDigits);
     if (existing) {
-      const admin = isAdminEmail(existing.email);
+      const cleanEmail =
+        phoneAdmin &&
+        existing.name === 'Admin' &&
+        ADMIN_EMAILS.includes(existing.email.trim().toLowerCase())
+          ? ''
+          : existing.email;
+      if (cleanEmail !== existing.email) {
+        saveStoredProfile(phoneDigits, { name: existing.name, email: '' });
+      }
+      const admin = isAdminEmail(cleanEmail) || phoneAdmin;
       completeLogin({
         id: `user-${phoneDigits}`,
         name: existing.name,
-        email: existing.email,
+        email: cleanEmail,
         phone: `+91 ${phoneDigits}`,
         provider: 'phone',
         role: admin ? 'admin' : 'user',
@@ -232,6 +242,18 @@ function LoginModalContent() {
       if (admin) {
         router.push('/admin');
       }
+    } else if (phoneAdmin) {
+      saveStoredProfile(phoneDigits, { name: 'Admin', email: '' });
+      completeLogin({
+        id: `user-${phoneDigits}`,
+        name: 'Admin',
+        email: '',
+        phone: `+91 ${phoneDigits}`,
+        provider: 'phone',
+        role: 'admin',
+      });
+      showToast('Signed in as Admin.');
+      router.push('/admin');
     } else {
       setStep('profile');
     }
@@ -253,7 +275,7 @@ function LoginModalContent() {
     await new Promise((r) => setTimeout(r, 200));
     setPendingSubmit(false);
     saveStoredProfile(phoneDigits, { name: values.name, email: values.email });
-    const admin = isAdminEmail(values.email);
+    const admin = isAdminEmail(values.email) || isAdminPhone(phoneDigits);
     completeLogin({
       id: `user-${phoneDigits}`,
       name: values.name,

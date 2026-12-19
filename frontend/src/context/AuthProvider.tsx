@@ -11,7 +11,7 @@ import {
 } from 'react';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
-import { isAdminEmail } from '@/lib/admin';
+import { isAdminEmail, isAdminPhone } from '@/lib/admin';
 import { useToast } from './ToastProvider';
 import type { User } from '@/types';
 
@@ -99,7 +99,7 @@ function mapSupabaseUser(
     profileRow?.role === 'admin' || profileRow?.role === 'seller' || profileRow?.role === 'user'
       ? profileRow.role
       : 'user';
-  const role = isAdminEmail(email) ? 'admin' : dbRole;
+  const role = isAdminEmail(email) || isAdminPhone(rawPhone) ? 'admin' : dbRole;
   const avatarUrl =
     (typeof profileRow?.avatar_url === 'string' && profileRow.avatar_url) ||
     (typeof meta.avatar_url === 'string' && meta.avatar_url) ||
@@ -225,7 +225,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const user = supabaseUser ?? mockUser;
-  const isAdmin = Boolean(user && (user.role === 'admin' || isAdminEmail(user.email)));
+  const isAdmin = Boolean(
+    user && (user.role === 'admin' || isAdminEmail(user.email) || isAdminPhone(user.phone))
+  );
   const status: AuthStatus =
     !hydrated || !supabaseReady
       ? 'loading'

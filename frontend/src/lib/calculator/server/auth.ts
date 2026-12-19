@@ -3,9 +3,21 @@ import { calculatorEnv, getSupabaseAdmin, getSupabaseTokenVerifier } from './con
 export interface CalculatorUser {
   id: string;
   email?: string;
+  phone?: string;
 }
 
 const DEFAULT_ADMIN_EMAILS = ['iammusharraf11@gmail.com'];
+const DEFAULT_ADMIN_PHONES = ['9876543210'];
+
+function isAdminPhoneServer(phone?: string): boolean {
+  if (process.env.NEXT_PUBLIC_ENABLE_ADMIN_PHONE !== 'true' || !phone) return false;
+  const digits = phone.replace(/\D/g, '').slice(-10);
+  const configured = (process.env.NEXT_PUBLIC_ADMIN_PHONES ?? DEFAULT_ADMIN_PHONES.join(','))
+    .split(',')
+    .map((p) => p.replace(/\D/g, '').slice(-10))
+    .filter((d) => d.length === 10);
+  return configured.includes(digits);
+}
 
 /**
  * Verifies the Supabase bearer token sent from the client without requiring the external backend server.
@@ -31,7 +43,7 @@ export async function verifyCalculatorBearerToken(
 
   return {
     ok: true,
-    user: { id: data.user.id, email: data.user.email },
+    user: { id: data.user.id, email: data.user.email, phone: data.user.phone },
   };
 }
 
@@ -42,7 +54,7 @@ export async function verifyCalculatorAdminToken(
   if (!auth.ok) return auth;
 
   const email = auth.user.email?.trim().toLowerCase() ?? '';
-  if (DEFAULT_ADMIN_EMAILS.includes(email)) {
+  if (DEFAULT_ADMIN_EMAILS.includes(email) || isAdminPhoneServer(auth.user.phone)) {
     return auth;
   }
 

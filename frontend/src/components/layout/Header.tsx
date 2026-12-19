@@ -195,7 +195,7 @@ export function Header() {
                 >
                   <div className="border-b border-line px-4 py-2.5">
                     <p className="truncate text-[14px] font-semibold text-ink">{user.name}</p>
-                    <p className="truncate text-[13px] text-muted">{user.email}</p>
+                    <p className="truncate text-[13px] text-muted">{user.email || user.phone}</p>
                   </div>
                   <Link
                     role="menuitem"
