@@ -57,7 +57,7 @@ export default function AdminDashboardPage() {
         <div>
           <h1 className="text-[28px] font-black tracking-[-0.02em] text-ink">Admin dashboard</h1>
           <p className="mt-1 text-[14px] text-muted">
-            Signed in as <strong className="text-ink">{user?.email}</strong>. Manage all storefront content and orders dynamically.
+            Signed in as <strong className="text-ink">{user?.email || user?.phone}</strong>. Manage all storefront content and orders dynamically.
           </p>
         </div>
 

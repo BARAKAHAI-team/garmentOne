@@ -1,12 +1,6 @@
+import { isAdminPhone } from '@/lib/admin';
+import { publicEnv } from '@/lib/env';
 import { createClient, isSupabaseConfigured } from './client';
-import {
-  mapJobOrderRow,
-  mapOrderRow,
-  mapPatternFileRow,
-  mapPatternRow,
-  mapPostRow,
-  mapProductRow,
-} from './mappers';
 import type {
   GarmentIllustrationType,
   JobOrder,
@@ -22,11 +16,10 @@ import type {
   Product,
   ProductCategorySlug,
   SizeChart,
+  User,
 } from '@/types';
 
-function sanitizeFileName(name: string): string {
-  return name.replace(/[^a-zA-Z0-9._-]/g, '-').toLowerCase();
-}
+const AUTH_STORAGE_KEY = 'g1_mock_user_v1';
 
 export function slugify(text: string): string {
   return text
@@ -34,6 +27,74 @@ export function slugify(text: string): string {
     .trim()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
+}
+
+async function getAdminAuthHeaders(): Promise<Record<string, string>> {
+  const headers: Record<string, string> = {};
+
+  if (isSupabaseConfigured()) {
+    try {
+      const supabase = createClient();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (session?.access_token) {
+        headers.Authorization = `Bearer ${session.access_token}`;
+        return headers;
+      }
+    } catch {
+      // Fall through to phone-admin mock session check
+    }
+  }
+
+  if (typeof window !== 'undefined' && publicEnv.enableAdminPhone) {
+    try {
+      const raw = window.localStorage.getItem(AUTH_STORAGE_KEY);
+      if (raw) {
+        const mockUser = JSON.parse(raw) as Partial<User>;
+        if (mockUser.phone && isAdminPhone(mockUser.phone)) {
+          headers['x-admin-phone'] = mockUser.phone;
+        }
+      }
+    } catch {
+      // Ignore storage parse error
+    }
+  }
+
+  return headers;
+}
+
+async function callAdminApi<T>(action: string, payload?: Record<string, unknown>): Promise<T> {
+  const authHeaders = await getAdminAuthHeaders();
+  const res = await fetch('/api/admin/data', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...authHeaders,
+    },
+    body: JSON.stringify({ action, payload }),
+  });
+
+  const json = (await res.json().catch(() => null)) as { data?: T; error?: string } | null;
+  if (!res.ok) {
+    throw new Error(json?.error ?? `Admin request failed (${res.status})`);
+  }
+  return json?.data as T;
+}
+
+async function callAdminUploadApi<T>(formData: FormData): Promise<T> {
+  const authHeaders = await getAdminAuthHeaders();
+  const res = await fetch('/api/admin/data', {
+    method: 'POST',
+    headers: authHeaders,
+    body: formData,
+  });
+
+  const json = (await res.json().catch(() => null)) as { data?: T; error?: string } | null;
+  if (!res.ok) {
+    throw new Error(json?.error ?? `Admin upload failed (${res.status})`);
+  }
+  return json?.data as T;
 }
 
 // -----------------------------------------------------------------------------
@@ -45,21 +106,12 @@ export async function uploadPublicAsset(
   folder: 'patterns' | 'products' | 'posts',
   slug: string
 ): Promise<string> {
-  const supabase = createClient();
-  const safeName = sanitizeFileName(file.name);
-  const path = `${folder}/${slug || 'item'}-${Date.now()}-${safeName}`;
-
-  const { error } = await supabase.storage.from('public-assets').upload(path, file, {
-    cacheControl: '3600',
-    upsert: true,
-  });
-
-  if (error) {
-    throw new Error(`Image upload failed: ${error.message}`);
-  }
-
-  const { data } = supabase.storage.from('public-assets').getPublicUrl(path);
-  return data.publicUrl;
+  const formData = new FormData();
+  formData.append('action', 'uploadPublicAsset');
+  formData.append('folder', folder);
+  formData.append('slug', slug);
+  formData.append('file', file);
+  return callAdminUploadApi<string>(formData);
 }
 
 export async function uploadPrivatePatternFile(
@@ -67,70 +119,27 @@ export async function uploadPrivatePatternFile(
   format: PatternFormat,
   file: File
 ): Promise<PatternFileRecord> {
-  const supabase = createClient();
-  const safeName = sanitizeFileName(file.name);
-  const storagePath = `${patternId}/${format.toLowerCase()}/${Date.now()}-${safeName}`;
-
-  const { error: uploadError } = await supabase.storage
-    .from('pattern-files')
-    .upload(storagePath, file, { upsert: true });
-
-  if (uploadError) {
-    throw new Error(`Pattern file upload failed: ${uploadError.message}`);
-  }
-
-  const { data, error: dbError } = await supabase
-    .from('pattern_files')
-    .upsert(
-      {
-        pattern_id: patternId,
-        format,
-        file_name: file.name,
-        storage_bucket: 'pattern-files',
-        storage_path: storagePath,
-        size_bytes: file.size,
-      },
-      { onConflict: 'pattern_id,format' }
-    )
-    .select()
-    .single();
-
-  if (dbError || !data) {
-    throw new Error(dbError?.message ?? 'Could not save pattern file metadata');
-  }
-
-  return mapPatternFileRow(data as Record<string, unknown>);
+  const formData = new FormData();
+  formData.append('action', 'uploadPrivatePatternFile');
+  formData.append('patternId', patternId);
+  formData.append('format', format);
+  formData.append('file', file);
+  return callAdminUploadApi<PatternFileRecord>(formData);
 }
 
 export async function getPatternFiles(patternId: string): Promise<PatternFileRecord[]> {
-  const supabase = createClient();
-  const { data, error } = await supabase
-    .from('pattern_files')
-    .select('*')
-    .eq('pattern_id', patternId)
-    .order('format');
-
-  if (error) throw new Error(error.message);
-  return (data ?? []).map((row) => mapPatternFileRow(row as Record<string, unknown>));
+  return callAdminApi<PatternFileRecord[]>('getPatternFiles', { patternId });
 }
 
 export async function deletePatternFile(fileId: string, storagePath: string): Promise<void> {
-  const supabase = createClient();
-  await supabase.storage.from('pattern-files').remove([storagePath]);
-  const { error } = await supabase.from('pattern_files').delete().eq('id', fileId);
-  if (error) throw new Error(error.message);
+  await callAdminApi<boolean>('deletePatternFile', { fileId, storagePath });
 }
 
 export async function getAdminSignedUrl(
   bucket: 'pattern-files' | 'job-attachments',
   path: string
 ): Promise<string> {
-  const supabase = createClient();
-  const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 120);
-  if (error || !data?.signedUrl) {
-    throw new Error(error?.message ?? 'Could not create signed download URL');
-  }
-  return data.signedUrl;
+  return callAdminApi<string>('getAdminSignedUrl', { bucket, path });
 }
 
 // -----------------------------------------------------------------------------
@@ -164,48 +173,7 @@ export async function getAdminDashboardStats(): Promise<AdminDashboardStats> {
     };
   }
 
-  const supabase = createClient();
-  const [patternsRes, productsRes, postsRes, ordersRes, jobsRes] = await Promise.all([
-    supabase.from('patterns').select('id', { count: 'exact', head: true }),
-    supabase.from('products').select('id', { count: 'exact', head: true }),
-    supabase.from('posts').select('id', { count: 'exact', head: true }),
-    supabase
-      .from('orders')
-      .select('*, order_items(*), shipments(*)', { count: 'exact' })
-      .order('created_at', { ascending: false })
-      .limit(5),
-    supabase
-      .from('job_orders')
-      .select('*, job_attachments(*)', { count: 'exact' })
-      .order('created_at', { ascending: false })
-      .limit(5),
-  ]);
-
-  const firstError = patternsRes.error || productsRes.error || postsRes.error;
-  if (firstError) {
-    return {
-      patternsCount: 0,
-      productsCount: 0,
-      postsCount: 0,
-      ordersCount: 0,
-      jobsCount: 0,
-      recentOrders: [],
-      recentJobs: [],
-      schemaReady: false,
-      schemaError: `${firstError.code ? `[${firstError.code}] ` : ''}${firstError.message}`,
-    };
-  }
-
-  return {
-    patternsCount: patternsRes.count ?? 0,
-    productsCount: productsRes.count ?? 0,
-    postsCount: postsRes.count ?? 0,
-    ordersCount: ordersRes.count ?? 0,
-    jobsCount: jobsRes.count ?? 0,
-    recentOrders: (ordersRes.data ?? []).map((r) => mapOrderRow(r as Record<string, unknown>)),
-    recentJobs: (jobsRes.data ?? []).map((r) => mapJobOrderRow(r as Record<string, unknown>)),
-    schemaReady: true,
-  };
+  return callAdminApi<AdminDashboardStats>('getAdminDashboardStats');
 }
 
 // -----------------------------------------------------------------------------
@@ -239,60 +207,15 @@ export interface SavePatternInput {
 }
 
 export async function adminGetPatterns(): Promise<AdminPatternRow[]> {
-  const supabase = createClient();
-  const { data, error } = await supabase
-    .from('patterns')
-    .select('*')
-    .order('created_at', { ascending: false });
-
-  if (error) throw new Error(error.message);
-  return (data ?? []).map((row) => ({
-    ...mapPatternRow(row as Record<string, unknown>),
-    status: (row.status as AdminPatternRow['status']) ?? 'approved',
-  }));
+  return callAdminApi<AdminPatternRow[]>('adminGetPatterns');
 }
 
 export async function adminSavePattern(input: SavePatternInput): Promise<AdminPatternRow> {
-  const supabase = createClient();
-  const payload = {
-    slug: input.slug,
-    title: input.title,
-    category_slug: input.category,
-    short_description: input.shortDescription,
-    description: input.description,
-    formats: input.formats,
-    is_free: input.isFree,
-    price_inr: input.isFree ? 0 : input.price,
-    has_print_option: !input.isFree && input.hasPrintOption,
-    print_price_inr: !input.isFree && input.hasPrintOption ? (input.printPrice ?? null) : null,
-    included_items: input.includedItems,
-    sizes_covered: input.sizesCovered,
-    seam_allowance_note: input.seamAllowanceNote,
-    license_terms: input.licenseTerms,
-    illustration: input.illustration,
-    image_url: input.imageUrl,
-    gallery_urls: input.imageUrl ? [input.imageUrl] : [],
-    featured: input.featured,
-    status: input.status,
-  };
-
-  const query = input.id
-    ? supabase.from('patterns').update(payload).eq('id', input.id)
-    : supabase.from('patterns').insert(payload);
-
-  const { data, error } = await query.select().single();
-  if (error || !data) throw new Error(error?.message ?? 'Could not save pattern');
-
-  return {
-    ...mapPatternRow(data as Record<string, unknown>),
-    status: (data.status as AdminPatternRow['status']) ?? 'approved',
-  };
+  return callAdminApi<AdminPatternRow>('adminSavePattern', { ...input });
 }
 
 export async function adminDeletePattern(id: string): Promise<void> {
-  const supabase = createClient();
-  const { error } = await supabase.from('patterns').delete().eq('id', id);
-  if (error) throw new Error(error.message);
+  await callAdminApi<boolean>('adminDeletePattern', { id });
 }
 
 // -----------------------------------------------------------------------------
@@ -331,85 +254,15 @@ export interface SaveProductInput {
 }
 
 export async function adminGetProducts(): Promise<AdminProductRow[]> {
-  const supabase = createClient();
-  const { data, error } = await supabase
-    .from('products')
-    .select('*, product_variants(*)')
-    .order('created_at', { ascending: false });
-
-  if (error) throw new Error(error.message);
-  return (data ?? []).map((row) => ({
-    ...mapProductRow(row as Record<string, unknown>),
-    isActive: Boolean(row.is_active),
-  }));
+  return callAdminApi<AdminProductRow[]>('adminGetProducts');
 }
 
 export async function adminSaveProduct(input: SaveProductInput): Promise<AdminProductRow> {
-  const supabase = createClient();
-  const payload = {
-    slug: input.slug,
-    name: input.name,
-    category: input.category,
-    category_label: input.categoryLabel,
-    short_description: input.shortDescription,
-    description: input.description,
-    fabric_details: input.fabricDetails,
-    fit_details: input.fitDetails,
-    care_instructions: input.careInstructions,
-    price_inr: input.price,
-    illustration: input.illustration,
-    image_url: input.imageUrl,
-    gallery_urls: input.imageUrl ? [input.imageUrl] : [],
-    size_chart: input.sizeChart,
-    featured: input.featured,
-    is_active: input.isActive,
-  };
-
-  const query = input.id
-    ? supabase.from('products').update(payload).eq('id', input.id)
-    : supabase.from('products').insert(payload);
-
-  const { data: savedProd, error: prodErr } = await query.select().single();
-  if (prodErr || !savedProd) throw new Error(prodErr?.message ?? 'Could not save product');
-
-  // Replace variants for this product cleanly
-  const { error: delVarErr } = await supabase
-    .from('product_variants')
-    .delete()
-    .eq('product_id', savedProd.id);
-  if (delVarErr) throw new Error(delVarErr.message);
-
-  if (input.variants.length > 0) {
-    const { error: insVarErr } = await supabase.from('product_variants').insert(
-      input.variants.map((v) => ({
-        product_id: savedProd.id,
-        size: v.size.trim(),
-        color: v.color.trim(),
-        color_token: v.colorHex,
-        stock: Math.max(0, v.stock),
-        sku: v.sku?.trim() || null,
-      }))
-    );
-    if (insVarErr) throw new Error(insVarErr.message);
-  }
-
-  const { data: full, error: fullErr } = await supabase
-    .from('products')
-    .select('*, product_variants(*)')
-    .eq('id', savedProd.id)
-    .single();
-  if (fullErr || !full) throw new Error(fullErr?.message ?? 'Could not reload product');
-
-  return {
-    ...mapProductRow(full as Record<string, unknown>),
-    isActive: Boolean(full.is_active),
-  };
+  return callAdminApi<AdminProductRow>('adminSaveProduct', { ...input });
 }
 
 export async function adminDeleteProduct(id: string): Promise<void> {
-  const supabase = createClient();
-  const { error } = await supabase.from('products').delete().eq('id', id);
-  if (error) throw new Error(error.message);
+  await callAdminApi<boolean>('adminDeleteProduct', { id });
 }
 
 // -----------------------------------------------------------------------------
@@ -437,53 +290,15 @@ export interface SavePostInput {
 }
 
 export async function adminGetPosts(): Promise<AdminPostRow[]> {
-  const supabase = createClient();
-  const { data, error } = await supabase
-    .from('posts')
-    .select('*')
-    .order('published_at', { ascending: false });
-
-  if (error) throw new Error(error.message);
-  return (data ?? []).map((row) => ({
-    ...mapPostRow(row as Record<string, unknown>),
-    published: Boolean(row.published),
-  }));
+  return callAdminApi<AdminPostRow[]>('adminGetPosts');
 }
 
 export async function adminSavePost(input: SavePostInput): Promise<AdminPostRow> {
-  const supabase = createClient();
-  const payload = {
-    slug: input.slug,
-    title: input.title,
-    excerpt: input.excerpt,
-    category: input.category,
-    author: input.author,
-    read_time_minutes: input.readTimeMinutes,
-    illustration: input.illustration,
-    image_url: input.imageUrl,
-    body: input.body,
-    featured: input.featured,
-    published: input.published,
-    published_at: new Date(input.publishedAt || Date.now()).toISOString(),
-  };
-
-  const query = input.id
-    ? supabase.from('posts').update(payload).eq('id', input.id)
-    : supabase.from('posts').insert(payload);
-
-  const { data, error } = await query.select().single();
-  if (error || !data) throw new Error(error?.message ?? 'Could not save article');
-
-  return {
-    ...mapPostRow(data as Record<string, unknown>),
-    published: Boolean(data.published),
-  };
+  return callAdminApi<AdminPostRow>('adminSavePost', { ...input });
 }
 
 export async function adminDeletePost(id: string): Promise<void> {
-  const supabase = createClient();
-  const { error } = await supabase.from('posts').delete().eq('id', id);
-  if (error) throw new Error(error.message);
+  await callAdminApi<boolean>('adminDeletePost', { id });
 }
 
 // -----------------------------------------------------------------------------
@@ -491,14 +306,7 @@ export async function adminDeletePost(id: string): Promise<void> {
 // -----------------------------------------------------------------------------
 
 export async function adminGetOrders(): Promise<Order[]> {
-  const supabase = createClient();
-  const { data, error } = await supabase
-    .from('orders')
-    .select('*, order_items(*), shipments(*)')
-    .order('created_at', { ascending: false });
-
-  if (error) throw new Error(error.message);
-  return (data ?? []).map((row) => mapOrderRow(row as Record<string, unknown>));
+  return callAdminApi<Order[]>('adminGetOrders');
 }
 
 export async function adminUpdateOrderStatus(
@@ -506,24 +314,7 @@ export async function adminUpdateOrderStatus(
   status: OrderStatus,
   shipment?: { carrier: string; trackingNumber: string; trackingUrl?: string }
 ): Promise<void> {
-  const supabase = createClient();
-  const { error } = await supabase.from('orders').update({ status }).eq('id', orderId);
-  if (error) throw new Error(error.message);
-
-  if (shipment && shipment.trackingNumber.trim()) {
-    const { error: shipErr } = await supabase.from('shipments').upsert(
-      {
-        order_id: orderId,
-        carrier: shipment.carrier.trim() || 'Shadowfax',
-        tracking_number: shipment.trackingNumber.trim(),
-        tracking_url: shipment.trackingUrl?.trim() || null,
-        shipped_at: status === 'Shipped' ? new Date().toISOString() : null,
-        delivered_at: status === 'Delivered' ? new Date().toISOString() : null,
-      },
-      { onConflict: 'order_id' }
-    );
-    if (shipErr) throw new Error(shipErr.message);
-  }
+  await callAdminApi<boolean>('adminUpdateOrderStatus', { orderId, status, shipment });
 }
 
 export interface AdminJobOrderRow extends JobOrder {
@@ -532,43 +323,12 @@ export interface AdminJobOrderRow extends JobOrder {
 }
 
 export async function adminGetJobOrders(): Promise<AdminJobOrderRow[]> {
-  const supabase = createClient();
-  const { data, error } = await supabase
-    .from('job_orders')
-    .select('*, job_attachments(*)')
-    .order('created_at', { ascending: false });
-
-  if (error) throw new Error(error.message);
-  return (data ?? []).map((row) => {
-    const r = row as Record<string, unknown>;
-    const rawAttachments = Array.isArray(r.job_attachments)
-      ? (r.job_attachments as Record<string, unknown>[])
-      : [];
-    return {
-      ...mapJobOrderRow(r),
-      quotedAmountInr: r.quoted_amount_inr != null ? Number(r.quoted_amount_inr) : undefined,
-      attachmentPaths: rawAttachments.map((a) => ({
-        name: String(a.file_name ?? ''),
-        storagePath: String(a.storage_path ?? ''),
-        sizeBytes: Number(a.size_bytes ?? 0),
-      })),
-    };
-  });
+  return callAdminApi<AdminJobOrderRow[]>('adminGetJobOrders');
 }
 
 export async function adminUpdateJobOrder(
   jobId: string,
   patch: { status: JobOrderStatus; quotedAmountInr?: number; notes?: string }
 ): Promise<void> {
-  const supabase = createClient();
-  const { error } = await supabase
-    .from('job_orders')
-    .update({
-      status: patch.status,
-      quoted_amount_inr: patch.quotedAmountInr ?? null,
-      notes: patch.notes ?? null,
-    })
-    .eq('id', jobId);
-
-  if (error) throw new Error(error.message);
+  await callAdminApi<boolean>('adminUpdateJobOrder', { jobId, patch });
 }
