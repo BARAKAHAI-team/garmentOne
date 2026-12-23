@@ -45,9 +45,30 @@ export function CheckoutSuccessClient() {
     };
   }, [orderNumber]);
 
-  const handleStubDownload = (title: string) => {
-    // TODO(integration): Fetch signed R2 download URL for purchased digital item.
-    showToast(`Downloading ${title} (stubbed in mock mode).`);
+  const handleDigitalDownload = async (item: Order['items'][number]) => {
+    try {
+      const res = await fetch(
+        `/api/orders/download-print?orderNumber=${encodeURIComponent(order?.orderNumber ?? orderNumber)}&slug=${encodeURIComponent(item.slug)}`
+      );
+      const data = (await res.json().catch(() => null)) as
+        | { downloadUrl?: string; fileName?: string; error?: string }
+        | null;
+      if (res.ok && data?.downloadUrl) {
+        const a = document.createElement('a');
+        a.href = data.downloadUrl;
+        a.download = data.fileName || `${item.slug}-print`;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast(`Downloading ${data.fileName || item.title}.`);
+        return;
+      }
+      showToast(data?.error ?? `Download saved to Account > Downloads for ${item.title}.`);
+    } catch {
+      showToast(`Could not download ${item.title}. Try from Account > Downloads.`);
+    }
   };
 
   if (loading) {
@@ -107,7 +128,7 @@ export function CheckoutSuccessClient() {
               <Button
                 variant="primary"
                 size="sm"
-                onClick={() => handleStubDownload(item.title)}
+                onClick={() => handleDigitalDownload(item)}
               >
                 <Download className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                 Download

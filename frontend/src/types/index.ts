@@ -1,4 +1,4 @@
-export type PatternCategorySlug = 'mens' | 'womens' | 'kids' | 'innerwear';
+export type PatternCategorySlug = 'infants' | 'kids' | 'mens' | 'womens';
 
 export type PatternFormat = 'PDF' | 'XLSX' | 'AI' | 'CDR';
 
@@ -30,6 +30,8 @@ export interface Pattern {
   price: number; // 0 when free
   hasPrintOption: boolean;
   printPrice?: number;
+  brownSheetPrice?: number;
+  whiteSheetPrice?: number;
   includedItems: string[];
   sizesCovered: string;
   seamAllowanceNote: string;
@@ -64,6 +66,13 @@ export interface SizeChart {
   rows: SizeChartRow[];
 }
 
+export interface ProductPrintFile {
+  fileName: string;
+  url: string;
+  sizeBytes?: number;
+  priceInr?: number;
+}
+
 export interface Product {
   id: string;
   slug: string;
@@ -81,6 +90,7 @@ export interface Product {
   gallery: (string | null)[];
   variants: ProductVariant[];
   sizeChart: SizeChart;
+  printFile?: ProductPrintFile | null;
   featured?: boolean;
 }
 

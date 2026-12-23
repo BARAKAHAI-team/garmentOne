@@ -78,6 +78,14 @@ export function formatSizeRange(raw: string): string {
     }
   }
 
+  // Month or year range lists ("0–3 months, ..., 12–18 months" or "2–3 years, ..., 14–16 years")
+  if (
+    parts.every((p) => /months?$/i.test(p)) ||
+    parts.every((p) => /years?$/i.test(p))
+  ) {
+    return `${parts[0]} to ${parts[parts.length - 1]}`;
+  }
+
   for (const scale of KNOWN_SIZE_SCALES) {
     const indices = parts.map((p) => scale.indexOf(p.toUpperCase()));
     if (indices.every((i) => i !== -1)) {

@@ -142,7 +142,11 @@ export function PatternCard({ pattern }: { pattern: Pattern }) {
               <Price amount={pattern.price} />
             )}
             <span className="text-[13px] text-muted">
-              {pattern.hasPrintOption ? 'Brown\u2011sheet print' : 'Digital download'}
+              {pattern.isFree
+                ? 'Free softcopy / Sheet'
+                : pattern.hasPrintOption
+                  ? 'Brown & White sheet'
+                  : 'Digital download'}
             </span>
           </div>
 

@@ -11,7 +11,7 @@ import { getCalculatorStore } from '@/lib/calculator/server/service';
 import type { GarmentsListResponse, PublicGarmentDefinition } from '@/lib/calculator/types';
 
 export const metadata: Metadata = {
-  title: 'Fabric consumption calculator | Garments One',
+  title: 'Fabric consumption calculator | Garment One Private Limited – R&D',
   description:
     'Enter garment measurements and fabric width to calculate pattern-room fabric consumption, costing totals and downloadable reports.',
 };

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Download, Pencil, Plus, Trash2, Upload } from 'lucide-react';
+import { Check, Download, Minus, Pencil, Plus, Star, Trash2, Upload } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -16,6 +16,7 @@ import {
   adminDeletePattern,
   adminGetPatterns,
   adminSavePattern,
+  adminSetPatternFeatured,
   deletePatternFile,
   getAdminSignedUrl,
   getPatternFiles,
@@ -32,13 +33,20 @@ import type {
   PatternFormat,
 } from '@/types';
 
+import {
+  ADULT_TOP_SIZE_OPTIONS,
+  PATTERN_CATEGORY_SIZE_PRESETS,
+  TROUSER_SIZE_OPTIONS,
+  patternMatchesSizeFilter,
+} from '@/lib/config';
+
 const ALL_FORMATS: PatternFormat[] = ['PDF', 'AI', 'CDR', 'XLSX'];
 
 const CATEGORY_OPTIONS = [
-  { value: 'mens', label: "Men's Wear" },
-  { value: 'womens', label: "Women's Wear" },
-  { value: 'kids', label: 'Kids & Babywear' },
-  { value: 'innerwear', label: 'Innerwear & Activewear' },
+  { value: 'infants', label: 'Infants (0–18 months)' },
+  { value: 'kids', label: 'Kids wear (2–16 years)' },
+  { value: 'mens', label: 'Men (XXS to 4XL)' },
+  { value: 'womens', label: 'Women (XXS to 4XL)' },
 ];
 
 const ILLUSTRATION_OPTIONS = [
@@ -63,6 +71,10 @@ export default function AdminPatternsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
+  const [filterCategory, setFilterCategory] = useState<'all' | PatternCategorySlug>('all');
+  const [filterSize, setFilterSize] = useState<string>('all');
+  const [featuredOnly, setFeaturedOnly] = useState(false);
+  const [togglingFeaturedId, setTogglingFeaturedId] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -76,15 +88,15 @@ export default function AdminPatternsPage() {
   const [illustration, setIllustration] = useState<GarmentIllustrationType>('shirt');
   const [status, setStatus] = useState<'approved' | 'pending' | 'rejected'>('approved');
   const [featured, setFeatured] = useState(false);
-  const [isFree, setIsFree] = useState(false);
+  const [isFree, setIsFree] = useState(true);
   const [price, setPrice] = useState('299');
-  const [hasPrintOption, setHasPrintOption] = useState(false);
-  const [printPrice, setPrintPrice] = useState('240');
+  const [hasPrintOption, setHasPrintOption] = useState(true);
+  const [brownSheetPrice, setBrownSheetPrice] = useState('240');
+  const [whiteSheetPrice, setWhiteSheetPrice] = useState('260');
   const [formats, setFormats] = useState<PatternFormat[]>(['PDF']);
   const [shortDescription, setShortDescription] = useState('');
   const [description, setDescription] = useState('');
-  const [sizesCovered, setSizesCovered] = useState('S, M, L, XL, XXL');
-  const [seamAllowanceNote, setSeamAllowanceNote] = useState('1 cm standard seam allowance.');
+  const [sizesCovered, setSizesCovered] = useState('XXS to 4XL');
   const [includedText, setIncludedText] = useState('A0 plotter file\nA4 tiled printable sheets');
   const [licenseTerms, setLicenseTerms] = useState(
     'Single-user commercial license. Non-transferable.'
@@ -126,15 +138,15 @@ export default function AdminPatternsPage() {
     setIllustration('shirt');
     setStatus('approved');
     setFeatured(false);
-    setIsFree(false);
+    setIsFree(true);
     setPrice('299');
-    setHasPrintOption(false);
-    setPrintPrice('240');
+    setHasPrintOption(true);
+    setBrownSheetPrice('240');
+    setWhiteSheetPrice('260');
     setFormats(['PDF']);
     setShortDescription('');
     setDescription('');
-    setSizesCovered('S, M, L, XL, XXL');
-    setSeamAllowanceNote('1 cm standard seam allowance.');
+    setSizesCovered('XXS to 4XL');
     setIncludedText('A0 plotter file\nA4 tiled printable sheets');
     setLicenseTerms('Single-user commercial license. Non-transferable.');
     setImageUrl(null);
@@ -154,12 +166,14 @@ export default function AdminPatternsPage() {
     setIsFree(p.isFree);
     setPrice(String(p.price || 299));
     setHasPrintOption(p.hasPrintOption);
-    setPrintPrice(String(p.printPrice ?? 240));
+    const brown = p.brownSheetPrice ?? p.printPrice ?? 240;
+    const white = p.whiteSheetPrice ?? brown;
+    setBrownSheetPrice(String(brown));
+    setWhiteSheetPrice(String(white));
     setFormats(p.formats);
     setShortDescription(p.shortDescription);
     setDescription(p.description);
     setSizesCovered(p.sizesCovered);
-    setSeamAllowanceNote(p.seamAllowanceNote);
     setIncludedText(p.includedItems.join('\n'));
     setLicenseTerms(p.licenseTerms);
     setImageUrl(p.image);
@@ -215,13 +229,15 @@ export default function AdminPatternsPage() {
         featured,
         isFree,
         price: isFree ? 0 : Math.max(1, Number(price) || 0),
-        hasPrintOption: !isFree && hasPrintOption,
-        printPrice: !isFree && hasPrintOption ? Math.max(1, Number(printPrice) || 0) : undefined,
+        hasPrintOption,
+        printPrice: hasPrintOption ? Math.max(1, Number(brownSheetPrice) || 240) : undefined,
+        brownSheetPrice: hasPrintOption ? Math.max(1, Number(brownSheetPrice) || 240) : undefined,
+        whiteSheetPrice: hasPrintOption ? Math.max(1, Number(whiteSheetPrice) || 260) : undefined,
         formats,
         shortDescription: shortDescription.trim(),
         description: description.trim() || shortDescription.trim(),
         sizesCovered: sizesCovered.trim(),
-        seamAllowanceNote: seamAllowanceNote.trim(),
+        seamAllowanceNote: '',
         includedItems: includedText
           .split('\n')
           .map((l) => l.trim())
@@ -278,11 +294,39 @@ export default function AdminPatternsPage() {
     }
   };
 
+  const handleToggleFeatured = async (p: AdminPatternRow) => {
+    const nextFeatured = !p.featured;
+    setTogglingFeaturedId(p.id);
+    try {
+      await adminSetPatternFeatured(p.id, nextFeatured);
+      setPatterns((prev) =>
+        prev.map((item) => (item.id === p.id ? { ...item, featured: nextFeatured } : item))
+      );
+      showToast(
+        nextFeatured
+          ? `"${p.title}" is now featured on the home page.`
+          : `"${p.title}" removed from home page featured.`
+      );
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Could not update featured status.');
+    } finally {
+      setTogglingFeaturedId(null);
+    }
+  };
+
   const filtered = patterns.filter((p) => {
+    if (featuredOnly && !p.featured) return false;
+    if (filterCategory !== 'all' && p.category !== filterCategory) return false;
+    if (filterSize !== 'all' && !patternMatchesSizeFilter(p.sizesCovered, filterSize)) return false;
     if (!search.trim()) return true;
     const q = search.toLowerCase();
     return p.title.toLowerCase().includes(q) || p.categoryLabel.toLowerCase().includes(q);
   });
+
+  const featuredCount = patterns.filter((p) => p.featured).length;
+
+  const activeFilterPreset =
+    filterCategory !== 'all' ? PATTERN_CATEGORY_SIZE_PRESETS[filterCategory] : null;
 
   return (
     <div className="space-y-6">
@@ -301,12 +345,96 @@ export default function AdminPatternsPage() {
         </Button>
       </div>
 
-      <div className="max-w-sm">
-        <Input
-          placeholder="Search patterns..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+      <div className="space-y-3">
+        <div className="max-w-sm">
+          <Input
+            placeholder="Search patterns..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+
+        {/* Category chips */}
+        <div className="flex flex-wrap items-center gap-2">
+          {[
+            { value: 'all' as const, label: 'All' },
+            { value: 'infants' as const, label: 'Infants' },
+            { value: 'kids' as const, label: 'Kids wear' },
+            { value: 'mens' as const, label: 'Men' },
+            { value: 'womens' as const, label: 'Women' },
+          ].map((chip) => {
+            const active = filterCategory === chip.value;
+            return (
+              <button
+                key={chip.value}
+                type="button"
+                onClick={() => {
+                  setFilterCategory(chip.value);
+                  setFilterSize('all');
+                }}
+                className={`rounded-[6px] border px-3 py-1.5 text-[13px] font-medium transition-colors duration-150 cursor-pointer ${
+                  active
+                    ? 'border-ink bg-ink text-paper'
+                    : 'border-line bg-paper text-ink hover:border-ink'
+                }`}
+              >
+                {chip.label}
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setFeaturedOnly((v) => !v)}
+            aria-pressed={featuredOnly}
+            className={`inline-flex items-center gap-1.5 rounded-[6px] border px-3 py-1.5 text-[13px] font-medium transition-colors duration-150 cursor-pointer ${
+              featuredOnly
+                ? 'border-ink bg-gold text-ink font-semibold'
+                : 'border-line bg-paper text-ink hover:border-ink'
+            }`}
+          >
+            <Star
+              className="h-3.5 w-3.5"
+              strokeWidth={1.8}
+              fill={featuredOnly ? 'currentColor' : 'none'}
+              aria-hidden="true"
+            />
+            Featured ({featuredCount})
+          </button>
+        </div>
+
+        {/* Size sub-category chips */}
+        {activeFilterPreset && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 text-[12px] font-semibold text-muted">
+              {activeFilterPreset.groupLabel}:
+            </span>
+            <button
+              type="button"
+              onClick={() => setFilterSize('all')}
+              className={`rounded-[6px] border px-2.5 py-1 text-[12px] font-medium cursor-pointer ${
+                filterSize === 'all'
+                  ? 'border-ink bg-gold text-ink font-semibold'
+                  : 'border-line bg-cream text-muted hover:border-ink hover:text-ink'
+              }`}
+            >
+              All sizes
+            </button>
+            {activeFilterPreset.options.map((sz) => (
+              <button
+                key={sz}
+                type="button"
+                onClick={() => setFilterSize(filterSize === sz ? 'all' : sz)}
+                className={`rounded-[6px] border px-2.5 py-1 text-[12px] font-medium cursor-pointer ${
+                  filterSize === sz
+                    ? 'border-ink bg-gold text-ink font-semibold'
+                    : 'border-line bg-cream text-muted hover:border-ink hover:text-ink'
+                }`}
+              >
+                {sz}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {error ? (
@@ -352,7 +480,17 @@ export default function AdminPatternsPage() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-3">
+                <label className="inline-flex cursor-pointer items-center gap-1.5 text-[13px] font-medium text-ink select-none">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(p.featured)}
+                    disabled={togglingFeaturedId === p.id}
+                    onChange={() => handleToggleFeatured(p)}
+                    className="h-4 w-4 accent-ink cursor-pointer"
+                  />
+                  <span>Featured</span>
+                </label>
                 <Button variant="secondary" size="sm" onClick={() => openEdit(p)}>
                   <Pencil className="h-3.5 w-3.5" strokeWidth={1.7} aria-hidden="true" />
                   Edit
@@ -393,7 +531,13 @@ export default function AdminPatternsPage() {
             <Select
               label="Category"
               value={category}
-              onChange={(e) => setCategory(e.target.value as PatternCategorySlug)}
+              onChange={(e) => {
+                const nextCat = e.target.value as PatternCategorySlug;
+                setCategory(nextCat);
+                if (!editing) {
+                  setSizesCovered(PATTERN_CATEGORY_SIZE_PRESETS[nextCat].summary);
+                }
+              }}
               options={CATEGORY_OPTIONS}
             />
             <Select
@@ -418,49 +562,149 @@ export default function AdminPatternsPage() {
                 />
                 Featured on home page
               </label>
-              <label className="flex cursor-pointer items-center gap-2 text-[14px] font-bold text-ink">
-                <input
-                  type="checkbox"
-                  checked={isFree}
-                  onChange={(e) => setIsFree(e.target.checked)}
-                  className="h-4 w-4 accent-ink"
-                />
-                Free download
-              </label>
             </div>
           </div>
 
-          {!isFree && (
-            <div className="grid grid-cols-1 gap-4 rounded-[6px] border border-line bg-cream p-4 sm:grid-cols-2">
-              <Input
-                label="Digital kit price (₹)"
-                type="number"
-                min={1}
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-              />
-              <div className="space-y-2">
-                <label className="flex cursor-pointer items-center gap-2 text-[13px] font-bold text-ink">
-                  <input
-                    type="checkbox"
-                    checked={hasPrintOption}
-                    onChange={(e) => setHasPrintOption(e.target.checked)}
-                    className="h-4 w-4 accent-ink"
-                  />
-                  Offer printed brown-sheet copy
-                </label>
-                {hasPrintOption && (
-                  <Input
-                    label="Brown-sheet print add-on price (₹)"
-                    type="number"
-                    min={1}
-                    value={printPrice}
-                    onChange={(e) => setPrintPrice(e.target.value)}
-                  />
-                )}
+          <div className="space-y-4 rounded-[8px] border border-line bg-cream p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-[14px] font-bold text-ink">1. Digital downloadable file</p>
+                <p className="text-[12px] text-muted">
+                  Choose whether the softcopy download is free or priced.
+                </p>
+              </div>
+              <div className="inline-flex rounded-[6px] border border-line bg-paper p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setIsFree(true)}
+                  className={`rounded-[5px] px-3 py-1.5 text-[13px] font-semibold cursor-pointer transition-colors ${
+                    isFree ? 'bg-ink text-paper' : 'text-muted hover:text-ink'
+                  }`}
+                >
+                  Free (₹0)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsFree(false)}
+                  className={`rounded-[5px] px-3 py-1.5 text-[13px] font-semibold cursor-pointer transition-colors ${
+                    !isFree ? 'bg-ink text-paper' : 'text-muted hover:text-ink'
+                  }`}
+                >
+                  Priced
+                </button>
               </div>
             </div>
-          )}
+
+            {!isFree && (
+              <div className="max-w-xs space-y-2">
+                <span className="block text-[13px] font-bold text-ink">
+                  Digital file price (₹)
+                </span>
+                <div className="flex h-10 items-center overflow-hidden rounded-[6px] border border-input-border bg-paper focus-within:border-ink">
+                  <span className="flex h-full items-center border-r border-line bg-cream px-3 text-[13px] font-semibold text-muted">
+                    ₹
+                  </span>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={price}
+                    onChange={(e) => setPrice(e.target.value.replace(/\D/g, ''))}
+                    className="h-full w-full bg-transparent px-3 text-[14px] font-semibold text-ink focus:outline-none"
+                    aria-label="Digital file price in rupees"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setPrice(String(Math.max(1, (Number(price) || 0) - 50)))}
+                    className="flex h-full items-center border-l border-line px-2.5 text-muted hover:bg-cream hover:text-ink cursor-pointer"
+                    aria-label="Decrease digital price by 50"
+                  >
+                    <Minus className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPrice(String((Number(price) || 0) + 50))}
+                    className="flex h-full items-center border-l border-line px-2.5 text-muted hover:bg-cream hover:text-ink cursor-pointer"
+                    aria-label="Increase digital price by 50"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <div className="border-t border-line pt-4">
+              <label className="flex cursor-pointer items-center gap-2 text-[14px] font-bold text-ink">
+                <input
+                  type="checkbox"
+                  checked={hasPrintOption}
+                  onChange={(e) => setHasPrintOption(e.target.checked)}
+                  className="h-4 w-4 accent-ink"
+                />
+                2. Physical sheets (Brown Sheet &amp; White Sheet)
+              </label>
+              {hasPrintOption && (
+                <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {[
+                    {
+                      label: 'Brown Sheet price',
+                      value: brownSheetPrice,
+                      setValue: setBrownSheetPrice,
+                      swatch: 'bg-[#c8a878]',
+                    },
+                    {
+                      label: 'White Sheet price',
+                      value: whiteSheetPrice,
+                      setValue: setWhiteSheetPrice,
+                      swatch: 'bg-white',
+                    },
+                  ].map((sheet) => (
+                    <div key={sheet.label} className="space-y-1.5 rounded-[6px] border border-line bg-paper p-3">
+                      <span className="flex items-center gap-2 text-[13px] font-bold text-ink">
+                        <span
+                          aria-hidden="true"
+                          className={`h-3.5 w-3.5 rounded-[3px] border border-ink/25 ${sheet.swatch}`}
+                        />
+                        {sheet.label}
+                      </span>
+                      <div className="flex h-10 items-center overflow-hidden rounded-[6px] border border-input-border bg-paper focus-within:border-ink">
+                        <span className="flex h-full items-center border-r border-line bg-cream px-3 text-[13px] font-semibold text-muted">
+                          ₹
+                        </span>
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          value={sheet.value}
+                          onChange={(e) => sheet.setValue(e.target.value.replace(/\D/g, ''))}
+                          className="h-full w-full bg-transparent px-3 text-[14px] font-semibold text-ink focus:outline-none"
+                          aria-label={`${sheet.label} in rupees`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            sheet.setValue(String(Math.max(10, (Number(sheet.value) || 0) - 10)))
+                          }
+                          className="flex h-full items-center border-l border-line px-2.5 text-muted hover:bg-cream hover:text-ink cursor-pointer"
+                          aria-label={`Decrease ${sheet.label} by 10`}
+                        >
+                          <Minus className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            sheet.setValue(String((Number(sheet.value) || 0) + 10))
+                          }
+                          className="flex h-full items-center border-l border-line px-2.5 text-muted hover:bg-cream hover:text-ink cursor-pointer"
+                          aria-label={`Increase ${sheet.label} by 10`}
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
 
           <div>
             <p className="mb-2 text-[13px] font-bold text-ink">Supported formats</p>
@@ -583,17 +827,135 @@ export default function AdminPatternsPage() {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
           />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Input
-              label="Sizes covered"
-              value={sizesCovered}
-              onChange={(e) => setSizesCovered(e.target.value)}
-            />
-            <Input
-              label="Seam allowance note"
-              value={seamAllowanceNote}
-              onChange={(e) => setSeamAllowanceNote(e.target.value)}
-            />
+          <div className="space-y-3 rounded-[8px] border border-line bg-cream p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-[13px] font-bold text-ink">Sizes covered</p>
+                <p className="text-[12px] text-muted">
+                  {PATTERN_CATEGORY_SIZE_PRESETS[category].groupLabel}
+                </p>
+              </div>
+              <div className="flex items-center gap-3 text-[12px]">
+                {category === 'mens' || category === 'womens' ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setSizesCovered(ADULT_TOP_SIZE_OPTIONS.join(', '))}
+                      className="font-semibold text-gold-text underline underline-offset-2 cursor-pointer"
+                    >
+                      All Adults (32–48)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSizesCovered(TROUSER_SIZE_OPTIONS.join(', '))}
+                      className="font-semibold text-gold-text underline underline-offset-2 cursor-pointer"
+                    >
+                      All Trouser (26–42)
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setSizesCovered(PATTERN_CATEGORY_SIZE_PRESETS[category].summary)}
+                    className="font-semibold text-gold-text underline underline-offset-2 cursor-pointer"
+                  >
+                    Select all
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setSizesCovered('')}
+                  className="font-medium text-muted hover:text-ink cursor-pointer"
+                >
+                  Clear
+                </button>
+              </div>
+            </div>
+
+            {category === 'mens' || category === 'womens' ? (
+              <div className="space-y-3">
+                {[
+                  { label: 'Adults (32–48)', options: ADULT_TOP_SIZE_OPTIONS },
+                  { label: 'Trouser (26–42)', options: TROUSER_SIZE_OPTIONS },
+                ].map((group) => (
+                  <div key={group.label} className="space-y-1.5">
+                    <p className="text-[12px] font-semibold text-muted">{group.label}</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {group.options.map((sz) => {
+                        const currentParts = sizesCovered
+                          .split(',')
+                          .map((s) => s.trim())
+                          .filter(Boolean);
+                        const isIncluded = currentParts.includes(sz);
+                        return (
+                          <button
+                            key={sz}
+                            type="button"
+                            aria-pressed={isIncluded}
+                            onClick={() => {
+                              const next = currentParts.includes(sz)
+                                ? currentParts.filter((x) => x !== sz)
+                                : [...currentParts, sz];
+                              setSizesCovered(next.join(', '));
+                            }}
+                            className={`inline-flex items-center gap-1.5 rounded-[6px] border px-2.5 py-1 text-[12px] font-medium cursor-pointer transition-colors duration-150 ${
+                              isIncluded
+                                ? 'border-ink bg-ink text-paper'
+                                : 'border-line bg-paper text-ink hover:border-ink'
+                            }`}
+                          >
+                            {isIncluded && (
+                              <Check className="h-3 w-3 text-gold" strokeWidth={2.5} />
+                            )}
+                            <span>{sz}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {PATTERN_CATEGORY_SIZE_PRESETS[category].options.map((sz) => {
+                  const currentParts = sizesCovered
+                    .split(',')
+                    .map((s) => s.trim())
+                    .filter(Boolean);
+                  const isIncluded = currentParts.includes(sz);
+                  return (
+                    <button
+                      key={sz}
+                      type="button"
+                      aria-pressed={isIncluded}
+                      onClick={() => {
+                        const next = currentParts.includes(sz)
+                          ? currentParts.filter((x) => x !== sz)
+                          : [...currentParts, sz];
+                        setSizesCovered(next.join(', '));
+                      }}
+                      className={`inline-flex items-center gap-1.5 rounded-[6px] border px-3 py-1.5 text-[13px] font-medium cursor-pointer transition-colors duration-150 ${
+                        isIncluded
+                          ? 'border-ink bg-ink text-paper'
+                          : 'border-line bg-paper text-ink hover:border-ink'
+                      }`}
+                    >
+                      {isIncluded && (
+                        <Check className="h-3.5 w-3.5 text-gold" strokeWidth={2.5} />
+                      )}
+                      <span>{sz}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            <p className="border-t border-line pt-2.5 text-[12px] text-muted">
+              Saved value:{' '}
+              <span className="font-medium text-ink">
+                {sizesCovered.trim() || 'No sizes selected'}
+              </span>
+            </p>
           </div>
           <Textarea
             label="Included items (one per line)"

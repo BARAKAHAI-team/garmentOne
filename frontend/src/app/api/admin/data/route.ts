@@ -22,6 +22,7 @@ import type {
   Post,
   PostCategory,
   ProductCategorySlug,
+  ProductPrintFile,
   SizeChart,
 } from '@/types';
 
@@ -100,7 +101,7 @@ export async function POST(req: Request) {
       if (action === 'uploadPublicAsset') {
         const folder = String(formData.get('folder') ?? 'patterns');
         const slug = String(formData.get('slug') ?? 'item');
-        if (!['patterns', 'products', 'posts'].includes(folder)) {
+        if (!['patterns', 'products', 'posts', 'product-prints'].includes(folder)) {
           return NextResponse.json({ error: 'Invalid upload folder.' }, { status: 400 });
         }
         const safeName = sanitizeFileName(file.name);
@@ -288,6 +289,8 @@ export async function POST(req: Request) {
           price: number;
           hasPrintOption: boolean;
           printPrice?: number;
+          brownSheetPrice?: number;
+          whiteSheetPrice?: number;
           includedItems: string[];
           sizesCovered: string;
           seamAllowanceNote: string;
@@ -307,11 +310,18 @@ export async function POST(req: Request) {
           formats: input.formats,
           is_free: input.isFree,
           price_inr: input.isFree ? 0 : input.price,
-          has_print_option: !input.isFree && input.hasPrintOption,
-          print_price_inr: !input.isFree && input.hasPrintOption ? (input.printPrice ?? null) : null,
+          has_print_option: input.hasPrintOption,
+          print_price_inr: input.hasPrintOption
+            ? (input.brownSheetPrice ?? input.printPrice ?? null)
+            : null,
           included_items: input.includedItems,
           sizes_covered: input.sizesCovered,
-          seam_allowance_note: input.seamAllowanceNote,
+          seam_allowance_note: input.hasPrintOption
+            ? `sheet_prices:${JSON.stringify({
+                brown: input.brownSheetPrice ?? input.printPrice ?? 240,
+                white: input.whiteSheetPrice ?? input.brownSheetPrice ?? input.printPrice ?? 240,
+              })}`
+            : input.seamAllowanceNote,
           license_terms: input.licenseTerms,
           illustration: input.illustration,
           image_url: input.imageUrl,
@@ -339,6 +349,14 @@ export async function POST(req: Request) {
       case 'adminDeletePattern': {
         const id = String(payload.id ?? '');
         const { error } = await supabase.from('patterns').delete().eq('id', id);
+        if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+        return NextResponse.json({ data: true });
+      }
+
+      case 'adminSetPatternFeatured': {
+        const id = String(payload.id ?? '');
+        const featured = Boolean(payload.featured);
+        const { error } = await supabase.from('patterns').update({ featured }).eq('id', id);
         if (error) return NextResponse.json({ error: error.message }, { status: 400 });
         return NextResponse.json({ data: true });
       }
@@ -373,6 +391,7 @@ export async function POST(req: Request) {
           illustration: GarmentIllustrationType;
           imageUrl: string | null;
           sizeChart: SizeChart;
+          printFile?: ProductPrintFile | null;
           featured: boolean;
           isActive: boolean;
           variants: Array<{
@@ -399,7 +418,10 @@ export async function POST(req: Request) {
           illustration: input.illustration,
           image_url: input.imageUrl,
           gallery_urls: input.imageUrl ? [input.imageUrl] : [],
-          size_chart: input.sizeChart,
+          size_chart: {
+            ...input.sizeChart,
+            printFile: input.printFile ?? null,
+          },
           featured: input.featured,
           is_active: input.isActive,
         };

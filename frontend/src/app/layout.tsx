@@ -43,11 +43,11 @@ const cinzel = Cinzel({
 
 export const metadata: Metadata = {
   title: {
-    default: 'Garments One | Pattern Blocks, Costing and Apparel Studio',
-    template: '%s | Garments One',
+    default: 'Garment One Private Limited – R&D | Pattern Blocks, Costing and Apparel Studio',
+    template: '%s | Garment One Private Limited – R&D',
   },
   description:
-    'Ready-to-cut graded garment patterns, woven and knit consumption calculator, custom job orders, studio apparel and trade journal.',
+    'Garment One Private Limited – R&D: ready-to-cut graded garment patterns, woven and knit consumption calculator, custom job orders, studio apparel and trade journal.',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {

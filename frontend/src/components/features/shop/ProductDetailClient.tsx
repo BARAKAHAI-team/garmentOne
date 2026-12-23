@@ -1,7 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Bookmark, Ruler } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Download, Heart, Printer, Ruler, ShoppingBag } from 'lucide-react';
 import { ProductImage } from '@/components/ui/ProductImage';
 import { Button } from '@/components/ui/Button';
 import { Price, StatusText } from '@/components/ui/Price';
@@ -10,8 +11,9 @@ import { Modal } from '@/components/ui/Modal';
 import { useBag } from '@/context/BagProvider';
 import { useWishlist } from '@/context/WishlistProvider';
 import { useRequireAuth } from '@/context/AuthProvider';
+import { useToast } from '@/context/ToastProvider';
 import { SHIPPING_CONFIG } from '@/lib/config';
-import { formatINR } from '@/lib/format';
+import { formatFileSize, formatINR } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import type { Product } from '@/types';
 
@@ -26,9 +28,11 @@ const SWATCH_CLASSES: Record<string, string> = {
 };
 
 export function ProductDetailClient({ product }: { product: Product }) {
+  const router = useRouter();
   const { addItem } = useBag();
   const { isWishlisted, toggleItem } = useWishlist();
   const requireAuth = useRequireAuth();
+  const { showToast } = useToast();
 
   const sizes = useMemo(
     () => Array.from(new Set(product.variants.map((v) => v.size))),
@@ -86,6 +90,66 @@ export function ProductDetailClient({ product }: { product: Product }) {
         illustration: product.illustration,
         image: product.image,
       });
+    });
+  };
+
+  const handleOrderNow = () => {
+    if (!selectedVariant || !isAvailable) return;
+    requireAuth(() => {
+      addItem({
+        id: `physical:${product.id}:${selectedVariant.id}`,
+        itemId: product.id,
+        slug: product.slug,
+        title: product.name,
+        type: 'physical',
+        price: product.price,
+        quantity,
+        variantId: selectedVariant.id,
+        variantLabel: `Size ${selectedVariant.size}, ${selectedVariant.color}`,
+        illustration: product.illustration,
+        image: product.image,
+      });
+      router.push('/checkout');
+    });
+  };
+
+  const printFilePrice = Number(product.printFile?.priceInr ?? 0);
+  const isPaidPrintFile = Boolean(product.printFile && printFilePrice > 0);
+
+  const handleDownloadPrintFile = () => {
+    if (!product.printFile) return;
+    if (isPaidPrintFile) {
+      requireAuth(() => {
+        addItem({
+          id: `digital_product:${product.id}`,
+          itemId: product.id,
+          slug: product.slug,
+          title: `${product.name} — Print File`,
+          type: 'digital',
+          price: printFilePrice,
+          quantity: 1,
+          variantLabel: product.printFile?.fileName ?? 'Digital print file',
+          formats: ['PDF'],
+          illustration: product.illustration,
+          image: product.image,
+        });
+        router.push('/checkout');
+      });
+      return;
+    }
+
+    const printUrl = product.printFile.url;
+    const printName = product.printFile.fileName || `${product.slug}-print`;
+    requireAuth(() => {
+      const a = document.createElement('a');
+      a.href = printUrl;
+      a.download = printName;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast(`Downloading ${printName} to print on your own T-shirt.`);
     });
   };
 
@@ -178,7 +242,10 @@ export function ProductDetailClient({ product }: { product: Product }) {
           <div className="flex flex-wrap gap-2">
             {colors.map(({ color, colorHex }) => {
               const active = selectedColor === color;
-              const swatchClass = SWATCH_CLASSES[colorHex] ?? 'bg-placeholder border-input-border';
+              const isHex = colorHex.startsWith('#');
+              const swatchClass = isHex
+                ? 'border-input-border'
+                : SWATCH_CLASSES[colorHex] ?? 'bg-placeholder border-input-border';
               return (
                 <button
                   key={color}
@@ -194,6 +261,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 >
                   <span
                     aria-hidden="true"
+                    style={isHex ? { backgroundColor: colorHex } : undefined}
                     className={cn('h-3.5 w-3.5 rounded-[2px] border', swatchClass)}
                   />
                   <span>{color}</span>
@@ -247,7 +315,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
           </div>
         </div>
 
-        {/* Quantity + Add to bag */}
+        {/* Quantity + Buy / Order new T-shirt */}
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <QuantityStepper
             value={quantity}
@@ -263,19 +331,60 @@ export function ProductDetailClient({ product }: { product: Product }) {
             onClick={handleAddToBag}
             className="flex-1 sm:flex-none"
           >
+            <ShoppingBag className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
             {isAvailable ? 'Add to bag' : 'Unavailable'}
           </Button>
 
+          {isAvailable && (
+            <Button variant="secondary" onClick={handleOrderNow}>
+              Order now
+            </Button>
+          )}
+
           <Button variant="secondary" onClick={handleWishlist} aria-pressed={wishlisted}>
-            <Bookmark
+            <Heart
               className="h-4 w-4"
-              strokeWidth={1.5}
+              strokeWidth={1.6}
               fill={wishlisted ? 'currentColor' : 'none'}
               aria-hidden="true"
             />
-            {wishlisted ? 'Saved' : 'Save'}
+            {wishlisted ? 'Wishlisted' : 'Wishlist'}
           </Button>
         </div>
+
+        {/* DIY Print File option (download & print on your own T-shirt) */}
+        {product.printFile && (
+          <div className="mt-5 rounded-[8px] border border-line bg-cream p-4">
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+              <div className="min-w-0">
+                <p className="inline-flex items-center gap-2 text-[14px] font-bold text-ink">
+                  <Printer className="h-4 w-4 text-gold-text" strokeWidth={1.7} aria-hidden="true" />
+                  Print on your own T-shirt
+                  <span className="text-[13px] font-semibold text-gold-text">
+                    ({isPaidPrintFile ? formatINR(printFilePrice) : 'Free'})
+                  </span>
+                </p>
+                <p className="mt-1 truncate text-[13px] text-muted">
+                  Artwork file:{' '}
+                  <strong className="font-medium text-ink">{product.printFile.fileName}</strong>
+                  {product.printFile.sizeBytes
+                    ? ` (${formatFileSize(product.printFile.sizeBytes)})`
+                    : ''}
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant={isPaidPrintFile ? 'primary' : 'secondary'}
+                size="sm"
+                onClick={handleDownloadPrintFile}
+                className="shrink-0"
+              >
+                <Download className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
+                {isPaidPrintFile ? `Buy print (${formatINR(printFilePrice)})` : 'Download print'}
+              </Button>
+            </div>
+          </div>
+        )}
 
         {!isAvailable && (
           <p role="status" className="mt-3 text-[13px] font-medium text-error">

@@ -27,14 +27,14 @@ export function LogoMark({
       <span
         className={cn(
           'relative inline-flex shrink-0 items-center transition-transform duration-150 group-hover/logo:scale-[1.02]',
-          isSmall ? 'h-[48px]' : '-my-1.5 h-[56px] sm:h-[78px]'
+          isSmall ? 'h-[32px]' : 'h-[35px] sm:h-[43px]'
         )}
       >
         <Image
-          src="/new-logo.png"
-          alt="Garments One Research & Development"
-          width={2172}
-          height={724}
+          src="/RnD_logo-trimmed.png"
+          alt="Garment One Private Limited – R&D"
+          width={3189}
+          height={598}
           priority
           className="pointer-events-none h-full w-auto select-none object-contain"
         />
@@ -52,7 +52,7 @@ export function Logo({ variant = 'light', className }: LogoProps) {
   return (
     <Link
       href="/"
-      aria-label="Garment One home"
+      aria-label="Garment One Private Limited – R&D home"
       className={cn(
         'group/logo inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold',
         className

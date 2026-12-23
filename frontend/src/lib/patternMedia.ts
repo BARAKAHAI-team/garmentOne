@@ -16,10 +16,10 @@ const SLUG_TO_PATTERN_IMAGE: Record<string, string> = {
 };
 
 const CATEGORY_FALLBACK_IMAGE: Record<PatternCategorySlug, string> = {
+  infants: '/images/pat-kids-romper.jpg',
+  kids: '/images/cat-kids-india.jpg',
   mens: '/images/pat-shirt-block.jpg',
   womens: '/images/pat-kurta-kit.jpg',
-  kids: '/images/pat-kids-romper.jpg',
-  innerwear: '/images/pat-knit-tee.jpg',
 };
 
 export function isRenderableImageUrl(src: string | null | undefined): src is string {
