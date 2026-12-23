@@ -15,6 +15,7 @@ import type {
   PostCategory,
   Product,
   ProductCategorySlug,
+  ProductPrintFile,
   SizeChart,
   User,
 } from '@/types';
@@ -103,7 +104,7 @@ async function callAdminUploadApi<T>(formData: FormData): Promise<T> {
 
 export async function uploadPublicAsset(
   file: File,
-  folder: 'patterns' | 'products' | 'posts',
+  folder: 'patterns' | 'products' | 'posts' | 'product-prints',
   slug: string
 ): Promise<string> {
   const formData = new FormData();
@@ -196,6 +197,8 @@ export interface SavePatternInput {
   price: number;
   hasPrintOption: boolean;
   printPrice?: number;
+  brownSheetPrice?: number;
+  whiteSheetPrice?: number;
   includedItems: string[];
   sizesCovered: string;
   seamAllowanceNote: string;
@@ -216,6 +219,10 @@ export async function adminSavePattern(input: SavePatternInput): Promise<AdminPa
 
 export async function adminDeletePattern(id: string): Promise<void> {
   await callAdminApi<boolean>('adminDeletePattern', { id });
+}
+
+export async function adminSetPatternFeatured(id: string, featured: boolean): Promise<void> {
+  await callAdminApi<boolean>('adminSetPatternFeatured', { id, featured });
 }
 
 // -----------------------------------------------------------------------------
@@ -241,6 +248,7 @@ export interface SaveProductInput {
   illustration: GarmentIllustrationType;
   imageUrl: string | null;
   sizeChart: SizeChart;
+  printFile?: ProductPrintFile | null;
   featured: boolean;
   isActive: boolean;
   variants: Array<{

@@ -196,7 +196,7 @@ export function LandingChatbot() {
     <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end">
       {open && (
         <section
-          aria-label="Garments One assistant chat"
+          aria-label="Garment One assistant chat"
           className="animate-g1-panel-in mb-3 flex max-h-[min(560px,calc(100vh-104px))] w-[392px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-[10px] border border-line bg-paper shadow-[var(--shadow-floating)]"
         >
           {/* Header: Gold monkey on dark ink badge for crisp 12:1 contrast */}
@@ -213,7 +213,7 @@ export function LandingChatbot() {
               </div>
               <div>
                 <h2 className="text-[15px] font-semibold leading-tight text-on-dark">
-                  Garments One Guide
+                  Garment One Guide
                 </h2>
                 <p className="mt-0.5 text-[12px] text-on-dark-muted">
                   Clothing, patterns and fabric help
@@ -315,7 +315,7 @@ export function LandingChatbot() {
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               placeholder="Ask a question..."
-              aria-label="Message Garments One assistant"
+              aria-label="Message Garment One assistant"
               className="h-11 flex-1 rounded-[6px] border border-line bg-paper px-3 text-[14px] text-ink placeholder:text-muted focus:border-ink focus:outline-2 focus-visible:outline-offset-2 focus:outline-gold"
             />
             <button
@@ -341,7 +341,7 @@ export function LandingChatbot() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        aria-label={open ? 'Close chat assistant' : 'Open Garments One assistant'}
+        aria-label={open ? 'Close chat assistant' : 'Open Garment One assistant'}
         className={cn(
           'group inline-flex h-14 items-center gap-2.5 rounded-full border-2 border-gold bg-ink pl-2.5 pr-4 text-on-dark shadow-[var(--shadow-floating)] transition-colors duration-150 hover:bg-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold cursor-pointer',
           open && 'h-12 w-12 justify-center p-0'
@@ -361,7 +361,7 @@ export function LandingChatbot() {
               />
             </span>
             <span className="text-[14px] font-semibold tracking-[-0.01em] text-on-dark">
-              Ask Garments One
+              Ask Garment One
             </span>
           </>
         )}

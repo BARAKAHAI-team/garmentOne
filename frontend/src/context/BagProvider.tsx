@@ -9,7 +9,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { calculateShipping } from '@/lib/config';
+import { calculateShipping, DEFAULT_PHYSICAL_SHEET_PRICE_INR } from '@/lib/config';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
 import type { BagItem, GarmentIllustrationType, PatternCategorySlug, PatternFormat } from '@/types';
 import { useAuth } from './AuthProvider';
@@ -45,11 +45,17 @@ function mapBagRow(row: Record<string, unknown>): BagItem | null {
       itemId: patId,
       slug: String(pat.slug ?? ''),
       category: pat.category_slug as PatternCategorySlug,
-      title: isPrint ? `${title} — Brown Sheet Print` : title,
+      title: isPrint ? `${title} — Physical Sheet` : title,
       type: itemType,
-      price: isPrint ? Number(pat.print_price_inr ?? 0) : Number(pat.price_inr ?? 0),
+      price: isPrint
+        ? Number(
+            pat.print_price_inr && Number(pat.print_price_inr) > 0
+              ? pat.print_price_inr
+              : DEFAULT_PHYSICAL_SHEET_PRICE_INR
+          )
+        : Number(pat.price_inr ?? 0),
       quantity,
-      variantLabel: isPrint ? 'Printed copy on brown sheet' : undefined,
+      variantLabel: isPrint ? 'Printed physical sheet' : undefined,
       formats: !isPrint && Array.isArray(pat.formats) ? (pat.formats as PatternFormat[]) : undefined,
       illustration: (pat.illustration as GarmentIllustrationType) ?? 'shirt',
       image: null,
@@ -168,7 +174,18 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
                   .map((r) => mapBagRow(r as unknown as Record<string, unknown>))
                   .filter((x): x is BagItem => Boolean(x))
               : EMPTY_BAG;
-          setBagState({ userId: activeDbUserId, items: mapped });
+          let extraPrintItems: BagItem[] = [];
+          try {
+            const raw = window.localStorage.getItem(`g1_preview_bag_${activeUserId}`);
+            if (raw) {
+              extraPrintItems = (JSON.parse(raw) as BagItem[]).filter((i) =>
+                i.id.startsWith('digital_product:')
+              );
+            }
+          } catch {
+            extraPrintItems = [];
+          }
+          setBagState({ userId: activeDbUserId, items: [...mapped, ...extraPrintItems] });
         }
       } catch {
         if (!cancelled) {
@@ -227,8 +244,13 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
               )
           : [...currentItems, { ...item, quantity: item.type === 'digital' ? 1 : nextQty }];
 
-        if (!activeDbUserId) {
-          persistLocalPreviewBag(activeUserId, nextItems);
+        if (!activeDbUserId || item.id.startsWith('digital_product:')) {
+          persistLocalPreviewBag(
+            activeUserId,
+            !activeDbUserId
+              ? nextItems
+              : nextItems.filter((x) => x.id.startsWith('digital_product:'))
+          );
         }
         return {
           userId: activeUserId,
@@ -238,7 +260,9 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
 
       showToast(`${item.title} added to bag.`);
 
-      if (!activeDbUserId || !isSupabaseConfigured()) return;
+      if (!activeDbUserId || !isSupabaseConfigured() || item.id.startsWith('digital_product:')) {
+        return;
+      }
 
       const supabase = createClient();
 
@@ -334,8 +358,13 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
     (id: string) => {
       setBagState((prev) => {
         const nextItems = prev.items.filter((item) => item.id !== id);
-        if (activeUserId && !activeDbUserId) {
-          persistLocalPreviewBag(activeUserId, nextItems);
+        if (activeUserId && (!activeDbUserId || id.startsWith('digital_product:'))) {
+          persistLocalPreviewBag(
+            activeUserId,
+            !activeDbUserId
+              ? nextItems
+              : nextItems.filter((x) => x.id.startsWith('digital_product:'))
+          );
         }
         return {
           userId: prev.userId,
@@ -343,7 +372,7 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
         };
       });
 
-      if (!activeDbUserId || !isSupabaseConfigured()) return;
+      if (!activeDbUserId || !isSupabaseConfigured() || id.startsWith('digital_product:')) return;
       const supabase = createClient();
       const [type, firstId, secondId] = id.split(':');
 
@@ -419,7 +448,7 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
 
   const clearBag = useCallback(() => {
     setBagState({ userId: activeUserId, items: EMPTY_BAG });
-    if (activeUserId && !activeDbUserId) {
+    if (activeUserId) {
       persistLocalPreviewBag(activeUserId, EMPTY_BAG);
     }
     if (!activeDbUserId || !isSupabaseConfigured()) return;

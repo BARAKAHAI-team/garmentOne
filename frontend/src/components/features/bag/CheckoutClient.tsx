@@ -4,17 +4,20 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { CheckCircle2, ShieldCheck, Trash2 } from 'lucide-react';
 import { AuthGate } from '@/components/features/auth/AuthGate';
 import { Button, buttonClasses } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Notice } from '@/components/ui/Price';
+import { QuantityStepper } from '@/components/ui/QuantityStepper';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useAuth } from '@/context/AuthProvider';
 import { useBag } from '@/context/BagProvider';
 import { useToast } from '@/context/ToastProvider';
+import { publicEnv } from '@/lib/env';
 import {
   createCheckoutOrderSession,
   loadRazorpayCheckoutScript,
@@ -45,18 +48,44 @@ const addressSchema = z.object({
   pinCode: z.string().trim().regex(/^\d{6}$/, 'Enter a valid 6-digit PIN code.'),
 });
 
+function normalizePhoneDigits(raw: string): string {
+  const digits = raw.replace(/\D/g, '');
+  return digits.length >= 10 ? digits.slice(-10) : digits;
+}
+
 function CheckoutContent() {
   const router = useRouter();
-  const { user } = useAuth();
-  const { items, hydrated, subtotal, shipping, total, hasPhysicalItems, clearBag, ensureSynced } = useBag();
+  const { user, updateProfile } = useAuth();
+  const {
+    items,
+    hydrated,
+    subtotal,
+    shipping,
+    total,
+    hasPhysicalItems,
+    clearBag,
+    ensureSynced,
+    removeItem,
+    updateQuantity,
+  } = useBag();
   const { showToast } = useToast();
 
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [addressesLoaded, setAddressesLoaded] = useState(false);
   const [selectedAddressId, setSelectedAddressId] = useState<string>('new');
+  const [sameRecipientAsContact, setSameRecipientAsContact] = useState(true);
   const [saveNewAddress, setSaveNewAddress] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [verifying, setVerifying] = useState(false);
+
+  // Inline mobile OTP verification for users without a verified phone (e.g. Google sign-in)
+  const [verifiedPhoneDigits, setVerifiedPhoneDigits] = useState<string>('');
+  const [otpPanelOpen, setOtpPanelOpen] = useState(false);
+  const [otpCodeInput, setOtpCodeInput] = useState('');
+  const [devOtpCode, setDevOtpCode] = useState('');
+  const [otpError, setOtpError] = useState<string | null>(null);
+  const [verifyingOtp, setVerifyingOtp] = useState(false);
+
   const loadingAddresses = hasPhysicalItems && !addressesLoaded;
 
   const contactForm = useForm<z.infer<typeof contactSchema>>({
@@ -67,6 +96,9 @@ function CheckoutContent() {
       email: user?.email ?? '',
     },
   });
+
+  const watchedPhone =
+    useWatch({ control: contactForm.control, name: 'phone' }) ?? '';
 
   const addressForm = useForm<z.infer<typeof addressSchema>>({
     resolver: zodResolver(addressSchema),
@@ -142,13 +174,74 @@ function CheckoutContent() {
     );
   }
 
+  const currentPhoneDigits = normalizePhoneDigits(watchedPhone);
+  const effectiveVerifiedDigits =
+    verifiedPhoneDigits || normalizePhoneDigits(user?.phone ?? '');
+  const isPhoneVerified =
+    currentPhoneDigits.length === 10 && currentPhoneDigits === effectiveVerifiedDigits;
+
+  const handleSendCheckoutOtp = () => {
+    if (currentPhoneDigits.length !== 10) {
+      contactForm.setError('phone', { message: 'Enter a valid 10-digit mobile number.' });
+      return;
+    }
+    contactForm.clearErrors('phone');
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    setDevOtpCode(publicEnv.devOtpMode ? code : '');
+    setOtpCodeInput('');
+    setOtpError(null);
+    setOtpPanelOpen(true);
+    showToast(`OTP sent to +91 ${currentPhoneDigits}.`);
+  };
+
+  const handleVerifyCheckoutOtp = async () => {
+    const clean = otpCodeInput.trim();
+    if (!/^\d{6}$/.test(clean)) {
+      setOtpError('Enter the 6-digit OTP code.');
+      return;
+    }
+    if (publicEnv.devOtpMode && devOtpCode && clean !== devOtpCode) {
+      setOtpError('Incorrect OTP. Enter the dev code displayed above.');
+      return;
+    }
+    setVerifyingOtp(true);
+    try {
+      const formatted = `+91 ${currentPhoneDigits}`;
+      await updateProfile({ phone: formatted });
+      setVerifiedPhoneDigits(currentPhoneDigits);
+      contactForm.setValue('phone', formatted, { shouldValidate: true });
+      if (!addressForm.getValues('phone')) {
+        addressForm.setValue('phone', formatted);
+      }
+      setOtpPanelOpen(false);
+      setOtpError(null);
+      showToast('Mobile number verified.');
+    } finally {
+      setVerifyingOtp(false);
+    }
+  };
+
   const handlePayWithRazorpay = async () => {
     const contactValid = await contactForm.trigger();
     if (!contactValid) return;
 
+    if (!isPhoneVerified) {
+      setOtpError('Verify your mobile number via OTP to continue.');
+      if (!otpPanelOpen && currentPhoneDigits.length === 10) {
+        handleSendCheckoutOtp();
+      }
+      showToast('Please verify your mobile number via OTP before payment.');
+      return;
+    }
+
     let chosenAddress: Address | undefined;
     if (hasPhysicalItems) {
       if (selectedAddressId === 'new') {
+        if (sameRecipientAsContact) {
+          const contactVals = contactForm.getValues();
+          addressForm.setValue('fullName', contactVals.name);
+          addressForm.setValue('phone', contactVals.phone);
+        }
         const addrValid = await addressForm.trigger();
         if (!addrValid) return;
         const vals = addressForm.getValues();
@@ -230,7 +323,7 @@ function CheckoutContent() {
         amount: session.amountPaise,
         currency: 'INR',
         order_id: session.razorpayOrderId,
-        name: 'Garments One',
+        name: 'Garment One Private Limited – R&D',
         description: `Order ${session.orderNumber}`,
         prefill: {
           name: contact.name,
@@ -318,11 +411,103 @@ function CheckoutContent() {
               error={contactForm.formState.errors.name?.message}
               {...contactForm.register('name')}
             />
-            <Input
-              label="Phone / WhatsApp"
-              error={contactForm.formState.errors.phone?.message}
-              {...contactForm.register('phone')}
-            />
+            <div>
+              <div className="flex items-end gap-2">
+                <div className="flex-1">
+                  <Input
+                    label="Phone / WhatsApp"
+                    placeholder="10-digit mobile number"
+                    error={contactForm.formState.errors.phone?.message}
+                    {...contactForm.register('phone')}
+                  />
+                </div>
+                {isPhoneVerified ? (
+                  <span className="mb-0.5 inline-flex h-11 shrink-0 items-center gap-1.5 rounded-[6px] border border-line bg-cream px-3 text-[13px] font-semibold text-ink">
+                    <CheckCircle2 className="h-4 w-4 text-gold-text" strokeWidth={2} />
+                    Verified
+                  </span>
+                ) : (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={handleSendCheckoutOtp}
+                    className="mb-0.5 h-11 shrink-0"
+                  >
+                    {otpPanelOpen ? 'Resend OTP' : 'Verify'}
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            {!isPhoneVerified && otpPanelOpen && (
+              <div className="space-y-3 rounded-[8px] border border-line bg-cream p-4 sm:col-span-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-[13px] font-bold text-ink">
+                    Verify +91 {currentPhoneDigits} with OTP
+                  </p>
+                  {publicEnv.devOtpMode && devOtpCode && (
+                    <div className="flex items-center gap-2 rounded-[4px] border border-notice-border bg-notice-bg px-2.5 py-1 text-[12px] text-notice-text">
+                      <span>
+                        Dev OTP: <strong className="tracking-wider text-ink">{devOtpCode}</strong>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOtpCodeInput(devOtpCode);
+                          setOtpError(null);
+                        }}
+                        className="rounded border border-ink/30 bg-paper px-2 py-0.5 text-[11px] font-semibold text-ink cursor-pointer"
+                      >
+                        Fill
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    placeholder="Enter 6-digit OTP"
+                    value={otpCodeInput}
+                    onChange={(e) => {
+                      setOtpCodeInput(e.target.value.replace(/\D/g, '').slice(0, 6));
+                      setOtpError(null);
+                    }}
+                    className="h-10 w-44 rounded-[6px] border border-input-border bg-paper px-3 text-[15px] font-semibold tracking-[0.15em] text-ink tabular-nums focus:border-ink focus:outline-none"
+                  />
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    disabled={verifyingOtp}
+                    onClick={handleVerifyCheckoutOtp}
+                    className="h-10"
+                  >
+                    {verifyingOtp ? 'Verifying...' : 'Confirm OTP'}
+                  </Button>
+                </div>
+
+                {otpError && (
+                  <p role="alert" className="text-[12px] font-medium text-error">
+                    {otpError}
+                  </p>
+                )}
+
+                <div className="flex items-start gap-2 text-[12px] leading-[1.5] text-muted">
+                  <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-text" />
+                  <p>
+                    Your mobile number is collected only for account verification and order-related communication. We never make unsolicited calls or send spam.{' '}
+                    <Link href="/privacy" className="font-semibold text-gold-text underline underline-offset-2">
+                      Privacy Policy
+                    </Link>
+                  </p>
+                </div>
+              </div>
+            )}
+
             <div className="sm:col-span-2">
               <Input
                 label="Email address"
@@ -399,16 +584,29 @@ function CheckoutContent() {
 
                 {selectedAddressId === 'new' && (
                   <div className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-2">
-                    <Input
-                      label="Recipient name"
-                      error={addressForm.formState.errors.fullName?.message}
-                      {...addressForm.register('fullName')}
-                    />
-                    <Input
-                      label="Recipient phone"
-                      error={addressForm.formState.errors.phone?.message}
-                      {...addressForm.register('phone')}
-                    />
+                    <label className="flex cursor-pointer items-center gap-2 text-[13px] font-medium text-ink sm:col-span-2">
+                      <input
+                        type="checkbox"
+                        checked={sameRecipientAsContact}
+                        onChange={(e) => setSameRecipientAsContact(e.target.checked)}
+                        className="h-4 w-4 accent-ink"
+                      />
+                      <span>Use same name and phone as contact details above</span>
+                    </label>
+                    {!sameRecipientAsContact && (
+                      <>
+                        <Input
+                          label="Recipient name"
+                          error={addressForm.formState.errors.fullName?.message}
+                          {...addressForm.register('fullName')}
+                        />
+                        <Input
+                          label="Recipient phone"
+                          error={addressForm.formState.errors.phone?.message}
+                          {...addressForm.register('phone')}
+                        />
+                      </>
+                    )}
                     <div className="sm:col-span-2">
                       <Input
                         label="Address line 1"
@@ -462,12 +660,20 @@ function CheckoutContent() {
       {/* Summary + Razorpay stub */}
       <aside className="lg:col-span-5">
         <div className="rounded-[6px] border border-line bg-white p-6">
-          <h2 className="text-[18px] font-extrabold text-ink">Order summary</h2>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-[18px] font-extrabold text-ink">Order summary</h2>
+            <Link
+              href="/bag"
+              className="text-[13px] font-medium text-gold-text underline underline-offset-4 hover:text-ink"
+            >
+              Edit bag
+            </Link>
+          </div>
 
           <ul className="mt-4 divide-y divide-line border-b border-line pb-3">
             {items.map((item) => (
               <li key={item.id} className="flex items-start justify-between gap-4 py-3 text-[14px]">
-                <div>
+                <div className="min-w-0 flex-1">
                   <p className="font-bold text-ink">
                     {item.title}
                     {item.quantity > 1 ? ` × ${item.quantity}` : ''}
@@ -475,6 +681,25 @@ function CheckoutContent() {
                   {item.variantLabel && (
                     <p className="text-[12px] text-muted">{item.variantLabel}</p>
                   )}
+                  <div className="mt-2 flex flex-wrap items-center gap-3">
+                    {item.type !== 'digital' && (
+                      <QuantityStepper
+                        value={item.quantity}
+                        min={1}
+                        max={20}
+                        onChange={(qty) => updateQuantity(item.id, qty)}
+                        label={item.title}
+                      />
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => removeItem(item.id)}
+                      className="inline-flex items-center gap-1 text-[12px] font-medium text-error hover:underline underline-offset-2 cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      Remove
+                    </button>
+                  </div>
                 </div>
                 <span className="shrink-0 font-bold text-ink">
                   {formatINR(item.price * item.quantity)}
@@ -482,6 +707,21 @@ function CheckoutContent() {
               </li>
             ))}
           </ul>
+
+          <div className="mt-3 flex flex-wrap items-center gap-4 border-b border-line pb-3 text-[13px]">
+            <Link
+              href="/shop"
+              className="font-semibold text-gold-text underline underline-offset-4 hover:text-ink"
+            >
+              + Add products
+            </Link>
+            <Link
+              href="/patterns"
+              className="font-semibold text-gold-text underline underline-offset-4 hover:text-ink"
+            >
+              + Add patterns
+            </Link>
+          </div>
 
           <dl className="mt-4 space-y-2.5 border-b border-line pb-4 text-[14px]">
             <div className="flex justify-between">

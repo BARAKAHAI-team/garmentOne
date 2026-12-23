@@ -16,16 +16,12 @@ import type {
   PostCategory,
   Product,
   ProductCategorySlug,
+  ProductPrintFile,
   ProductVariant,
   SizeChart,
 } from '@/types';
 
-const CATEGORY_LABELS: Record<PatternCategorySlug, string> = {
-  mens: "Men's wear",
-  womens: "Women's wear",
-  kids: 'Kids and babywear',
-  innerwear: 'Innerwear and activewear',
-};
+import { PATTERN_CATEGORY_LABELS } from '@/lib/config';
 
 export function mapCategoryRow(row: Record<string, unknown>): PatternCategory {
   return {
@@ -45,22 +41,43 @@ export function mapPatternRow(row: Record<string, unknown>): Pattern {
         (u) => !u || !u.startsWith('/images/cat-')
       )
     : [];
+  const rawSeam = String(row.seam_allowance_note ?? '');
+  let parsedBrown: number | undefined;
+  let parsedWhite: number | undefined;
+  if (rawSeam.startsWith('sheet_prices:')) {
+    try {
+      const parsed = JSON.parse(rawSeam.slice('sheet_prices:'.length)) as {
+        brown?: number;
+        white?: number;
+      };
+      if (typeof parsed.brown === 'number' && parsed.brown > 0) parsedBrown = parsed.brown;
+      if (typeof parsed.white === 'number' && parsed.white > 0) parsedWhite = parsed.white;
+    } catch {
+      // Ignore malformed sheet price metadata
+    }
+  }
+  const basePrintPrice = row.print_price_inr != null ? Number(row.print_price_inr) : undefined;
+  const brownSheetPrice = parsedBrown ?? basePrintPrice;
+  const whiteSheetPrice = parsedWhite ?? brownSheetPrice;
+
   return {
     id: String(row.id),
     slug: String(row.slug),
     title: String(row.title),
     category,
-    categoryLabel: CATEGORY_LABELS[category] ?? category,
+    categoryLabel: PATTERN_CATEGORY_LABELS[category] ?? category,
     shortDescription: String(row.short_description ?? ''),
     description: String(row.description ?? ''),
     formats: Array.isArray(row.formats) ? (row.formats as PatternFormat[]) : ['PDF'],
     isFree: Boolean(row.is_free),
     price: Number(row.price_inr ?? 0),
     hasPrintOption: Boolean(row.has_print_option),
-    printPrice: row.print_price_inr != null ? Number(row.print_price_inr) : undefined,
+    printPrice: brownSheetPrice,
+    brownSheetPrice,
+    whiteSheetPrice,
     includedItems: Array.isArray(row.included_items) ? (row.included_items as string[]) : [],
     sizesCovered: String(row.sizes_covered ?? ''),
-    seamAllowanceNote: String(row.seam_allowance_note ?? ''),
+    seamAllowanceNote: rawSeam.startsWith('sheet_prices:') ? '' : rawSeam,
     licenseTerms: String(row.license_terms ?? ''),
     illustration: (row.illustration as GarmentIllustrationType) ?? 'shirt',
     image: imageUrl,
@@ -106,6 +123,8 @@ export function mapProductRow(
     ? (row.product_variants as Record<string, unknown>[])
     : variantRows;
 
+  const rawChart = row.size_chart as (SizeChart & { printFile?: ProductPrintFile | null }) | null;
+
   return {
     id: String(row.id),
     slug: String(row.slug),
@@ -122,11 +141,18 @@ export function mapProductRow(
     image: imageUrl,
     gallery: galleryRaw.length > 0 ? galleryRaw : [imageUrl],
     variants: rawVariants.map(mapVariantRow),
-    sizeChart: (row.size_chart as SizeChart) ?? {
-      unit: 'inches',
-      note: '',
-      rows: [],
-    },
+    sizeChart: rawChart
+      ? {
+          unit: rawChart.unit ?? 'inches',
+          note: rawChart.note ?? '',
+          rows: Array.isArray(rawChart.rows) ? rawChart.rows : [],
+        }
+      : {
+          unit: 'inches',
+          note: '',
+          rows: [],
+        },
+    printFile: rawChart?.printFile ?? null,
     featured: Boolean(row.featured),
   };
 }

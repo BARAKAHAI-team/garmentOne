@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { PatternCard } from '@/components/features/pattern/PatternCard';
 import { Reveal } from '@/components/ui/Reveal';
 import { SectionHeading } from '@/components/ui/SectionHeading';
+import { PATTERN_CATEGORY_SIZE_PRESETS } from '@/lib/config';
 import { getPatternCategories, getPatterns } from '@/lib/data';
 import { formatSizeRange } from '@/lib/format';
 import { cn } from '@/lib/cn';
@@ -15,21 +16,21 @@ const PATTERN_CATEGORY_MEDIA: Record<
   PatternCategorySlug,
   { src: string; alt: string }
 > = {
-  mens: {
-    src: '/images/cat-mens-india.jpg',
-    alt: "Saffron kurta cotton and white Oxford fabric with kraft shirt and kurta pattern pieces on a tailor table",
-  },
-  womens: {
-    src: '/images/cat-womens-india.jpg',
-    alt: "Marigold and peacock-teal woven Indian cotton fabrics beside pinned women's kurta pattern pieces",
+  infants: {
+    src: '/images/pat-kids-romper.jpg',
+    alt: 'Infant wrap romper pattern blocks and soft organic cotton fabric',
   },
   kids: {
     src: '/images/cat-kids-india.jpg',
-    alt: 'Mango-yellow, sky-blue and handloom-check kids cotton cloth beside child-sized paper pattern pieces',
+    alt: 'Kids cotton apparel stacks and graded children pattern pieces from 2–3 years to 14–16 years',
   },
-  innerwear: {
-    src: '/images/cat-activewear-india.jpg',
-    alt: 'Maroon, navy and ivory combed cotton jersey stacks with rib collar trims and t-shirt pattern sheets',
+  mens: {
+    src: '/images/cat-mens-india.jpg',
+    alt: 'Men’s shirt and kurta cotton fabrics with graded pattern blocks from XXS to 4XL',
+  },
+  womens: {
+    src: '/images/cat-womens-india.jpg',
+    alt: 'Women’s kurta and dress fabrics with graded pattern blocks from XXS to 4XL',
   },
 };
 
@@ -61,7 +62,9 @@ export function HomePatternCategories({
     const map = new Map<PatternCategorySlug, { count: number; sizeSummary: string }>();
     for (const cat of categories) {
       const matches = patterns.filter((p) => p.category === cat.slug);
-      const firstRange = matches[0] ? formatSizeRange(matches[0].sizesCovered) : '';
+      const firstRange = matches[0]
+        ? formatSizeRange(matches[0].sizesCovered)
+        : formatSizeRange(PATTERN_CATEGORY_SIZE_PRESETS[cat.slug]?.summary ?? '');
       map.set(cat.slug, { count: matches.length, sizeSummary: firstRange });
     }
     return map;
@@ -72,7 +75,7 @@ export function HomePatternCategories({
       <Reveal>
         <SectionHeading
           title="Pattern categories"
-          description="Graded kurta, shirt, kids and knitwear patterns sized for Indian boutiques and workshops."
+          description="Graded patterns across Infants, Kids wear, Men and Women sizing."
           actionLabel="All patterns"
           actionHref="/patterns"
         />

@@ -1,12 +1,13 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { CheckCircle2, X } from 'lucide-react';
+import { CheckCircle2, ShieldCheck, X } from 'lucide-react';
 import { Input } from '@/components/ui/Input';
 import { LogoMark } from '@/components/layout/Logo';
 import { useAuth } from '@/context/AuthProvider';
@@ -84,8 +85,16 @@ function generateDevOtp(): string {
 
 function LoginModalContent() {
   const router = useRouter();
-  const { completeLogin } = useAuth();
+  const pathname = usePathname() ?? '/';
+  const { completeLogin, closeLogin } = useAuth();
   const { showToast } = useToast();
+
+  const isEcommerceSection =
+    pathname.startsWith('/shop') ||
+    pathname.startsWith('/bag') ||
+    pathname.startsWith('/checkout');
+
+  const [showMobileOtp, setShowMobileOtp] = useState(isEcommerceSection);
 
   const [step, setStep] = useState<'phone' | 'otp' | 'profile'>('phone');
   const [phoneDigits, setPhoneDigits] = useState('');
@@ -311,52 +320,88 @@ function LoginModalContent() {
             </p>
           )}
 
-          <div className="flex items-center gap-3">
-            <span className="h-px flex-1 bg-line" />
-            <span className="text-[13px] text-muted">or</span>
-            <span className="h-px flex-1 bg-line" />
-          </div>
-
-          <form onSubmit={phoneForm.handleSubmit(onSubmitPhone)} noValidate className="space-y-4">
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="login-mobile-input" className="text-[14px] font-medium text-ink">
-                Mobile number
-              </label>
-              <div
-                className={cn(
-                  'flex h-12 w-full items-center overflow-hidden rounded-[6px] border bg-paper transition-colors duration-150 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold',
-                  phoneError ? 'border-error' : 'border-line focus-within:border-ink'
-                )}
+          {!isEcommerceSection && !showMobileOtp ? (
+            <div className="space-y-3 text-center">
+              <p className="text-[13px] leading-[1.55] text-muted">
+                Sign in with your Gmail account for patterns, fabric calculator, custom jobs, and journal. No OTP verification required.
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowMobileOtp(true)}
+                className="text-[13px] font-medium text-gold-text underline underline-offset-4 hover:text-ink cursor-pointer"
               >
-                <span className="flex h-full items-center border-r border-line bg-cream px-3.5 text-[14px] font-medium text-ink tabular-nums select-none">
-                  +91
-                </span>
-                <input
-                  id="login-mobile-input"
-                  type="tel"
-                  inputMode="numeric"
-                  maxLength={10}
-                  placeholder="10-digit number"
-                  aria-invalid={Boolean(phoneError)}
-                  className="h-full w-full bg-transparent px-3.5 text-[16px] text-ink tabular-nums placeholder:text-muted focus:outline-none"
-                  {...phoneForm.register('phone')}
-                />
-              </div>
-              {phoneError && (
-                <p role="alert" className="text-[13px] font-medium text-error">
-                  {phoneError}
-                </p>
-              )}
+                Use mobile OTP instead (for store orders)
+              </button>
             </div>
+          ) : (
+            <>
+              <div className="flex items-center gap-3">
+                <span className="h-px flex-1 bg-line" />
+                <span className="text-[13px] text-muted">or</span>
+                <span className="h-px flex-1 bg-line" />
+              </div>
 
-            <button
-              type="submit"
-              disabled={pendingSubmit}
-              className="flex h-12 w-full items-center justify-center rounded-[10px] bg-gold px-5 text-[15px] font-semibold text-ink transition-colors duration-150 hover:bg-gold-hover disabled:opacity-50 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-            >
-              {pendingSubmit ? 'Sending...' : 'Send OTP'}
-            </button>
-          </form>
+              <form onSubmit={phoneForm.handleSubmit(onSubmitPhone)} noValidate className="space-y-4">
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="login-mobile-input" className="text-[14px] font-medium text-ink">
+                    Mobile number
+                  </label>
+                  <div
+                    className={cn(
+                      'flex h-12 w-full items-center overflow-hidden rounded-[6px] border bg-paper transition-colors duration-150 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold',
+                      phoneError ? 'border-error' : 'border-line focus-within:border-ink'
+                    )}
+                  >
+                    <span className="flex h-full items-center border-r border-line bg-cream px-3.5 text-[14px] font-medium text-ink tabular-nums select-none">
+                      +91
+                    </span>
+                    <input
+                      id="login-mobile-input"
+                      type="tel"
+                      inputMode="numeric"
+                      maxLength={10}
+                      placeholder="10-digit number"
+                      aria-invalid={Boolean(phoneError)}
+                      className="h-full w-full bg-transparent px-3.5 text-[16px] text-ink tabular-nums placeholder:text-muted focus:outline-none"
+                      {...phoneForm.register('phone')}
+                    />
+                  </div>
+                  {phoneError && (
+                    <p role="alert" className="text-[13px] font-medium text-error">
+                      {phoneError}
+                    </p>
+                  )}
+
+                  <div className="mt-1.5 flex items-start gap-2.5 rounded-[6px] border border-line bg-cream px-3 py-2.5 text-[12px] leading-[1.55] text-muted">
+                    <ShieldCheck
+                      className="mt-0.5 h-4 w-4 shrink-0 text-gold-text"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                    <p>
+                      Your mobile number is collected only for account verification and order-related communication. We will not use your number for unnecessary calls, promotional messages, or spam. Your personal information remains confidential and is protected in accordance with our{' '}
+                      <Link
+                        href="/privacy"
+                        onClick={() => closeLogin()}
+                        className="font-semibold text-gold-text underline underline-offset-2 hover:text-ink"
+                      >
+                        Privacy Policy
+                      </Link>
+                      .
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={pendingSubmit}
+                  className="flex h-12 w-full items-center justify-center rounded-[10px] bg-gold px-5 text-[15px] font-semibold text-ink transition-colors duration-150 hover:bg-gold-hover disabled:opacity-50 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                >
+                  {pendingSubmit ? 'Sending...' : 'Send OTP'}
+                </button>
+              </form>
+            </>
+          )}
         </div>
       )}
 

@@ -25,7 +25,7 @@ export const calculatorEnv = {
         ? ('memory' as const)
         : ('auto' as const),
   COMPANY_NAME:
-    process.env.COMPANY_NAME ?? 'Garments One Research & Development Pvt. Ltd.',
+    process.env.COMPANY_NAME ?? 'Garment One Private Limited – R&D',
 };
 
 export const env = calculatorEnv;

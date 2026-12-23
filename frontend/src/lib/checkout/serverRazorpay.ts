@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { calculateShipping } from '@/lib/config';
+import { calculateShipping, DEFAULT_PHYSICAL_SHEET_PRICE_INR } from '@/lib/config';
 
 const RZP_API_BASE = 'https://api.razorpay.com/v1';
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -97,10 +97,42 @@ export function getOptionalSupabasePublic(): SupabaseClient | null {
 }
 
 export interface PreviewCheckoutLineInput {
+  id?: string;
   itemId: string;
   type: 'digital' | 'physical' | 'print_addon';
   quantity: number;
   price?: number;
+}
+
+export function resolvePatternSheetPrice(
+  pat: {
+    print_price_inr?: number | null;
+    seam_allowance_note?: string | null;
+  },
+  sheetType?: 'brown' | 'white'
+): number {
+  const base =
+    pat.print_price_inr && Number(pat.print_price_inr) > 0
+      ? Number(pat.print_price_inr)
+      : DEFAULT_PHYSICAL_SHEET_PRICE_INR;
+  const note = String(pat.seam_allowance_note ?? '');
+  if (note.startsWith('sheet_prices:')) {
+    try {
+      const parsed = JSON.parse(note.slice('sheet_prices:'.length)) as {
+        brown?: number;
+        white?: number;
+      };
+      if (sheetType === 'white' && typeof parsed.white === 'number' && parsed.white > 0) {
+        return parsed.white;
+      }
+      if (sheetType === 'brown' && typeof parsed.brown === 'number' && parsed.brown > 0) {
+        return parsed.brown;
+      }
+    } catch {
+      // Ignore malformed metadata
+    }
+  }
+  return base;
 }
 
 export async function resolveAuthoritativePreviewTotals(
@@ -115,16 +147,31 @@ export async function resolveAuthoritativePreviewTotals(
     let unitPrice = Math.max(0, Math.round(Number(line.price ?? 0)));
 
     if (sb && UUID_REGEX.test(line.itemId)) {
-      if (line.type === 'digital' || line.type === 'print_addon') {
+      if (line.id?.startsWith('digital_product:')) {
+        const { data: prod } = await sb
+          .from('products')
+          .select('size_chart')
+          .eq('id', line.itemId)
+          .maybeSingle();
+        const chart = prod?.size_chart as { printFile?: { priceInr?: number } | null } | null;
+        if (chart?.printFile) {
+          unitPrice = Math.max(0, Number(chart.printFile.priceInr ?? unitPrice));
+        }
+      } else if (line.type === 'digital' || line.type === 'print_addon') {
         const { data: pat } = await sb
           .from('patterns')
-          .select('price_inr, print_price_inr, is_free')
+          .select('price_inr, print_price_inr, seam_allowance_note, is_free')
           .eq('id', line.itemId)
           .maybeSingle();
         if (pat) {
+          const sheetType = line.id?.endsWith(':white')
+            ? 'white'
+            : line.id?.endsWith(':brown')
+              ? 'brown'
+              : undefined;
           unitPrice =
             line.type === 'print_addon'
-              ? Number(pat.print_price_inr ?? unitPrice)
+              ? resolvePatternSheetPrice(pat, sheetType)
               : pat.is_free
                 ? 0
                 : Number(pat.price_inr ?? unitPrice);

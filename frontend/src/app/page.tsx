@@ -25,9 +25,9 @@ import {
 } from '@/lib/supabase/serverCatalog';
 
 export const metadata: Metadata = {
-  title: 'Garment One | Indian Wear, Stitched Patterns and Cloth Costing',
+  title: 'Garment One Private Limited – R&D | Indian Wear, Stitched Patterns and Cloth Costing',
   description:
-    'Shop cotton kurtas and shirts, download graded garment patterns for Indian sizing, and calculate 44-inch & 58-inch cloth needs in rupees.',
+    'Shop cotton kurtas and shirts, download graded garment patterns for Indian sizing, and calculate 44-inch & 58-inch cloth needs in rupees with Garment One Private Limited – R&D.',
 };
 
 const JOB_STEPS = [

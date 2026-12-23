@@ -7,6 +7,7 @@ import {
   getOptionalSupabaseAdmin,
   getRazorpayServerCredentials,
   resolveAuthoritativePreviewTotals,
+  resolvePatternSheetPrice,
   type PreviewCheckoutLineInput,
 } from '@/lib/checkout/serverRazorpay';
 
@@ -54,7 +55,7 @@ export async function POST(request: Request) {
         const { data: bagRows, error: bagErr } = await adminDb
           .from('bag_items')
           .select(
-            'id, item_type, quantity, pattern_id, product_id, variant_id, patterns(id, slug, title, formats, price_inr, has_print_option, print_price_inr, status), products(id, slug, name, price_inr, is_active), product_variants(id, size, color, stock)'
+            'id, item_type, quantity, pattern_id, product_id, variant_id, patterns(id, slug, title, formats, price_inr, has_print_option, print_price_inr, seam_allowance_note, status), products(id, slug, name, price_inr, is_active), product_variants(id, size, color, stock)'
           )
           .eq('user_id', userId)
           .order('created_at', { ascending: true });
@@ -62,7 +63,11 @@ export async function POST(request: Request) {
         if (bagErr) {
           throw new CheckoutHttpError(500, 'Could not load your shopping bag.');
         }
-        if (!bagRows || bagRows.length === 0) {
+
+        const digitalProductLines = (body.items ?? []).filter((l) =>
+          l.id?.startsWith('digital_product:')
+        );
+        if ((!bagRows || bagRows.length === 0) && digitalProductLines.length === 0) {
           throw new CheckoutHttpError(400, 'Your bag is empty.');
         }
 
@@ -92,23 +97,38 @@ export async function POST(request: Request) {
               price_inr: number;
               has_print_option?: boolean;
               print_price_inr?: number | null;
+              seam_allowance_note?: string | null;
               status?: string;
             } | null;
             if (!pat || pat.status !== 'approved') {
               throw new CheckoutHttpError(409, 'One of the pattern items is unavailable.');
             }
             const isPrint = itemType === 'print_addon';
+            const clientLine = (body.items ?? []).find(
+              (l) => l.type === 'print_addon' && l.itemId === pat.id
+            );
+            const sheetType = clientLine?.id?.endsWith(':white')
+              ? 'white'
+              : clientLine?.id?.endsWith(':brown')
+                ? 'brown'
+                : undefined;
             const unitPrice = isPrint
-              ? Number(pat.print_price_inr ?? 0)
+              ? resolvePatternSheetPrice(pat, sheetType)
               : Number(pat.price_inr ?? 0);
+            const sheetLabel =
+              sheetType === 'white'
+                ? 'White Sheet'
+                : sheetType === 'brown'
+                  ? 'Brown Sheet'
+                  : 'Physical Sheet';
             verifiedItems.push({
               item_type: itemType,
               pattern_id: pat.id,
               product_id: null,
               variant_id: null,
-              title: isPrint ? `${pat.title} — Brown Sheet Print` : pat.title,
+              title: isPrint ? `${pat.title} — ${sheetLabel}` : pat.title,
               slug: pat.slug,
-              variant_label: isPrint ? 'Printed copy on brown sheet' : null,
+              variant_label: isPrint ? `Printed copy on ${sheetLabel.toLowerCase()}` : null,
               formats: !isPrint && Array.isArray(pat.formats) ? pat.formats : null,
               unit_price_inr: unitPrice,
               quantity: itemType === 'digital' ? 1 : qty,
@@ -153,6 +173,32 @@ export async function POST(request: Request) {
               quantity: qty,
             });
           }
+        }
+
+        for (const dLine of digitalProductLines) {
+          const { data: prod } = await adminDb
+            .from('products')
+            .select('id, slug, name, size_chart, is_active')
+            .eq('id', dLine.itemId)
+            .maybeSingle();
+          const chart = prod?.size_chart as {
+            printFile?: { fileName?: string; priceInr?: number } | null;
+          } | null;
+          if (!prod || !prod.is_active || !chart?.printFile) {
+            throw new CheckoutHttpError(409, 'One of the print files is unavailable.');
+          }
+          verifiedItems.push({
+            item_type: 'digital',
+            pattern_id: null,
+            product_id: prod.id,
+            variant_id: null,
+            title: `${prod.name} — Print File`,
+            slug: prod.slug,
+            variant_label: chart.printFile.fileName ?? 'Digital print file',
+            formats: ['PDF'],
+            unit_price_inr: Math.max(0, Number(chart.printFile.priceInr ?? 0)),
+            quantity: 1,
+          });
         }
 
         const subtotalInr = verifiedItems.reduce(

@@ -3,13 +3,19 @@
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { SlidersHorizontal } from 'lucide-react';
+import { ChevronDown, SlidersHorizontal } from 'lucide-react';
 import { PatternCard } from './PatternCard';
 import { Button } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Select';
 import { Drawer } from '@/components/ui/Drawer';
 import { CardGridSkeleton } from '@/components/ui/Skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/StateViews';
+import {
+  ADULT_TOP_SIZE_OPTIONS,
+  PATTERN_CATEGORY_SIZE_PRESETS,
+  TROUSER_SIZE_OPTIONS,
+  patternMatchesSizeFilter,
+} from '@/lib/config';
 import { getPatterns } from '@/lib/data';
 import { cn } from '@/lib/cn';
 import type {
@@ -51,6 +57,7 @@ export function PatternCatalogClient({
   const searchParams = useSearchParams();
 
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [openSizeGroup, setOpenSizeGroup] = useState<string | null>(null);
   const [patterns, setPatterns] = useState<Pattern[]>(initialPatterns);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -59,15 +66,22 @@ export function PatternCatalogClient({
   const activeCategory = (fixedCategory ??
     (searchParams.get('category') as PatternCategorySlug | null) ??
     'all') as PatternCategorySlug | 'all';
+  const activeSize = searchParams.get('size') ?? 'all';
   const activeType = (searchParams.get('type') ?? 'all') as 'all' | 'free' | 'paid';
   const activeFormat = (searchParams.get('format') ?? 'all') as PatternFormat | 'all';
   const activeSort = (searchParams.get('sort') ?? 'featured') as PatternFilters['sort'];
 
   const hasFilterQuery =
     (!fixedCategory && activeCategory !== 'all') ||
+    activeSize !== 'all' ||
     activeType !== 'all' ||
     activeFormat !== 'all' ||
     activeSort !== 'featured';
+
+  const visiblePatterns = useMemo(() => {
+    if (activeSize === 'all') return patterns;
+    return patterns.filter((p) => patternMatchesSizeFilter(p.sizesCovered, activeSize));
+  }, [patterns, activeSize]);
 
   const updateParams = useCallback(
     (patch: Record<string, string | null>) => {
@@ -118,38 +132,118 @@ export function PatternCatalogClient({
     };
   }, [activeCategory, activeType, activeFormat, activeSort, retryToken]);
 
+  const allSizeGroups = useMemo(
+    () => [
+      { id: 'infants', label: 'Infants', options: PATTERN_CATEGORY_SIZE_PRESETS.infants.options },
+      { id: 'kids', label: 'Kids wear', options: PATTERN_CATEGORY_SIZE_PRESETS.kids.options },
+      { id: 'adults', label: 'Adults (32–48)', options: ADULT_TOP_SIZE_OPTIONS },
+      { id: 'trouser', label: 'Trouser (26–42)', options: TROUSER_SIZE_OPTIONS },
+    ],
+    []
+  );
+
   const filterPanel = useMemo(
     () => (
-      <div className="space-y-6">
-        {!fixedCategory && (
-          <div>
-            <p className="mb-2.5 text-[13px] font-bold text-ink">Category</p>
-            <div className="space-y-1.5">
-              {[
-                { slug: 'all', name: 'All categories' },
-                ...categories.map((c) => ({ slug: c.slug, name: c.name })),
-              ].map((cat) => (
-                <label
-                  key={cat.slug}
-                  className="flex min-h-[36px] cursor-pointer items-center gap-2.5 text-[14px] text-ink"
-                >
-                  <input
-                    type="radio"
-                    name="pattern-category"
-                    checked={activeCategory === cat.slug}
-                    onChange={() => updateParams({ category: cat.slug })}
-                    className="h-4 w-4 accent-ink"
-                  />
-                  <span>{cat.name}</span>
-                </label>
-              ))}
-            </div>
+      <div className="space-y-5">
+        <div>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <p className="text-[13px] font-bold text-ink">Size</p>
+            {activeSize !== 'all' && (
+              <button
+                type="button"
+                onClick={() => updateParams({ size: null })}
+                className="text-[12px] font-medium text-gold-text underline underline-offset-2 cursor-pointer"
+              >
+                Reset
+              </button>
+            )}
           </div>
-        )}
+
+          {activeCategory !== 'all' ? (
+            <div className="flex flex-wrap gap-1.5">
+              {(PATTERN_CATEGORY_SIZE_PRESETS[activeCategory]?.options ?? []).map((sz) => {
+                const selected = activeSize === sz;
+                return (
+                  <button
+                    key={sz}
+                    type="button"
+                    onClick={() => updateParams({ size: selected ? null : sz })}
+                    aria-pressed={selected}
+                    className={cn(
+                      'rounded-[5px] border px-2.5 py-1 text-[12px] font-medium transition-colors duration-150 cursor-pointer',
+                      selected
+                        ? 'border-ink bg-ink text-paper'
+                        : 'border-line bg-cream text-ink hover:border-ink'
+                    )}
+                  >
+                    {sz}
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="divide-y divide-line rounded-[6px] border border-line bg-cream/60">
+              {allSizeGroups.map((group) => {
+                const options = group.options ?? [];
+                const hasActiveInGroup = options.includes(activeSize);
+                const isOpen = openSizeGroup === group.id || hasActiveInGroup;
+                return (
+                  <div key={group.id}>
+                    <button
+                      type="button"
+                      onClick={() => setOpenSizeGroup(isOpen ? null : group.id)}
+                      aria-expanded={isOpen}
+                      className="flex w-full items-center justify-between px-3 py-2 text-left text-[13px] font-semibold text-ink hover:bg-cream cursor-pointer"
+                    >
+                      <span>
+                        {group.label}
+                        {hasActiveInGroup && (
+                          <span className="ml-1.5 text-[12px] font-medium text-gold-text">
+                            ({activeSize})
+                          </span>
+                        )}
+                      </span>
+                      <ChevronDown
+                        className={cn(
+                          'h-4 w-4 text-muted transition-transform duration-150',
+                          isOpen && 'rotate-180'
+                        )}
+                        strokeWidth={1.6}
+                      />
+                    </button>
+                    {isOpen && (
+                      <div className="flex flex-wrap gap-1.5 px-3 pb-3 pt-1">
+                        {options.map((sz) => {
+                          const selected = activeSize === sz;
+                          return (
+                            <button
+                              key={sz}
+                              type="button"
+                              onClick={() => updateParams({ size: selected ? null : sz })}
+                              aria-pressed={selected}
+                              className={cn(
+                                'rounded-[5px] border px-2 py-1 text-[12px] font-medium transition-colors duration-150 cursor-pointer',
+                                selected
+                                  ? 'border-ink bg-ink text-paper'
+                                  : 'border-line bg-paper text-ink hover:border-ink'
+                              )}
+                            >
+                              {sz}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
 
         <div>
-          <p className="mb-2.5 text-[13px] font-bold text-ink">Pricing</p>
-          <div className="space-y-1.5">
+          <p className="mb-2 text-[13px] font-bold text-ink">Pricing</p>
+          <div className="space-y-1">
             {[
               { value: 'all', label: 'All resources' },
               { value: 'free', label: 'Free downloads' },
@@ -157,7 +251,7 @@ export function PatternCatalogClient({
             ].map((opt) => (
               <label
                 key={opt.value}
-                className="flex min-h-[36px] cursor-pointer items-center gap-2.5 text-[14px] text-ink"
+                className="flex min-h-[32px] cursor-pointer items-center gap-2.5 text-[14px] text-ink"
               >
                 <input
                   type="radio"
@@ -196,31 +290,32 @@ export function PatternCatalogClient({
     [
       activeCategory,
       activeFormat,
+      activeSize,
       activeSort,
       activeType,
-      categories,
+      allSizeGroups,
       clearFilters,
-      fixedCategory,
       hasFilterQuery,
+      openSizeGroup,
       updateParams,
     ]
   );
 
   return (
     <div>
-      {/* Horizontal category text-tab links */}
-      <nav aria-label="Pattern categories" className="mb-8 border-b border-line">
-        <div className="flex flex-wrap gap-6">
+      {/* Top category chips: All, Infants, Kids wear, Men, Women */}
+      <nav aria-label="Pattern categories" className="mb-6 border-b border-line pb-5">
+        <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/patterns"
             className={cn(
-              'border-b-2 -mb-px pb-3 pt-2 text-[15px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
+              'inline-flex items-center rounded-[6px] border px-3.5 py-1.5 text-[14px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
               !fixedCategory && activeCategory === 'all'
-                ? 'border-gold text-ink'
-                : 'border-transparent text-muted hover:text-ink'
+                ? 'border-ink bg-ink text-paper'
+                : 'border-line bg-paper text-ink hover:border-ink'
             )}
           >
-            All patterns
+            All
           </Link>
           {categories.map((cat) => {
             const isActive = fixedCategory === cat.slug || activeCategory === cat.slug;
@@ -229,10 +324,10 @@ export function PatternCatalogClient({
                 key={cat.slug}
                 href={`/patterns/${cat.slug}`}
                 className={cn(
-                  'border-b-2 -mb-px pb-3 pt-2 text-[15px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
+                  'inline-flex items-center rounded-[6px] border px-3.5 py-1.5 text-[14px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
                   isActive
-                    ? 'border-gold text-ink'
-                    : 'border-transparent text-muted hover:text-ink'
+                    ? 'border-ink bg-ink text-paper'
+                    : 'border-line bg-paper text-ink hover:border-ink'
                 )}
               >
                 {cat.name}
@@ -254,7 +349,7 @@ export function PatternCatalogClient({
             <p className="text-[14px] font-medium text-muted tabular-nums">
               {loading
                 ? 'Updating results...'
-                : `${patterns.length} ${patterns.length === 1 ? 'pattern' : 'patterns'} found`}
+                : `${visiblePatterns.length} ${visiblePatterns.length === 1 ? 'pattern' : 'patterns'} found`}
             </p>
 
             <Button
@@ -272,16 +367,16 @@ export function PatternCatalogClient({
             <ErrorState message={error} onRetry={() => setRetryToken((t) => t + 1)} />
           ) : loading ? (
             <CardGridSkeleton count={6} />
-          ) : patterns.length === 0 ? (
+          ) : visiblePatterns.length === 0 ? (
             <EmptyState
               title="No patterns match those filters"
-              description="Try changing the pricing, file format or category selection."
+              description="Try changing the pricing, file format, size or category selection."
               actionLabel="Clear filters"
               onAction={clearFilters}
             />
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {patterns.map((pattern) => (
+              {visiblePatterns.map((pattern) => (
                 <PatternCard key={pattern.id} pattern={pattern} />
               ))}
             </div>

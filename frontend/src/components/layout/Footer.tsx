@@ -115,22 +115,27 @@ export function Footer() {
         </div>
 
         {/* Bottom legal bar */}
-        <div className="mt-14 flex flex-col gap-3 border-t border-on-dark-line pt-6 text-[13px] text-on-dark-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 Garments One Research &amp; Development Pvt. Ltd. All rights reserved.</p>
-          <div className="flex flex-wrap gap-6">
-            <Link href="/terms" className="hover:text-on-dark hover:underline underline-offset-4">
-              Terms
-            </Link>
-            <Link href="/privacy" className="hover:text-on-dark hover:underline underline-offset-4">
-              Privacy
-            </Link>
-            <Link href="/refunds" className="hover:text-on-dark hover:underline underline-offset-4">
-              Refunds
-            </Link>
-            <Link href="/shipping" className="hover:text-on-dark hover:underline underline-offset-4">
-              Shipping
-            </Link>
+        <div className="mt-14 border-t border-on-dark-line pt-6 text-[13px] text-on-dark-muted">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p>© 2026 Garment One Research and Development Private Limited. All rights reserved.</p>
+            <div className="flex flex-wrap gap-6">
+              <Link href="/terms" className="hover:text-on-dark hover:underline underline-offset-4">
+                Terms
+              </Link>
+              <Link href="/privacy" className="hover:text-on-dark hover:underline underline-offset-4">
+                Privacy
+              </Link>
+              <Link href="/refunds" className="hover:text-on-dark hover:underline underline-offset-4">
+                Refunds
+              </Link>
+              <Link href="/shipping" className="hover:text-on-dark hover:underline underline-offset-4">
+                Shipping
+              </Link>
+            </div>
           </div>
+          <p className="mt-4 max-w-[85ch] text-[12px] leading-[1.6] text-on-dark-muted/85">
+            Garment One Research and Development Private Limited is a proprietary brand identity. The name, logo, and pattern assets are protected intellectual property and may not be used, reproduced, or modified without prior written permission.
+          </p>
         </div>
       </Container>
     </footer>

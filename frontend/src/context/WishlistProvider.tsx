@@ -19,12 +19,7 @@ function isUuid(v: string | undefined): v is string {
   return Boolean(v && UUID_REGEX.test(v));
 }
 
-const CATEGORY_LABELS: Record<PatternCategorySlug, string> = {
-  mens: "Men's wear",
-  womens: "Women's wear",
-  kids: 'Kids and babywear',
-  innerwear: 'Innerwear and activewear',
-};
+import { PATTERN_CATEGORY_LABELS } from '@/lib/config';
 
 function mapWishlistRow(row: Record<string, unknown>): WishlistItem | null {
   const kind = row.kind as WishlistItem['kind'];
@@ -40,7 +35,7 @@ function mapWishlistRow(row: Record<string, unknown>): WishlistItem | null {
       slug: String(pat.slug ?? ''),
       category: cat,
       title: String(pat.title ?? ''),
-      subtitle: `${CATEGORY_LABELS[cat] ?? cat}, ${formats.join(', ')}`,
+      subtitle: `${PATTERN_CATEGORY_LABELS[cat] ?? cat}, ${formats.join(', ')}`,
       price: Boolean(pat.is_free) ? 0 : Number(pat.price_inr ?? 0),
       isFree: Boolean(pat.is_free),
       illustration: (pat.illustration as GarmentIllustrationType) ?? 'shirt',

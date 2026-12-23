@@ -5,7 +5,7 @@ import CheckoutClient from '@/components/features/bag/CheckoutClient';
 
 export const metadata: Metadata = {
   title: 'Checkout',
-  description: 'Confirm contact, delivery address and payment for your Garments One order.',
+  description: 'Confirm contact, delivery address and payment for your Garment One Private Limited – R&D order.',
 };
 
 export default function CheckoutPage() {
