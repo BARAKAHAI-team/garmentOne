@@ -1,9 +1,11 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { env } from '../config';
 import type { StoredEstimate, StoredEstimateLine } from '../store';
 import type { CalculateResult, FabricUsedResult, OrderFabricLine } from '../types';
 
 function formatInr(amount: number): string {
-  return `INR ${new Intl.NumberFormat('en-IN', {
+  return `Rs. ${new Intl.NumberFormat('en-IN', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(amount)}`;
@@ -23,6 +25,17 @@ function formatFabricName(
 ): string {
   const custom = fb.name ?? fabricNames?.[fKey];
   return custom ? `${fb.label} (${custom})` : fb.label;
+}
+
+function resolveLogoPath(): string | null {
+  const candidates = [
+    path.join(process.cwd(), 'public', 'RnD_logo-trimmed.png'),
+    path.join(process.cwd(), 'frontend', 'public', 'RnD_logo-trimmed.png'),
+  ];
+  for (const p of candidates) {
+    if (fs.existsSync(p)) return p;
+  }
+  return null;
 }
 
 function getLineResult(line: StoredEstimateLine): {
@@ -63,23 +76,27 @@ function getLineResult(line: StoredEstimateLine): {
 }
 
 /**
- * Generates a deterministic costing consumption report PDF (§8) directly from the stored estimate snapshot.
+ * Generates a deterministic Quotation & Fabric Consumption PDF from the stored estimate snapshot.
  */
 export async function generateEstimatePdf(
   estimate: StoredEstimate,
   fieldLabelsByVersion: Map<string, Array<{ key: string; label: string; unit: string | null }>>
 ): Promise<Buffer> {
   const { default: PDFDocument } = await import('pdfkit');
+  const logoPath = resolveLogoPath();
+
   return new Promise((resolve, reject) => {
     const createdDate = new Date(estimate.created_at || '2026-01-01T00:00:00.000Z');
+    const validUntil = new Date(createdDate.getTime() + 15 * 24 * 60 * 60 * 1000);
+    const margin = 40;
     const doc = new PDFDocument({
-      margin: 42,
+      margin,
       size: 'A4',
       bufferPages: true,
       info: {
-        Title: `Costing consumption report - ${estimate.reference_no}`,
+        Title: `Quotation - ${estimate.reference_no}`,
         Author: env.COMPANY_NAME,
-        Subject: 'Fabric consumption costing report',
+        Subject: 'Fabric Consumption Quotation',
         CreationDate: createdDate,
         ModDate: createdDate,
       },
@@ -92,118 +109,216 @@ export async function generateEstimatePdf(
 
     const ink = '#171717';
     const muted = '#5f5a4e';
-    const lineColor = '#e8e2d0';
-    const goldDeep = '#7a5a00';
-    const pageW = doc.page.width - 84;
+    const border = '#d8d2c3';
+    const subtleBg = '#f7f5ef';
+    const pageW = doc.page.width - margin * 2;
+    const safeBottom = doc.page.height - 62;
 
-    const drawHeader = (subtitle: string) => {
-      doc.fillColor(ink).font('Helvetica-Bold').fontSize(18).text('Costing consumption report', 42, 42);
-      doc.fillColor(goldDeep).font('Helvetica-Bold').fontSize(10).text(estimate.reference_no, 42, 46, {
-        width: pageW,
-        align: 'right',
-      });
-      doc
-        .fillColor(muted)
-        .font('Helvetica')
-        .fontSize(9)
-        .text(
-          `${createdDate.toISOString().slice(0, 10)}  |  ${subtitle}`,
-          42,
-          64
-        );
-      doc.moveTo(42, 80).lineTo(42 + pageW, 80).strokeColor(lineColor).lineWidth(1).stroke();
-      doc.y = 92;
-    };
-
-    const metaEntries = [
-      ['Merchandiser', estimate.meta.merchandiser],
-      ['Buyer', estimate.meta.buyer],
-      ['Season', estimate.meta.season],
-      ['Style name', estimate.meta.style_name],
-      ['Washing type', estimate.meta.washing_type],
-      ['Special treatment', estimate.meta.special_treatment],
-    ].filter(([, v]) => typeof v === 'string' && v.trim().length > 0) as Array<[string, string]>;
-
-    // Render each garment line cleanly (one section/page per line)
-    estimate.lines.forEach((line, idx) => {
-      if (idx > 0) doc.addPage();
-      const parsed = getLineResult(line);
-      drawHeader(`${parsed.garmentName} (formula v${parsed.versionNo})`);
-
-      if (idx === 0 && metaEntries.length > 0) {
-        doc.fillColor(ink).font('Helvetica-Bold').fontSize(10).text('Report details');
-        doc.moveDown(0.3);
-        const startY = doc.y;
-        metaEntries.forEach(([label, val], mIdx) => {
-          const col = mIdx % 2;
-          const row = Math.floor(mIdx / 2);
-          const x = 42 + col * (pageW / 2);
-          const y = startY + row * 18;
-          doc.fillColor(muted).font('Helvetica').fontSize(9).text(`${label}:`, x, y);
-          doc.fillColor(ink).font('Helvetica-Bold').fontSize(9).text(val, x + 95, y, { width: 155 });
-        });
-        doc.y = startY + Math.ceil(metaEntries.length / 2) * 18 + 8;
-        doc.moveTo(42, doc.y).lineTo(42 + pageW, doc.y).strokeColor(lineColor).stroke();
-        doc.moveDown(0.8);
+    const drawTopHeader = (title: string, subtitle?: string) => {
+      const topY = 34;
+      if (logoPath) {
+        try {
+          doc.image(logoPath, margin, topY, { height: 28 });
+        } catch {
+          doc.fillColor(ink).font('Helvetica-Bold').fontSize(13).text(env.COMPANY_NAME, margin, topY + 6);
+        }
+      } else {
+        doc.fillColor(ink).font('Helvetica-Bold').fontSize(13).text(env.COMPANY_NAME, margin, topY + 6);
       }
 
       doc
         .fillColor(ink)
         .font('Helvetica-Bold')
-        .fontSize(13)
-        .text(`${line.label} — ${formatNum(line.quantity, 0)} pcs`, 42);
-      doc.moveDown(0.4);
+        .fontSize(16)
+        .text(title, margin, topY, { width: pageW, align: 'right' });
+      doc
+        .fillColor(muted)
+        .font('Helvetica')
+        .fontSize(8.5)
+        .text(
+          `${estimate.reference_no}  |  Date: ${createdDate.toISOString().slice(0, 10)}  |  Valid: ${validUntil.toISOString().slice(0, 10)}`,
+          margin,
+          topY + 20,
+          { width: pageW, align: 'right' }
+        );
 
-      // Used fabrics table
-      const colX = [42, 165, 225, 315, 395, 465];
-      const headers = ['Fabric', 'Width', 'Per piece', 'Total (m)', 'Rate', 'Cost'];
-      const tableY = doc.y;
-      doc.fillColor(muted).font('Helvetica-Bold').fontSize(8.5);
-      headers.forEach((h, i) => {
-        doc.text(h, colX[i], tableY, { width: i === 0 ? 120 : 80 });
+      doc.moveTo(margin, topY + 38).lineTo(margin + pageW, topY + 38).strokeColor(ink).lineWidth(1.25).stroke();
+
+      if (subtitle) {
+        doc.fillColor(muted).font('Helvetica').fontSize(8.5).text(subtitle, margin, topY + 45);
+        doc.y = topY + 62;
+      } else {
+        doc.y = topY + 48;
+      }
+    };
+
+    const metaEntries = [
+      ['Buyer / Client', estimate.meta.buyer],
+      ['Merchandiser', estimate.meta.merchandiser],
+      ['Style Name', estimate.meta.style_name],
+      ['Season', estimate.meta.season],
+      ['Washing Type', estimate.meta.washing_type],
+      ['Special Treatment', estimate.meta.special_treatment],
+    ].filter(([, v]) => typeof v === 'string' && v.trim().length > 0) as Array<[string, string]>;
+
+    // Page 1: Clean Quotation
+    drawTopHeader('QUOTATION', `${env.COMPANY_NAME} — Fabric Consumption & Costing`);
+
+    if (metaEntries.length > 0) {
+      const rowsCount = Math.ceil(metaEntries.length / 2);
+      const boxH = rowsCount * 16 + 22;
+      const boxY = doc.y;
+      doc.rect(margin, boxY, pageW, boxH).fillAndStroke(subtleBg, border);
+      doc.fillColor(ink).font('Helvetica-Bold').fontSize(8.5).text('CLIENT & STYLE DETAILS', margin + 10, boxY + 7);
+      metaEntries.forEach(([label, val], mIdx) => {
+        const col = mIdx % 2;
+        const row = Math.floor(mIdx / 2);
+        const x = margin + 10 + col * (pageW / 2 - 4);
+        const y = boxY + 22 + row * 16;
+        doc.fillColor(muted).font('Helvetica').fontSize(8.5).text(`${label}:`, x, y, { width: 82 });
+        doc.fillColor(ink).font('Helvetica-Bold').fontSize(8.5).text(val, x + 84, y, { width: 155 });
       });
-      doc.moveTo(42, tableY + 13).lineTo(42 + pageW, tableY + 13).strokeColor(ink).lineWidth(0.75).stroke();
+      doc.y = boxY + boxH + 14;
+    }
 
-      let rowY = tableY + 19;
-      for (const [fKey, fb] of Object.entries(parsed.fabrics)) {
+    let grandTotal = 0;
+    let grandTotalMetres = 0;
+
+    estimate.lines.forEach((line) => {
+      const parsed = getLineResult(line);
+      if (doc.y > safeBottom - 110) {
+        doc.addPage();
+        drawTopHeader('QUOTATION', `${line.label} — Continued`);
+      }
+
+      doc
+        .fillColor(ink)
+        .font('Helvetica-Bold')
+        .fontSize(11)
+        .text(`${line.label}  (${formatNum(line.quantity, 0)} pcs)`, margin, doc.y);
+      doc.moveDown(0.35);
+
+      const tableY = doc.y;
+      doc.rect(margin, tableY, pageW, 20).fillAndStroke(subtleBg, border);
+
+      const colX = [margin + 8, margin + 32, margin + 180, margin + 228, margin + 298, margin + 345, margin + 402, margin + 455];
+      doc.fillColor(ink).font('Helvetica-Bold').fontSize(7.8);
+      doc.text('#', colX[0], tableY + 6, { width: 18 });
+      doc.text('FABRIC DESCRIPTION', colX[1], tableY + 6, { width: 142 });
+      doc.text('WIDTH', colX[2], tableY + 6, { width: 42, align: 'center' });
+      doc.text('CONS./PC', colX[3], tableY + 6, { width: 62, align: 'right' });
+      doc.text('QTY', colX[4], tableY + 6, { width: 40, align: 'right' });
+      doc.text('TOTAL (M)', colX[5], tableY + 6, { width: 50, align: 'right' });
+      doc.text('RATE', colX[6], tableY + 6, { width: 48, align: 'right' });
+      doc.text('AMOUNT', colX[7], tableY + 6, { width: 52, align: 'right' });
+
+      let rowY = tableY + 20;
+      const entries = Object.entries(parsed.fabrics);
+      entries.forEach(([fKey, fb], rIdx) => {
+        if (rowY > safeBottom - 30) {
+          doc.addPage();
+          drawTopHeader('QUOTATION', `${line.label} — Continued`);
+          rowY = doc.y;
+        }
         const orderFab = parsed.order?.fabrics[fKey];
         const totalM = orderFab?.total_m ?? (fb.final_cm / 100) * line.quantity;
         const rate = orderFab?.rate ?? Number(line.rates[fKey] ?? 0);
         const cost = orderFab?.cost ?? 0;
+        grandTotalMetres += totalM;
 
-        doc.fillColor(ink).font('Helvetica').fontSize(9);
-        doc.text(formatFabricName(fKey, fb, parsed.fabricNames), colX[0], rowY, { width: 120 });
-        doc.text(`${formatNum(fb.width_in, 0)} in`, colX[1], rowY);
-        doc.text(`${formatNum(fb.final_m)} m (${formatNum(fb.final_cm)} cm)`, colX[2], rowY, { width: 88 });
-        doc.text(`${formatNum(totalM)} m`, colX[3], rowY);
-        doc.text(formatInr(rate), colX[4], rowY);
-        doc.font('Helvetica-Bold').text(formatInr(cost), colX[5], rowY, { width: 90 });
+        if (rIdx % 2 === 1) {
+          doc.rect(margin, rowY, pageW, 20).fill('#fbfaf6');
+        }
+        doc.rect(margin, rowY, pageW, 20).strokeColor(border).lineWidth(0.5).stroke();
 
-        rowY += 18;
-        doc.moveTo(42, rowY - 4).lineTo(42 + pageW, rowY - 4).strokeColor(lineColor).lineWidth(0.5).stroke();
-      }
+        const textY = rowY + 6;
+        doc.fillColor(muted).font('Helvetica').fontSize(8.5).text(String(rIdx + 1), colX[0], textY, { width: 18 });
+        doc.fillColor(ink).font('Helvetica-Bold').fontSize(8.5).text(
+          formatFabricName(fKey, fb, parsed.fabricNames),
+          colX[1],
+          textY,
+          { width: 142 }
+        );
+        doc.font('Helvetica').text(`${formatNum(fb.width_in, 0)}"`, colX[2], textY, { width: 42, align: 'center' });
+        doc.text(`${formatNum(fb.final_m)} m`, colX[3], textY, { width: 62, align: 'right' });
+        doc.text(`${formatNum(line.quantity, 0)}`, colX[4], textY, { width: 40, align: 'right' });
+        doc.text(`${formatNum(totalM)} m`, colX[5], textY, { width: 50, align: 'right' });
+        doc.text(formatInr(rate), colX[6], textY, { width: 48, align: 'right' });
+        doc.font('Helvetica-Bold').text(formatInr(cost), colX[7], textY, { width: 52, align: 'right' });
 
-      doc.y = rowY + 4;
+        rowY += 20;
+      });
+
       const lineTotal = parsed.order?.line_total ?? 0;
+      grandTotal += lineTotal;
+      doc.y = rowY + 6;
       doc
         .fillColor(ink)
         .font('Helvetica-Bold')
-        .fontSize(10)
-        .text(`Line total: ${formatInr(lineTotal)}`, 42, doc.y, { width: pageW, align: 'right' });
+        .fontSize(9.5)
+        .text(`Subtotal: ${formatInr(lineTotal)}`, margin, doc.y, { width: pageW, align: 'right' });
+      doc.moveDown(0.7);
+    });
 
-      // Pipeline steps table per used fabric
-      doc.moveDown(0.8);
-      if (doc.y > doc.page.height - 150) doc.addPage();
-      doc.fillColor(ink).font('Helvetica-Bold').fontSize(10).text('Pipeline breakdown (cm per garment)', 42);
+    // Total Box
+    if (doc.y > safeBottom - 130) {
+      doc.addPage();
+      drawTopHeader('QUOTATION', 'Summary & Terms');
+    }
+
+    const sumW = 225;
+    const sumX = margin + pageW - sumW;
+    const sumY = doc.y + 4;
+    doc.rect(sumX, sumY, sumW, 50).fillAndStroke(subtleBg, ink);
+    doc.fillColor(muted).font('Helvetica').fontSize(8.5).text('Total Fabric Required:', sumX + 10, sumY + 10);
+    doc.fillColor(ink).font('Helvetica-Bold').fontSize(9).text(`${formatNum(grandTotalMetres)} m`, sumX + 115, sumY + 10, { width: 100, align: 'right' });
+    doc.moveTo(sumX + 10, sumY + 25).lineTo(sumX + sumW - 10, sumY + 25).strokeColor(border).lineWidth(0.5).stroke();
+    doc.fillColor(ink).font('Helvetica-Bold').fontSize(10).text('QUOTATION TOTAL:', sumX + 10, sumY + 31);
+    doc.fontSize(10.5).text(formatInr(grandTotal), sumX + 115, sumY + 31, { width: 100, align: 'right' });
+
+    // Terms & Signatory side by side
+    const termsY = sumY + 68;
+    doc.fillColor(ink).font('Helvetica-Bold').fontSize(8.5).text('TERMS & CONDITIONS', margin, termsY);
+    doc
+      .fillColor(muted)
+      .font('Helvetica')
+      .fontSize(8)
+      .text(
+        '1. Consumption includes standard cutting allowance and shrinkage entered.\n' +
+        '2. Bulk fabric requirement depends on marker efficiency and roll width.\n' +
+        '3. Quotation valid for 15 days from the date of issue.',
+        margin,
+        termsY + 13,
+        { width: pageW * 0.62 }
+      );
+
+    doc
+      .fillColor(ink)
+      .font('Helvetica-Bold')
+      .fontSize(8.5)
+      .text(`For ${env.COMPANY_NAME}`, margin, termsY + 8, { width: pageW, align: 'right' });
+    doc.moveTo(margin + pageW - 130, termsY + 42).lineTo(margin + pageW, termsY + 42).strokeColor(border).lineWidth(0.75).stroke();
+    doc
+      .fillColor(muted)
+      .font('Helvetica')
+      .fontSize(8)
+      .text('Authorized Signatory', margin, termsY + 46, { width: pageW, align: 'right' });
+
+    // Technical Appendix (starts cleanly on page 2)
+    estimate.lines.forEach((line) => {
+      doc.addPage();
+      const parsed = getLineResult(line);
+      drawTopHeader('TECHNICAL APPENDIX', `${parsed.garmentName} — Breakdown & Part Assignments`);
+
+      doc.fillColor(ink).font('Helvetica-Bold').fontSize(9.5).text('1. Pipeline Breakdown (cm per garment)', margin, doc.y);
       doc.moveDown(0.3);
       for (const [fKey, fb] of Object.entries(parsed.fabrics)) {
-        if (doc.y > doc.page.height - 105) doc.addPage();
+        if (doc.y > safeBottom - 80) {
+          doc.addPage();
+          drawTopHeader('TECHNICAL APPENDIX', `${parsed.garmentName} — Continued`);
+        }
         const s = fb.steps;
-        doc
-          .fillColor(ink)
-          .font('Helvetica-Bold')
-          .fontSize(9)
-          .text(formatFabricName(fKey, fb, parsed.fabricNames), 42);
+        doc.fillColor(ink).font('Helvetica-Bold').fontSize(8.5).text(formatFabricName(fKey, fb, parsed.fabricNames), margin, doc.y);
         const stepRows: Array<[string, number]> = [
           ['Ready consumption', s.ready_cm ?? 0],
           ['With allowance buffer', s.buffered_cm ?? 0],
@@ -212,22 +327,16 @@ export async function generateEstimatePdf(
         ];
         let sy = doc.y + 2;
         for (const [label, val] of stepRows) {
-          doc.fillColor(muted).font('Helvetica').fontSize(8.5).text(label, 52, sy, { width: 220 });
+          doc.fillColor(muted).font('Helvetica').fontSize(8).text(label, margin + 10, sy, { width: 200 });
           doc
             .fillColor(ink)
             .font(label === 'Final consumption' ? 'Helvetica-Bold' : 'Helvetica')
-            .fontSize(8.5)
-            .text(`${formatNum(val)} cm`, 290, sy, { width: 110, align: 'right' });
-          sy += 13;
+            .fontSize(8)
+            .text(`${formatNum(val)} cm`, margin + 220, sy, { width: 100, align: 'right' });
+          sy += 12;
         }
         doc.y = sy + 4;
       }
-
-      // Appendix: Part assignment table (part, fabric, area)
-      doc.moveDown(0.4);
-      if (doc.y > doc.page.height - 130) doc.addPage();
-      doc.fillColor(ink).font('Helvetica-Bold').fontSize(10).text('Appendix: Part assignments and areas', 42);
-      doc.moveDown(0.3);
 
       const pieceRows: Array<{ label: string; fabric: string; area: number }> = [];
       for (const comp of parsed.components) {
@@ -237,63 +346,50 @@ export async function generateEstimatePdf(
           const fabDisplay = usedFb
             ? formatFabricName(p.fabric, usedFb, parsed.fabricNames)
             : p.fabric;
-          pieceRows.push({
-            label: p.label,
-            fabric: fabDisplay,
-            area: p.area_cm2,
-          });
+          pieceRows.push({ label: p.label, fabric: fabDisplay, area: p.area_cm2 });
         }
       }
 
       if (pieceRows.length > 0) {
+        doc.moveDown(0.3);
+        if (doc.y > safeBottom - 90) {
+          doc.addPage();
+          drawTopHeader('TECHNICAL APPENDIX', `${parsed.garmentName} — Part Assignments`);
+        }
+        doc.fillColor(ink).font('Helvetica-Bold').fontSize(9.5).text('2. Part Assignments & Areas', margin, doc.y);
+        doc.moveDown(0.25);
+
         let aY = doc.y;
-        doc.fillColor(muted).font('Helvetica-Bold').fontSize(8.5);
-        doc.text('Part', 42, aY, { width: 200 });
-        doc.text('Fabric', 250, aY, { width: 165 });
-        doc.text('Area (cm2)', 420, aY, { width: pageW - 378, align: 'right' });
-        aY += 13;
-        doc.moveTo(42, aY).lineTo(42 + pageW, aY).strokeColor(lineColor).lineWidth(0.6).stroke();
+        doc.fillColor(muted).font('Helvetica-Bold').fontSize(8);
+        doc.text('Part', margin, aY, { width: 200 });
+        doc.text('Fabric', margin + 210, aY, { width: 165 });
+        doc.text('Area (cm2)', margin + 390, aY, { width: pageW - 390, align: 'right' });
+        aY += 12;
+        doc.moveTo(margin, aY).lineTo(margin + pageW, aY).strokeColor(border).lineWidth(0.6).stroke();
         aY += 4;
         for (const pr of pieceRows) {
-          if (aY > doc.page.height - 80) {
+          if (aY > safeBottom - 20) {
             doc.addPage();
-            aY = 50;
+            drawTopHeader('TECHNICAL APPENDIX', `${parsed.garmentName} — Part Assignments (cont.)`);
+            aY = doc.y;
           }
-          doc.fillColor(ink).font('Helvetica').fontSize(8.5).text(pr.label, 42, aY, { width: 200 });
-          doc.fillColor(muted).font('Helvetica').fontSize(8.5).text(pr.fabric, 250, aY, { width: 165 });
-          doc
-            .fillColor(ink)
-            .font('Helvetica')
-            .fontSize(8.5)
-            .text(formatNum(pr.area), 420, aY, { width: pageW - 378, align: 'right' });
-          aY += 14;
+          doc.fillColor(ink).font('Helvetica').fontSize(8).text(pr.label, margin, aY, { width: 200 });
+          doc.fillColor(muted).font('Helvetica').fontSize(8).text(pr.fabric, margin + 210, aY, { width: 165 });
+          doc.fillColor(ink).font('Helvetica').fontSize(8).text(formatNum(pr.area), margin + 390, aY, {
+            width: pageW - 390,
+            align: 'right',
+          });
+          aY += 13;
         }
         doc.y = aY + 6;
-      } else {
-        let partY = doc.y;
-        parsed.breakdown.forEach((b, bIdx) => {
-          if (partY > doc.page.height - 90) {
-            doc.addPage();
-            partY = 50;
-          }
-          const col = bIdx % 2;
-          const x = 42 + col * (pageW / 2);
-          doc.fillColor(muted).font('Helvetica').fontSize(8.5).text(b.label, x, partY, { width: 155 });
-          doc
-            .fillColor(ink)
-            .font('Helvetica-Bold')
-            .fontSize(8.5)
-            .text(`${formatNum(b.value)} ${b.unit ?? ''}`, x + 160, partY);
-          if (col === 1 || bIdx === parsed.breakdown.length - 1) {
-            partY += 14;
-          }
-        });
-        doc.y = partY + 8;
       }
 
-      if (doc.y > doc.page.height - 130) doc.addPage();
-      doc.fillColor(ink).font('Helvetica-Bold').fontSize(10).text('Entered measurements', 42);
-      doc.moveDown(0.3);
+      if (doc.y > safeBottom - 90) {
+        doc.addPage();
+        drawTopHeader('TECHNICAL APPENDIX', `${parsed.garmentName} — Entered Measurements`);
+      }
+      doc.fillColor(ink).font('Helvetica-Bold').fontSize(9.5).text('3. Entered Measurements', margin, doc.y);
+      doc.moveDown(0.25);
       const fieldMeta = fieldLabelsByVersion.get(line.garment_version_id) ?? [];
       const unusedPrefixes = ['contrast_1', 'contrast_2', 'bias'].filter((fk) => !parsed.fabrics[fk]);
       const entered = Object.entries(line.inputs).filter(
@@ -305,97 +401,50 @@ export async function generateEstimatePdf(
       );
       let measY = doc.y;
       entered.forEach(([k, v], eIdx) => {
-        if (measY > doc.page.height - 80) {
+        if (measY > safeBottom - 20) {
           doc.addPage();
-          measY = 50;
+          drawTopHeader('TECHNICAL APPENDIX', `${parsed.garmentName} — Entered Measurements (cont.)`);
+          measY = doc.y;
         }
         const meta = fieldMeta.find((f) => f.key === k);
         const label = meta?.label ?? k;
         const unit = meta?.unit ? ` ${meta.unit}` : '';
         const col = eIdx % 2;
-        const x = 42 + col * (pageW / 2);
-        doc.fillColor(muted).font('Helvetica').fontSize(8.5).text(label, x, measY, { width: 155 });
-        doc.fillColor(ink).font('Helvetica').fontSize(8.5).text(`${String(v)}${unit}`, x + 160, measY);
+        const x = margin + col * (pageW / 2);
+        doc.fillColor(muted).font('Helvetica').fontSize(8).text(label, x, measY, { width: 155 });
+        doc.fillColor(ink).font('Helvetica').fontSize(8).text(`${String(v)}${unit}`, x + 160, measY, { width: 85 });
         if (col === 1 || eIdx === entered.length - 1) {
-          measY += 14;
+          measY += 13;
         }
       });
     });
 
-    // Multi-garment summary page when 2+ lines
-    if (estimate.lines.length >= 2) {
-      doc.addPage();
-      drawHeader('Estimate summary');
-      doc.fillColor(ink).font('Helvetica-Bold').fontSize(12).text('All garment lines', 42);
-      doc.moveDown(0.5);
-
-      const fabricTotals = new Map<string, { label: string; totalM: number; cost: number }>();
-      let grandTotal = 0;
-
-      for (const line of estimate.lines) {
-        const parsed = getLineResult(line);
-        const lt = parsed.order?.line_total ?? 0;
-        grandTotal += lt;
-        doc
-          .fillColor(ink)
-          .font('Helvetica-Bold')
-          .fontSize(10)
-          .text(`${line.label} (${formatNum(line.quantity, 0)} pcs)`, 42, doc.y, { continued: true })
-          .text(`  —  ${formatInr(lt)}`, { align: 'right' });
-
-        for (const [fKey, fb] of Object.entries(parsed.fabrics)) {
-          const orderFab = parsed.order?.fabrics[fKey];
-          const m = orderFab?.total_m ?? 0;
-          const c = orderFab?.cost ?? 0;
-          const displayLabel = formatFabricName(fKey, fb, parsed.fabricNames);
-          const cur = fabricTotals.get(displayLabel) ?? { label: displayLabel, totalM: 0, cost: 0 };
-          cur.totalM += m;
-          cur.cost += c;
-          fabricTotals.set(displayLabel, cur);
-        }
-        doc.moveDown(0.3);
-      }
-
-      doc.moveDown(0.6);
-      doc.fillColor(ink).font('Helvetica-Bold').fontSize(11).text('Total metres by fabric', 42);
-      doc.moveDown(0.3);
-      for (const agg of fabricTotals.values()) {
-        doc
-          .fillColor(ink)
-          .font('Helvetica')
-          .fontSize(9.5)
-          .text(`${agg.label}: ${formatNum(agg.totalM)} m  (${formatInr(agg.cost)})`, 42);
-      }
-
-      doc.moveDown(0.8);
-      doc
-        .fillColor(ink)
-        .font('Helvetica-Bold')
-        .fontSize(13)
-        .text(`Grand total: ${formatInr(grandTotal)}`, 42);
-    }
-
-    // Disclaimer footer on all buffered pages
+    // Safe footer on all buffered pages (lineBreak: false + bottom margin 0 prevents pdfkit blank page creation)
     const pageCount = doc.bufferedPageRange().count;
     for (let i = 0; i < pageCount; i++) {
       doc.switchToPage(i);
-      const y = doc.page.height - 46;
-      doc.moveTo(42, y - 6).lineTo(42 + pageW, y - 6).strokeColor(lineColor).lineWidth(0.5).stroke();
+      const prevBottom = doc.page.margins.bottom;
+      doc.page.margins.bottom = 0;
+      const y = doc.page.height - 32;
+      doc.moveTo(margin, y - 6).lineTo(margin + pageW, y - 6).strokeColor(border).lineWidth(0.5).stroke();
       doc
         .fillColor(muted)
         .font('Helvetica')
-        .fontSize(8)
-        .text(
-          'Estimate based on the values entered. Actual consumption depends on marker efficiency and fabric.',
-          42,
-          y,
-          { width: pageW * 0.72 }
-        );
+        .fontSize(7.5)
+        .text(`${env.COMPANY_NAME}  |  ${estimate.reference_no}`, margin, y, {
+          width: pageW * 0.7,
+          lineBreak: false,
+        });
       doc
-        .fillColor(ink)
-        .font('Helvetica-Bold')
-        .fontSize(8)
-        .text(env.COMPANY_NAME, 42, y, { width: pageW, align: 'right' });
+        .fillColor(muted)
+        .font('Helvetica')
+        .fontSize(7.5)
+        .text(`Page ${i + 1} of ${pageCount}`, margin, y, {
+          width: pageW,
+          align: 'right',
+          lineBreak: false,
+        });
+      doc.page.margins.bottom = prevBottom;
     }
 
     doc.end();

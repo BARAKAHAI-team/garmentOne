@@ -6,7 +6,7 @@ import { JobOrderFormClient } from '@/components/features/jobs/JobOrderFormClien
 export const metadata: Metadata = {
   title: 'Custom Job Orders',
   description:
-    'Upload tech packs, sketches and size charts to request pattern making, grading or fabric consumption studies.',
+    'Upload tech packs, sketches and size charts to request pattern making, garment design or fabric consumption studies.',
 };
 
 export default function NewJobOrderPage() {
@@ -20,7 +20,7 @@ export default function NewJobOrderPage() {
             Custom job orders
           </h1>
           <p className="mt-3 text-[15px] text-muted">
-            Upload tech packs, sketches and size charts to get a quote for pattern making, grading or consumption analysis.
+            Upload tech packs, sketches and size charts to get a quote for pattern making, garment design or consumption analysis.
           </p>
         </div>
 
