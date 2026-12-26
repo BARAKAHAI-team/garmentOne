@@ -1,13 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import { ChevronDown } from 'lucide-react';
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@/components/ui/Accordion';
 import { cn } from '@/lib/cn';
 import {
   buildNumericScope,
@@ -26,7 +19,6 @@ import type {
   PublicGarmentDefinition,
 } from '@/lib/calculator/types';
 import { ContrastSection } from './ContrastSection';
-import { FieldRenderer } from './FieldRenderer';
 
 interface GarmentFormProps {
   definition: PublicGarmentDefinition;
@@ -52,6 +44,14 @@ interface GarmentFormProps {
   onChangeGroupAssignment: (pieceKeys: string[], fabricKey: string) => void;
 }
 
+function unitLabel(field: PublicFieldDef): string {
+  if (field.type === 'toggle') return '0 / 1';
+  if (field.type === 'integer') return 'QTY';
+  if (!field.unit) return '';
+  if (field.unit === 'inch' || field.unit === 'in') return 'INCH';
+  return field.unit.toUpperCase();
+}
+
 export function GarmentForm({
   definition,
   line,
@@ -60,22 +60,17 @@ export function GarmentForm({
   errors,
   warnings,
   showAllErrors,
-  openSections,
-  isMobile,
   isMatrixMobile,
-  onOpenSectionsChange,
   fieldRefs,
   onChangeField,
   onBlurField,
   onApplySample,
-  onOpenContrastSection,
   onAddFabric,
   onRemoveFabric,
   onChangeFabricName,
   onChangeAssignment,
   onChangeGroupAssignment,
 }: GarmentFormProps) {
-  const [marginsOpen, setMarginsOpen] = React.useState(false);
   const [confirmSample, setConfirmSample] = React.useState(false);
 
   const numericScope = React.useMemo(
@@ -90,14 +85,6 @@ export function GarmentForm({
         getEffectiveAssignments(definition, line.assignments, line.addedFabrics, numericScope),
         numericScope
       ),
-    [definition, line.assignments, line.addedFabrics, numericScope]
-  );
-
-  const movedPartsCount = React.useMemo(
-    () =>
-      Object.keys(
-        getEffectiveAssignments(definition, line.assignments, line.addedFabrics, numericScope)
-      ).length,
     [definition, line.assignments, line.addedFabrics, numericScope]
   );
 
@@ -117,34 +104,69 @@ export function GarmentForm({
     return map;
   }, [warnings]);
 
-  const marginKeys = React.useMemo(() => {
-    const s = new Set<string>();
-    for (const fb of definition.fabrics) {
-      s.add(fb.print_margin_field);
-      s.add(fb.embroidery_margin_field);
-    }
-    return s;
-  }, [definition.fabrics]);
+  const mainFabricDef = React.useMemo(
+    () => definition.fabrics.find((f) => f.key === 'main'),
+    [definition.fabrics]
+  );
 
-  const visibleFieldsOrdered = React.useMemo(() => {
-    const list: PublicFieldDef[] = [];
+  const mainHeaderKeys = React.useMemo(() => {
+    const set = new Set<string>();
+    if (mainFabricDef) {
+      set.add(mainFabricDef.width_field);
+    }
+    for (const f of definition.fields) {
+      if (f.section === 'fabric' && (f.key.includes('shrinkage') || f.unit === '%')) {
+        set.add(f.key);
+      }
+    }
+    return set;
+  }, [definition.fields, mainFabricDef]);
+
+  const mainHeaderFields = React.useMemo(
+    () => definition.fields.filter((f) => mainHeaderKeys.has(f.key)),
+    [definition.fields, mainHeaderKeys]
+  );
+
+  const mainWidthFields = React.useMemo(
+    () => mainHeaderFields.filter((f) => !f.key.includes('shrinkage') && f.unit !== '%'),
+    [mainHeaderFields]
+  );
+
+  const shrinkageFields = React.useMemo(
+    () => mainHeaderFields.filter((f) => f.key.includes('shrinkage') || f.unit === '%'),
+    [mainHeaderFields]
+  );
+
+  const orderedMainHeaderFields = React.useMemo(
+    () => [...mainWidthFields, ...shrinkageFields],
+    [mainWidthFields, shrinkageFields]
+  );
+
+  const sheetRows = React.useMemo(() => {
+    const rows: PublicFieldDef[] = [];
     for (const sec of definition.sections) {
       for (const f of definition.fields) {
         if (f.section !== sec.key) continue;
+        if (f.visible_when_fabric_used) continue;
+        if (mainHeaderKeys.has(f.key)) continue;
         if (!isFieldVisible(f, numericScope, usedFabrics)) continue;
-        if (marginKeys.has(f.key) && !marginsOpen) continue;
-        list.push(f);
+        rows.push(f);
       }
     }
-    return list;
-  }, [definition.sections, definition.fields, numericScope, usedFabrics, marginKeys, marginsOpen]);
+    return rows;
+  }, [definition.sections, definition.fields, mainHeaderKeys, numericScope, usedFabrics]);
 
-  const handleEnterNext = (currentKey: string) => {
-    const idx = visibleFieldsOrdered.findIndex((f) => f.key === currentKey);
+  const navigableKeys = React.useMemo(
+    () => [...orderedMainHeaderFields.map((f) => f.key), ...sheetRows.map((f) => f.key)],
+    [orderedMainHeaderFields, sheetRows]
+  );
+
+  const moveFocus = (currentKey: string, delta: number) => {
+    const idx = navigableKeys.indexOf(currentKey);
     if (idx === -1) return;
-    const next = visibleFieldsOrdered[idx + 1];
+    const next = navigableKeys[idx + delta];
     if (next) {
-      fieldRefs.current[next.key]?.focus();
+      fieldRefs.current[next]?.focus();
     }
   };
 
@@ -164,139 +186,27 @@ export function GarmentForm({
     onApplySample();
   };
 
-  const contrastStatusText =
-    movedPartsCount > 0
-      ? `${movedPartsCount} ${movedPartsCount === 1 ? 'part' : 'parts'} moved`
-      : 'Optional';
-
-  const sectionStatus = (sectionKey: string): string => {
-    const secFields = definition.fields.filter(
-      (f) =>
-        f.section === sectionKey &&
-        !f.visible_when_fabric_used &&
-        isFieldVisible(f, numericScope, usedFabrics)
-    );
-    const reqFields = secFields.filter((f) => f.required && f.default === undefined);
-    if (reqFields.length === 0) return 'Optional';
-
-    let missing = 0;
-    for (const f of reqFields) {
-      const val = parseDecimalInput(line.rawInputs[f.key]);
-      if (val === null || val <= 0) missing += 1;
-    }
-    return missing === 0 ? 'Done' : `${missing} left`;
-  };
-
-  const renderSectionContent = (secKey: string) => {
-    const allInSec = definition.fields.filter(
-      (f) =>
-        f.section === secKey &&
-        !f.visible_when_fabric_used &&
-        isFieldVisible(f, numericScope, usedFabrics)
-    );
-    const regularFields = allInSec.filter((f) => !marginKeys.has(f.key));
-    const marginFields = allInSec.filter((f) => marginKeys.has(f.key));
-
-    return (
-      <div className="space-y-4">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {regularFields.map((field) => {
-            const visibleError =
-              showAllErrors || line.touched[field.key] ? errorMap.get(field.key) : undefined;
-            const spanFull = field.type === 'toggle' || field.type === 'integer';
-            return (
-              <div key={field.key} className={spanFull ? 'sm:col-span-2 border-t border-line/60 pt-2 first:border-t-0 first:pt-0' : ''}>
-                <FieldRenderer
-                  field={field}
-                  rawValue={line.rawInputs[field.key] ?? ''}
-                  error={visibleError}
-                  warning={warningMap.get(field.key)}
-                  inputRef={(el) => {
-                    fieldRefs.current[field.key] = el;
-                  }}
-                  onChange={onChangeField}
-                  onBlur={onBlurField}
-                  onEnterNext={handleEnterNext}
-                />
-              </div>
-            );
-          })}
-        </div>
-
-        {secKey === 'fabric' && contrastFeatureEnabled && (
-          <div className="pt-1">
-            <button
-              type="button"
-              onClick={onOpenContrastSection}
-              className="min-h-[36px] text-[14px] font-medium text-gold-text underline underline-offset-4 transition-colors duration-150 hover:text-ink cursor-pointer"
-            >
-              Cut some parts from another fabric
-            </button>
-          </div>
-        )}
-
-        {secKey === 'fabric' && marginFields.length > 0 && (
-          <div className="border-t border-line pt-3">
-            <button
-              type="button"
-              aria-expanded={marginsOpen}
-              onClick={() => setMarginsOpen((v) => !v)}
-              className="inline-flex min-h-[44px] items-center gap-2 text-[14px] font-medium text-gold-text underline-offset-4 hover:text-ink hover:underline cursor-pointer"
-            >
-              <span>Add a print or embroidery margin</span>
-              <ChevronDown
-                className={cn(
-                  'h-4 w-4 transition-transform duration-150',
-                  marginsOpen && 'rotate-180'
-                )}
-                strokeWidth={1.5}
-                aria-hidden="true"
-              />
-            </button>
-
-            {marginsOpen && (
-              <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {marginFields.map((field) => (
-                  <FieldRenderer
-                    key={field.key}
-                    field={field}
-                    rawValue={line.rawInputs[field.key] ?? ''}
-                    error={
-                      showAllErrors || line.touched[field.key] ? errorMap.get(field.key) : undefined
-                    }
-                    warning={warningMap.get(field.key)}
-                    inputRef={(el) => {
-                      fieldRefs.current[field.key] = el;
-                    }}
-                    onChange={onChangeField}
-                    onBlur={onBlurField}
-                    onEnterNext={handleEnterNext}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-    );
-  };
+  const getFieldError = (key: string) =>
+    showAllErrors || line.touched[key] ? errorMap.get(key) : undefined;
 
   return (
-    <div className="rounded-[10px] border-[1.5px] border-ink/35 bg-paper">
-      {/* Header toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/20 px-5 py-4">
-        <div>
-          <h2 className="font-heading-line text-ink">{line.label}</h2>
-          <p className="text-[13px] text-muted tabular-nums">
-            {definition.name} v{definition.version}
-          </p>
+    <div className="overflow-hidden rounded-[8px] border border-ink/35 bg-paper">
+      {/* Spreadsheet title bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/25 bg-cream px-4 py-2.5">
+        <div className="flex items-center gap-2.5">
+          <span className="inline-block rounded-[4px] border border-ink/25 bg-paper px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.05em] text-ink">
+            ENTRY
+          </span>
+          <h2 className="text-[16px] font-bold tracking-[-0.01em] text-ink">
+            {definition.name} — Fabric Consumption Sheet
+          </h2>
         </div>
 
         {definition.presets.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
             {confirmSample ? (
-              <div className="flex items-center gap-2 rounded-[6px] border border-line bg-cream px-3 py-1.5 text-[13px]">
-                <span className="text-ink">Replace entered measurements?</span>
+              <div className="flex items-center gap-2 rounded-[4px] border border-line bg-paper px-2.5 py-1 text-[12px]">
+                <span className="text-ink">Replace entered values?</span>
                 <button
                   type="button"
                   onClick={handleSampleClick}
@@ -316,7 +226,7 @@ export function GarmentForm({
               <button
                 type="button"
                 onClick={handleSampleClick}
-                className="min-h-[44px] px-2 text-[14px] font-medium text-gold-text underline underline-offset-4 transition-colors duration-150 hover:text-ink cursor-pointer"
+                className="rounded-[4px] border border-ink/25 bg-paper px-3 py-1 text-[12px] font-semibold text-ink transition-colors hover:bg-cream cursor-pointer"
               >
                 Use sample values
               </button>
@@ -325,149 +235,242 @@ export function GarmentForm({
         )}
       </div>
 
-      {/* Sections rendered strictly from the garment definition */}
-      <div className="px-5">
-        {isMobile ? (
-          <Accordion
-            type="single"
-            collapsible
-            value={openSections[0] ?? ''}
-            onValueChange={(val) => onOpenSectionsChange(val ? [val] : [])}
-          >
-            {definition.sections.map((sec) => {
-              const status = sectionStatus(sec.key);
-              return (
-                <AccordionItem key={sec.key} value={sec.key}>
-                  <AccordionTrigger>
-                    <span className="flex w-full items-center justify-between pr-3">
-                      <span className="font-semibold">{sec.label}</span>
-                      <span
-                        className={cn(
-                          'text-[13px] font-medium tabular-nums',
-                          status === 'Done'
-                            ? 'text-ink'
-                            : status === 'Optional'
-                              ? 'text-muted'
-                              : 'text-gold-text'
-                        )}
-                      >
-                        {status}
-                      </span>
-                    </span>
-                  </AccordionTrigger>
-                  <AccordionContent>{renderSectionContent(sec.key)}</AccordionContent>
-                </AccordionItem>
-              );
-            })}
-            {contrastFeatureEnabled && (
-              <AccordionItem value="contrast">
-                <AccordionTrigger>
-                  <span className="flex w-full items-center justify-between pr-3">
-                    <span className="font-semibold">Contrast and bias fabrics</span>
-                    <span
-                      className={cn(
-                        'text-[13px] font-medium tabular-nums',
-                        movedPartsCount > 0 ? 'text-ink' : 'text-muted'
-                      )}
+      {/* Main fabric top Excel header strip (Width + merged Shrinkage) */}
+      <div className="overflow-x-auto border-b border-ink/25">
+        <table className="w-full border-collapse text-left text-[13px]">
+          <thead>
+            <tr className="border-b border-line bg-cream text-[11px] font-bold uppercase tracking-[0.04em] text-ink">
+              <th
+                rowSpan={shrinkageFields.length > 0 ? 2 : 1}
+                className="w-10 border-r border-line px-2 py-1.5 text-center align-middle"
+              >
+                #
+              </th>
+              <th
+                rowSpan={shrinkageFields.length > 0 ? 2 : 1}
+                className="border-r border-line px-3 py-1.5 align-middle"
+              >
+                MAIN FABRIC
+              </th>
+              {mainWidthFields.map((f) => (
+                <th
+                  key={f.key}
+                  rowSpan={shrinkageFields.length > 0 ? 2 : 1}
+                  className="border-r border-line px-3 py-1.5 text-center align-middle last:border-r-0"
+                >
+                  {f.label} {f.unit ? `(${unitLabel(f)})` : ''}
+                </th>
+              ))}
+              {shrinkageFields.length > 0 && (
+                <th
+                  colSpan={shrinkageFields.length}
+                  className="px-3 py-1 text-center"
+                >
+                  SHRINKAGE
+                </th>
+              )}
+            </tr>
+            {shrinkageFields.length > 0 && (
+              <tr className="border-b border-line bg-cream text-[10px] font-bold uppercase tracking-[0.04em] text-muted">
+                {shrinkageFields.map((f) => {
+                  const lowerLabel = f.label.toLowerCase();
+                  const lowerKey = f.key.toLowerCase();
+                  const shortName =
+                    lowerLabel.includes('length') || lowerKey.includes('length')
+                      ? 'LENGTH %'
+                      : lowerLabel.includes('width') || lowerKey.includes('width')
+                        ? 'WIDTH %'
+                        : `${f.label} %`;
+                  return (
+                    <th
+                      key={f.key}
+                      className="border-r border-line px-3 py-1 text-center last:border-r-0"
                     >
-                      {contrastStatusText}
-                    </span>
-                  </span>
-                </AccordionTrigger>
-                <AccordionContent>
-                  <ContrastSection
-                    definition={definition}
-                    line={line}
-                    result={result}
-                    numericScope={numericScope}
-                    errorMap={errorMap}
-                    warningMap={warningMap}
-                    showAllErrors={showAllErrors}
-                    isCompactMobile={isMatrixMobile}
-                    fieldRefs={fieldRefs}
-                    onChangeField={onChangeField}
-                    onBlurField={onBlurField}
-                    onAddFabric={onAddFabric}
-                    onRemoveFabric={onRemoveFabric}
-                    onChangeFabricName={onChangeFabricName}
-                    onChangeAssignment={onChangeAssignment}
-                    onChangeGroupAssignment={onChangeGroupAssignment}
-                  />
-                </AccordionContent>
-              </AccordionItem>
+                      {shortName}
+                    </th>
+                  );
+                })}
+              </tr>
             )}
-          </Accordion>
-        ) : (
-          <Accordion
-            type="multiple"
-            value={openSections}
-            onValueChange={onOpenSectionsChange}
-          >
-            {definition.sections.map((sec) => {
-              const status = sectionStatus(sec.key);
-              return (
-                <AccordionItem key={sec.key} value={sec.key}>
-                  <AccordionTrigger>
-                    <span className="flex w-full items-center justify-between pr-3">
-                      <span className="font-semibold">{sec.label}</span>
-                      <span
-                        className={cn(
-                          'text-[13px] font-medium tabular-nums',
-                          status === 'Done'
-                            ? 'text-ink'
-                            : status === 'Optional'
-                              ? 'text-muted'
-                              : 'text-gold-text'
-                        )}
-                      >
-                        {status}
-                      </span>
-                    </span>
-                  </AccordionTrigger>
-                  <AccordionContent>{renderSectionContent(sec.key)}</AccordionContent>
-                </AccordionItem>
-              );
-            })}
-            {contrastFeatureEnabled && (
-              <AccordionItem value="contrast">
-                <AccordionTrigger>
-                  <span className="flex w-full items-center justify-between pr-3">
-                    <span className="font-semibold">Contrast and bias fabrics</span>
-                    <span
+          </thead>
+          <tbody>
+            <tr className="bg-paper">
+              <td className="border-r border-line bg-cream/60 px-2 py-1.5 text-center text-[11px] text-muted tabular-nums">
+                0
+              </td>
+              <td className="border-r border-line px-3 py-1.5 text-[12px] font-semibold uppercase text-muted">
+                Fabric settings
+              </td>
+              {orderedMainHeaderFields.map((f) => {
+                const err = getFieldError(f.key);
+                return (
+                  <td key={f.key} className="border-r border-line p-0 last:border-r-0">
+                    <input
+                      ref={(el) => {
+                        fieldRefs.current[f.key] = el;
+                      }}
+                      id={`calc-field-${f.key}`}
+                      type="text"
+                      inputMode="decimal"
+                      value={line.rawInputs[f.key] ?? ''}
+                      aria-label={f.label}
+                      aria-invalid={Boolean(err)}
+                      onChange={(e) => onChangeField(f.key, e.target.value)}
+                      onBlur={() => onBlurField(f.key)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === 'ArrowDown') {
+                          e.preventDefault();
+                          moveFocus(f.key, 1);
+                        } else if (e.key === 'ArrowUp') {
+                          e.preventDefault();
+                          moveFocus(f.key, -1);
+                        }
+                      }}
+                      placeholder="0"
                       className={cn(
-                        'text-[13px] font-medium tabular-nums',
-                        movedPartsCount > 0 ? 'text-ink' : 'text-muted'
+                        'h-9 w-full bg-paper px-3 text-center text-[13px] font-semibold text-ink tabular-nums focus:bg-cream/40 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-ink',
+                        err && 'bg-error/10 text-error'
                       )}
-                    >
-                      {contrastStatusText}
-                    </span>
-                  </span>
-                </AccordionTrigger>
-                <AccordionContent>
-                  <ContrastSection
-                    definition={definition}
-                    line={line}
-                    result={result}
-                    numericScope={numericScope}
-                    errorMap={errorMap}
-                    warningMap={warningMap}
-                    showAllErrors={showAllErrors}
-                    isCompactMobile={isMatrixMobile}
-                    fieldRefs={fieldRefs}
-                    onChangeField={onChangeField}
-                    onBlurField={onBlurField}
-                    onAddFabric={onAddFabric}
-                    onRemoveFabric={onRemoveFabric}
-                    onChangeFabricName={onChangeFabricName}
-                    onChangeAssignment={onChangeAssignment}
-                    onChangeGroupAssignment={onChangeGroupAssignment}
-                  />
-                </AccordionContent>
-              </AccordionItem>
-            )}
-          </Accordion>
-        )}
+                    />
+                  </td>
+                );
+              })}
+            </tr>
+          </tbody>
+        </table>
       </div>
+
+      {/* Main Excel entry grid */}
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-left text-[13px]">
+          <thead>
+            <tr className="border-b border-line bg-cream text-[11px] font-bold uppercase tracking-[0.04em] text-muted">
+              <th className="w-10 border-r border-line px-2 py-1.5 text-center">#</th>
+              <th className="border-r border-line px-3 py-1.5">Measurement / Option</th>
+              <th className="w-32 border-r border-line px-3 py-1.5 text-right sm:w-40">Value</th>
+              <th className="w-16 px-2 py-1.5 text-center">Unit</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {sheetRows.map((field, idx) => {
+              const err = getFieldError(field.key);
+              const warn = warningMap.get(field.key);
+              const isToggle = field.type === 'toggle';
+              const checked = Boolean(parseDecimalInput(line.rawInputs[field.key]) ?? field.default ?? 0);
+
+              return (
+                <tr key={field.key} className="hover:bg-cream/40">
+                  <td className="border-r border-line bg-cream/60 px-2 py-1 text-center text-[11px] text-muted tabular-nums">
+                    {idx + 1}
+                  </td>
+                  <td className="border-r border-line px-3 py-1">
+                    <label
+                      htmlFor={`calc-field-${field.key}`}
+                      className="block cursor-pointer text-[13px] font-medium text-ink"
+                    >
+                      {field.label}
+                    </label>
+                    {err && (
+                      <p role="alert" className="text-[11px] font-medium text-error">
+                        {err}
+                      </p>
+                    )}
+                    {!err && warn && (
+                      <p className="text-[11px] text-muted">{warn}</p>
+                    )}
+                  </td>
+                  <td className="border-r border-line p-0">
+                    {isToggle ? (
+                      <button
+                        ref={(el) => {
+                          fieldRefs.current[field.key] = el;
+                        }}
+                        id={`calc-field-${field.key}`}
+                        type="button"
+                        role="switch"
+                        aria-checked={checked}
+                        onClick={() => {
+                          onChangeField(field.key, checked ? '0' : '1');
+                          onBlurField(field.key);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'ArrowDown') {
+                            e.preventDefault();
+                            moveFocus(field.key, 1);
+                          } else if (e.key === 'ArrowUp') {
+                            e.preventDefault();
+                            moveFocus(field.key, -1);
+                          }
+                        }}
+                        className={cn(
+                          'flex h-8 w-full items-center justify-end gap-2 px-3 text-[12px] font-semibold tabular-nums cursor-pointer focus:outline-none focus:ring-2 focus:ring-inset focus:ring-ink',
+                          checked ? 'bg-cream text-ink' : 'bg-paper text-muted'
+                        )}
+                      >
+                        <span>{checked ? '1 (Yes)' : '0 (No)'}</span>
+                      </button>
+                    ) : (
+                      <input
+                        ref={(el) => {
+                          fieldRefs.current[field.key] = el;
+                        }}
+                        id={`calc-field-${field.key}`}
+                        type="text"
+                        inputMode={field.type === 'integer' ? 'numeric' : 'decimal'}
+                        value={line.rawInputs[field.key] ?? ''}
+                        aria-invalid={Boolean(err)}
+                        onChange={(e) => onChangeField(field.key, e.target.value)}
+                        onBlur={() => onBlurField(field.key)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === 'ArrowDown') {
+                            e.preventDefault();
+                            moveFocus(field.key, 1);
+                          } else if (e.key === 'ArrowUp') {
+                            e.preventDefault();
+                            moveFocus(field.key, -1);
+                          }
+                        }}
+                        placeholder="0"
+                        className={cn(
+                          'h-8 w-full bg-paper px-3 text-right text-[13px] font-medium text-ink tabular-nums placeholder:text-muted/50 focus:bg-cream/40 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-ink',
+                          err && 'bg-error/10 text-error'
+                        )}
+                      />
+                    )}
+                  </td>
+                  <td className="bg-cream/40 px-2 py-1 text-center text-[11px] font-medium text-muted">
+                    {unitLabel(field)}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Contrast 1, Contrast 2 & Bias Excel block (added by default) */}
+      {contrastFeatureEnabled && (
+        <div className="border-t border-ink/30">
+          <ContrastSection
+            definition={definition}
+            line={line}
+            result={result}
+            numericScope={numericScope}
+            errorMap={errorMap}
+            warningMap={warningMap}
+            showAllErrors={showAllErrors}
+            isCompactMobile={isMatrixMobile}
+            fieldRefs={fieldRefs}
+            onChangeField={onChangeField}
+            onBlurField={onBlurField}
+            onAddFabric={onAddFabric}
+            onRemoveFabric={onRemoveFabric}
+            onChangeFabricName={onChangeFabricName}
+            onChangeAssignment={onChangeAssignment}
+            onChangeGroupAssignment={onChangeGroupAssignment}
+          />
+        </div>
+      )}
     </div>
   );
 }

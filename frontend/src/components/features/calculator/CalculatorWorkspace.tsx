@@ -21,6 +21,7 @@ import {
 import {
   getEffectiveAssignments,
   getUsedFabrics,
+  isComponentVisible,
   isFieldVisible,
 } from '@/lib/calculator/visibility';
 import type {
@@ -29,8 +30,8 @@ import type {
   GarmentsListResponse,
   PublicGarmentDefinition,
 } from '@/lib/calculator/types';
+import { CalculatorOnboardingModal } from './CalculatorOnboarding';
 import { GarmentForm } from './GarmentForm';
-import { GarmentsRail } from './GarmentsRail';
 import { MobileStickyBar } from './MobileStickyBar';
 import { ResultPanel } from './ResultPanel';
 import { ReviewDownloadSheet } from './ReviewDownloadSheet';
@@ -63,6 +64,8 @@ type Action =
       lineId: string;
       rawInputs: Record<string, string>;
       addedFabrics?: string[];
+      assignments?: Record<string, string>;
+      ratesRaw?: Record<string, string>;
     }
   | {
       type: 'ADD_FABRIC';
@@ -83,18 +86,32 @@ type Action =
   | { type: 'SET_RATE'; lineId: string; fabricKey: string; raw: string }
   | { type: 'SET_META'; meta: EstimateMeta };
 
-function createLineDraft(def: PublicGarmentDefinition, indexNum: number): EstimateLineDraft {
+function createLineDraft(def: PublicGarmentDefinition): EstimateLineDraft {
+  const rawInputs = buildInitialRawInputs(def.fields);
+  const mainFab = def.fabrics.find((f) => f.key === 'main');
+  const mainWidth = (mainFab && rawInputs[mainFab.width_field]) || '56';
+  const mainPrint = (mainFab && rawInputs[mainFab.print_margin_field]) || '0';
+  const mainEmb = (mainFab && rawInputs[mainFab.embroidery_margin_field]) || '0';
+
+  const extraFabrics = def.fabrics.filter((f) => f.key !== 'main').map((f) => f.key);
+  for (const fb of def.fabrics) {
+    if (fb.key === 'main') continue;
+    if (!rawInputs[fb.width_field]) rawInputs[fb.width_field] = mainWidth;
+    if (!rawInputs[fb.print_margin_field]) rawInputs[fb.print_margin_field] = mainPrint;
+    if (!rawInputs[fb.embroidery_margin_field]) rawInputs[fb.embroidery_margin_field] = mainEmb;
+  }
+
   return {
     id: `line-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     garmentSlug: def.slug,
     garmentName: def.name,
     version: def.version,
-    label: `${def.name} ${indexNum}`,
-    rawInputs: buildInitialRawInputs(def.fields),
+    label: def.name,
+    rawInputs,
     assignments: {},
-    addedFabrics: [],
+    addedFabrics: extraFabrics,
     fabricNames: {},
-    contrastEnabled: false,
+    contrastEnabled: extraFabrics.length > 0,
     quantityRaw: '1',
     ratesRaw: { main: '' },
     touched: {},
@@ -169,6 +186,8 @@ function reducer(state: WorkspaceState, action: Action): WorkspaceState {
                 ...l,
                 rawInputs: { ...l.rawInputs, ...action.rawInputs },
                 addedFabrics: action.addedFabrics ?? l.addedFabrics,
+                assignments: action.assignments ?? l.assignments,
+                ratesRaw: action.ratesRaw ? { ...l.ratesRaw, ...action.ratesRaw } : l.ratesRaw,
                 contrastEnabled: Boolean(
                   (action.addedFabrics && action.addedFabrics.length > 0) || l.contrastEnabled
                 ),
@@ -298,7 +317,7 @@ export function CalculatorWorkspace({
 
   const [state, dispatch] = React.useReducer(reducer, null, () => {
     if (initialDefaultDef) {
-      const first = createLineDraft(initialDefaultDef, 1);
+      const first = createLineDraft(initialDefaultDef);
       return { lines: [first], activeLineId: first.id, meta: {} };
     }
     return { lines: [], activeLineId: '', meta: {} };
@@ -309,6 +328,9 @@ export function CalculatorWorkspace({
   const [addMenuOpen, setAddMenuOpen] = React.useState(false);
   const [addingSlug, setAddingSlug] = React.useState<string | null>(null);
   const [reviewOpen, setReviewOpen] = React.useState(false);
+  const [onboardingModalOpen, setOnboardingModalOpen] = React.useState(
+    () => !initialDefaultDef && !initialGarmentSlug
+  );
   const [showAllErrors, setShowAllErrors] = React.useState(false);
   const [isMobile, setIsMobile] = React.useState(false);
   const [isMatrixMobile, setIsMatrixMobile] = React.useState(false);
@@ -363,7 +385,7 @@ export function CalculatorWorkspace({
         }
 
         if (state.lines.length === 0) {
-          const first = createLineDraft(def, 1);
+          const first = createLineDraft(def);
           dispatch({ type: 'INIT_LINE', line: first });
           const firstIncomplete = def.sections.find((sec) =>
             def.fields.some((f) => f.section === sec.key && f.required && f.default === undefined)
@@ -449,9 +471,8 @@ export function CalculatorWorkspace({
         def = await fetchGarmentDefinition(slug);
         setDefinitionsBySlug((prev) => ({ ...prev, [def.slug]: def }));
       }
-      const countSame = state.lines.filter((l) => l.garmentSlug === slug).length;
-      const nextLine = createLineDraft(def, countSame + 1);
-      dispatch({ type: 'ADD_LINE', line: nextLine });
+      const nextLine = createLineDraft(def);
+      dispatch({ type: 'INIT_LINE', line: nextLine });
       const firstIncomplete = def.sections.find((sec) =>
         def.fields.some((f) => f.section === sec.key && f.required && f.default === undefined)
       );
@@ -552,11 +573,52 @@ export function CalculatorWorkspace({
     const extraFabricKeys = garmentsList?.features.contrast
       ? activeDef.fabrics.filter((f) => f.key !== 'main').map((f) => f.key)
       : undefined;
+
+    const sampleAssignments: Record<string, string> = {};
+    if (extraFabricKeys && extraFabricKeys.length > 0) {
+      const scope = buildNumericScope(activeDef.fields, fresh);
+      const assignablePieces: string[] = [];
+      for (const comp of activeDef.components) {
+        if (!comp.assignable || !isComponentVisible(comp, scope)) continue;
+        for (const p of comp.pieces) {
+          assignablePieces.push(`${comp.key}.${p.key}`);
+        }
+      }
+      const preferred: Record<string, string[]> = {
+        contrast_1: ['collar.top', 'collar.inner'],
+        contrast_2: ['cuff.top', 'cuff.inner'],
+        bias: ['front_placket.top'],
+      };
+      const usedPieces = new Set<string>();
+      for (const fk of extraFabricKeys) {
+        const picks = (preferred[fk] ?? []).filter((pk) => assignablePieces.includes(pk));
+        if (picks.length > 0) {
+          for (const pk of picks) {
+            sampleAssignments[pk] = fk;
+            usedPieces.add(pk);
+          }
+        } else {
+          const fallback = assignablePieces.find((pk) => !usedPieces.has(pk));
+          if (fallback) {
+            sampleAssignments[fallback] = fk;
+            usedPieces.add(fallback);
+          }
+        }
+      }
+    }
+
     dispatch({
       type: 'APPLY_PRESET',
       lineId: activeLine.id,
       rawInputs: fresh,
       addedFabrics: extraFabricKeys,
+      assignments: sampleAssignments,
+      ratesRaw: {
+        main: '140',
+        contrast_1: '220',
+        contrast_2: '240',
+        bias: '180',
+      },
     });
   };
 
@@ -642,36 +704,21 @@ export function CalculatorWorkspace({
         </div>
       )}
 
-      {/* Multi-garment rail with Add garment dropdown */}
-      <div ref={railRef}>
-        <GarmentsRail
-          lines={state.lines}
-          activeLineId={activeLine?.id ?? ''}
-          resultsByLine={resultsByLine}
-          garments={garmentsList?.garments ?? []}
-          addMenuOpen={addMenuOpen}
-          addingSlug={addingSlug}
-          onAddMenuOpenChange={setAddMenuOpen}
-          onSelectLine={(id) => dispatch({ type: 'SELECT_LINE', id })}
-          onRenameLine={(id, label) => dispatch({ type: 'RENAME_LINE', id, label })}
-          onDuplicateLine={(id) =>
-            dispatch({
-              type: 'DUPLICATE_LINE',
-              id,
-              newId: `line-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-            })
-          }
-          onRemoveLine={(id) => dispatch({ type: 'REMOVE_LINE', id })}
-          onSelectGarmentToAdd={(slug) => void appendGarmentLine(slug)}
-        />
-      </div>
-
       {!activeLine ? (
         <div className="rounded-[10px] border border-line bg-paper p-8 md:p-10">
           <h2 className="font-heading-line text-ink">No garment selected</h2>
           <p className="mt-2 max-w-[52ch] text-[15px] leading-[1.6] text-muted">
-            Open the Add garment dropdown above and choose a garment to enter measurements and calculate fabric consumption.
+            Choose Male or Female and pick a garment type to enter measurements and calculate fabric consumption.
           </p>
+          <div className="mt-5">
+            <Button
+              type="button"
+              variant="primary"
+              onClick={() => setOnboardingModalOpen(true)}
+            >
+              Choose gender &amp; garment
+            </Button>
+          </div>
         </div>
       ) : !activeDef ? (
         <div className="rounded-[10px] border border-line bg-paper p-8 text-[15px] text-muted">
@@ -682,6 +729,15 @@ export function CalculatorWorkspace({
           {/* Desktop two-column split: 7/12 form left, 5/12 sticky result right */}
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
+              <div className="mb-3 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setOnboardingModalOpen(true)}
+                  className="text-[13px] font-medium text-gold-text underline underline-offset-4 hover:text-ink cursor-pointer"
+                >
+                  Change gender / garment
+                </button>
+              </div>
               <GarmentForm
                 definition={activeDef}
                 line={activeLine}
@@ -768,7 +824,7 @@ export function CalculatorWorkspace({
                   onChangeRate={(fabricKey, raw) =>
                     dispatch({ type: 'SET_RATE', lineId: activeLine.id, fabricKey, raw })
                   }
-                  onAddGarment={handleAddGarmentClick}
+                  onAddGarment={() => setOnboardingModalOpen(true)}
                   onReviewDownload={() => {
                     setShowAllErrors(true);
                     if (allLinesValid) setReviewOpen(true);
@@ -811,6 +867,13 @@ export function CalculatorWorkspace({
           )}
         </>
       )}
+
+      <CalculatorOnboardingModal
+        open={onboardingModalOpen}
+        onOpenChange={setOnboardingModalOpen}
+        availableGarments={garmentsList?.garments ?? []}
+        onSelectGarment={(slug) => void appendGarmentLine(slug)}
+      />
 
       {/* Review, save and download sheet */}
       <ReviewDownloadSheet

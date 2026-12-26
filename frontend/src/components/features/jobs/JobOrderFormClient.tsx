@@ -25,7 +25,7 @@ const jobSchema = z.object({
   phone: z.string().trim().min(10, 'Enter a valid phone or WhatsApp number.'),
   email: z.string().trim().email('Enter a valid email address.'),
   service: z.enum(
-    ['Pattern making', 'Garment design', 'Fabric consumption', 'Pattern grading', 'Other'],
+    ['Pattern making', 'Garment design', 'Fabric consumption', 'Other'],
     { message: 'Select a service.' }
   ),
   description: z
@@ -40,7 +40,6 @@ const SERVICE_OPTIONS: Array<{ value: JobServiceType; label: string }> = [
   { value: 'Pattern making', label: 'Pattern making' },
   { value: 'Garment design', label: 'Garment design' },
   { value: 'Fabric consumption', label: 'Fabric consumption' },
-  { value: 'Pattern grading', label: 'Pattern grading' },
   { value: 'Other', label: 'Other' },
 ];
 
@@ -357,7 +356,7 @@ export function JobOrderFormClient() {
   return (
     <AuthGate
       title="Sign in to submit a job order"
-      description="Sign in so your custom pattern, grading or costing enquiry is linked to your account and Job ID."
+      description="Sign in with Google so your custom pattern, design or costing enquiry is linked to your account and Job ID."
     >
       <JobOrderFormContent />
     </AuthGate>

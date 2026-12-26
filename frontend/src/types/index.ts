@@ -194,7 +194,6 @@ export type JobServiceType =
   | 'Pattern making'
   | 'Garment design'
   | 'Fabric consumption'
-  | 'Pattern grading'
   | 'Other';
 
 export type JobOrderStatus =

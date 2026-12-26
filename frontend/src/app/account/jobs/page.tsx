@@ -41,7 +41,7 @@ export default function AccountJobsPage() {
         <div>
           <h1 className="text-[28px] font-black tracking-[-0.02em] text-ink">Job orders</h1>
           <p className="mt-1 text-[14px] text-muted">
-            Custom pattern making, grading and consumption enquiries linked to your account.
+            Custom pattern making, garment design and consumption enquiries linked to your account.
           </p>
         </div>
         <Link href="/jobs/new" className={buttonClasses({ variant: 'primary', size: 'sm' })}>
@@ -59,7 +59,7 @@ export default function AccountJobsPage() {
       ) : jobs.length === 0 ? (
         <EmptyState
           title="No job orders yet"
-          description="Submit a tech pack or measurement brief to request pattern making or grading."
+          description="Submit a tech pack or measurement brief to request pattern making or garment design."
         />
       ) : (
         <div className="overflow-x-auto rounded-[10px] border border-line bg-paper">
