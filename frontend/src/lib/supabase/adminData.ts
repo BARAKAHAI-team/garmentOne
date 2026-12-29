@@ -112,20 +112,111 @@ async function callAdminUploadApi<T>(formData: FormData): Promise<T> {
 }
 
 // -----------------------------------------------------------------------------
-// Storage uploads
+// Storage uploads (direct-to-Cloudinary / direct-to-R2 to bypass Vercel 4.5 MB limit)
 // -----------------------------------------------------------------------------
+
+const VERCEL_SAFE_FALLBACK_BYTES = 4 * 1024 * 1024; // 4 MB
+const MAX_DIRECT_UPLOAD_BYTES = 250 * 1024 * 1024; // 250 MB
+
+async function callStorageJson<T>(
+  path: string,
+  body: Record<string, unknown>
+): Promise<T> {
+  const backendBase = getBackendApiBase();
+  if (!backendBase) {
+    throw new Error('Backend URL is not configured for direct uploads.');
+  }
+  const authHeaders = await getAdminAuthHeaders();
+  const res = await fetch(`${backendBase}${path}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...authHeaders,
+    },
+    body: JSON.stringify(body),
+  });
+  const json = (await res.json().catch(() => null)) as { data?: T; error?: string } | null;
+  if (!res.ok) {
+    throw new Error(json?.error ?? `Storage request failed (${res.status})`);
+  }
+  return json?.data as T;
+}
 
 export async function uploadPublicAsset(
   file: File,
   folder: 'patterns' | 'products' | 'posts' | 'product-prints',
   slug: string
 ): Promise<string> {
-  const formData = new FormData();
-  formData.append('action', 'uploadPublicAsset');
-  formData.append('folder', folder);
-  formData.append('slug', slug);
-  formData.append('file', file);
-  return callAdminUploadApi<string>(formData);
+  if (file.size > MAX_DIRECT_UPLOAD_BYTES) {
+    throw new Error('File exceeds the 250 MB upload limit.');
+  }
+
+  // Try direct upload first (bypasses Vercel serverless body size limit)
+  try {
+    if (folder === 'product-prints') {
+      const presigned = await callStorageJson<{
+        uploadUrl: string;
+        r2Uri: string;
+        contentType: string;
+      }>('/storage/presign-r2', {
+        target: 'product-print',
+        slug,
+        fileName: file.name,
+        mimeType: file.type || 'application/octet-stream',
+        sizeBytes: file.size,
+      });
+
+      const putRes = await fetch(presigned.uploadUrl, {
+        method: 'PUT',
+        headers: { 'Content-Type': presigned.contentType },
+        body: file,
+      });
+      if (!putRes.ok) {
+        throw new Error(`Direct R2 upload failed (${putRes.status}).`);
+      }
+      return presigned.r2Uri;
+    }
+
+    const signed = await callStorageJson<{
+      uploadUrl: string;
+      apiKey: string;
+      timestamp: number;
+      signature: string;
+      folder: string;
+      publicId: string;
+    }>('/storage/sign-cloudinary', { folder, slug });
+
+    const form = new FormData();
+    form.append('file', file);
+    form.append('api_key', signed.apiKey);
+    form.append('timestamp', String(signed.timestamp));
+    form.append('signature', signed.signature);
+    form.append('folder', signed.folder);
+    form.append('public_id', signed.publicId);
+
+    const cldRes = await fetch(signed.uploadUrl, { method: 'POST', body: form });
+    const cldJson = (await cldRes.json().catch(() => null)) as {
+      secure_url?: string;
+      error?: { message?: string };
+    } | null;
+    if (!cldRes.ok || !cldJson?.secure_url) {
+      throw new Error(cldJson?.error?.message ?? `Cloudinary upload failed (${cldRes.status}).`);
+    }
+    return cldJson.secure_url;
+  } catch (directErr) {
+    // Only fall back to serverless multipart upload for files <= 4 MB
+    if (file.size > VERCEL_SAFE_FALLBACK_BYTES) {
+      throw directErr instanceof Error
+        ? directErr
+        : new Error('Direct upload failed for large file.');
+    }
+    const formData = new FormData();
+    formData.append('action', 'uploadPublicAsset');
+    formData.append('folder', folder);
+    formData.append('slug', slug);
+    formData.append('file', file);
+    return callAdminUploadApi<string>(formData);
+  }
 }
 
 export async function uploadPrivatePatternFile(
@@ -133,14 +224,59 @@ export async function uploadPrivatePatternFile(
   file: File,
   format?: PatternFormat
 ): Promise<PatternFileRecord> {
-  const formData = new FormData();
-  formData.append('action', 'uploadPrivatePatternFile');
-  formData.append('patternId', patternId);
-  if (format) {
-    formData.append('format', format);
+  if (file.size > MAX_DIRECT_UPLOAD_BYTES) {
+    throw new Error('File exceeds the 250 MB upload limit.');
   }
-  formData.append('file', file);
-  return callAdminUploadApi<PatternFileRecord>(formData);
+
+  // Try direct browser -> Cloudflare R2 upload first (bypasses Vercel 4.5 MB limit)
+  try {
+    const presigned = await callStorageJson<{
+      uploadUrl: string;
+      storagePath: string;
+      fileName: string;
+      format: string;
+      contentType: string;
+    }>('/storage/presign-r2', {
+      target: 'pattern-file',
+      patternId,
+      fileName: file.name,
+      mimeType: file.type || 'application/octet-stream',
+      sizeBytes: file.size,
+      format,
+    });
+
+    const putRes = await fetch(presigned.uploadUrl, {
+      method: 'PUT',
+      headers: { 'Content-Type': presigned.contentType },
+      body: file,
+    });
+    if (!putRes.ok) {
+      throw new Error(`Direct R2 upload failed (${putRes.status}).`);
+    }
+
+    return await callStorageJson<PatternFileRecord>('/storage/confirm-pattern-file', {
+      patternId,
+      storagePath: presigned.storagePath,
+      fileName: presigned.fileName,
+      format: presigned.format,
+      sizeBytes: file.size,
+    });
+  } catch (directErr) {
+    // Only fall back to serverless multipart upload for files <= 4 MB
+    if (file.size > VERCEL_SAFE_FALLBACK_BYTES) {
+      throw directErr instanceof Error
+        ? directErr
+        : new Error('Direct R2 upload failed for large file.');
+    }
+    const formData = new FormData();
+    formData.append('action', 'uploadPrivatePatternFile');
+    formData.append('patternId', patternId);
+    if (format) {
+      formData.append('format', format);
+    }
+    formData.append('file', file);
+    return callAdminUploadApi<PatternFileRecord>(formData);
+  }
 }
 
 export async function getPatternFiles(patternId: string): Promise<PatternFileRecord[]> {

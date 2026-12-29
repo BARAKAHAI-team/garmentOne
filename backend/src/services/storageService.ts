@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import {
   isCloudinaryConfigured,
+  signCloudinaryDirectUpload,
   uploadImageToCloudinary,
   uploadJobAttachmentToCloudinary,
 } from '../lib/cloudinary';
@@ -10,6 +11,8 @@ import {
   deleteFromR2,
   getR2ObjectStream,
   getR2SignedDownloadUrl,
+  getR2SignedUploadUrl,
+  headR2Object,
   isR2Configured,
   uploadToR2,
 } from '../lib/r2';
@@ -170,6 +173,142 @@ export async function uploadPrivatePatternFile(params: {
   if (error || !data) {
     await deleteFromR2(key).catch(() => undefined);
     throw new StorageHttpError(400, error?.message ?? 'Could not save pattern file metadata');
+  }
+
+  await syncPatternFormatsFromFiles(params.patternId);
+  return mapPatternFileRow(data as Record<string, unknown>);
+}
+
+export const MAX_DIRECT_UPLOAD_BYTES = 250 * 1024 * 1024; // 250 MB
+
+/**
+ * Generates signed params so the admin browser uploads public images DIRECTLY to Cloudinary,
+ * bypassing Vercel's 4.5 MB serverless body limit without ever exposing CLOUDINARY_API_SECRET.
+ */
+export function signPublicCloudinaryUpload(params: {
+  folder: 'patterns' | 'products' | 'posts' | 'general';
+  slug: string;
+}) {
+  if (!isCloudinaryConfigured()) {
+    throw new StorageHttpError(
+      503,
+      'Cloudinary is not configured. Set CLOUDINARY credentials in backend env.'
+    );
+  }
+  return signCloudinaryDirectUpload(params);
+}
+
+/**
+ * Issues a 5-minute presigned R2 PUT URL so the admin browser uploads large private files
+ * (ZIP, CDR, PDF, AI, DXF, product prints up to 250 MB) DIRECTLY to Cloudflare R2.
+ */
+export async function presignR2DirectUpload(params: {
+  target: 'pattern-file' | 'product-print';
+  patternId?: string;
+  slug?: string;
+  fileName: string;
+  mimeType?: string;
+  sizeBytes?: number;
+  format?: string;
+}) {
+  if (!isR2Configured()) {
+    throw new StorageHttpError(
+      503,
+      'Cloudflare R2 is not configured. Set R2 credentials in backend env.'
+    );
+  }
+  if (!params.fileName?.trim()) {
+    throw new StorageHttpError(400, 'Missing fileName.');
+  }
+  if (typeof params.sizeBytes === 'number' && params.sizeBytes > MAX_DIRECT_UPLOAD_BYTES) {
+    throw new StorageHttpError(413, 'File exceeds the 250 MB maximum upload limit.');
+  }
+
+  const contentType = params.mimeType?.trim() || 'application/octet-stream';
+
+  if (params.target === 'product-print') {
+    const key = buildR2ProductPrintKey(params.slug || 'item', params.fileName);
+    const signed = await getR2SignedUploadUrl({
+      key,
+      contentType,
+      expiresInSeconds: 300,
+    });
+    return {
+      uploadUrl: signed.uploadUrl,
+      storagePath: key,
+      r2Uri: `r2://${key}`,
+      fileName: params.fileName,
+      format: deriveFileFormat(params.fileName, params.format),
+      contentType: signed.contentType,
+      expiresInSeconds: signed.expiresInSeconds,
+    };
+  }
+
+  if (!params.patternId?.trim()) {
+    throw new StorageHttpError(400, 'Missing patternId.');
+  }
+  const resolvedFormat = deriveFileFormat(params.fileName, params.format);
+  const key = buildR2PatternKey(params.patternId, resolvedFormat, params.fileName);
+  const signed = await getR2SignedUploadUrl({
+    key,
+    contentType,
+    expiresInSeconds: 300,
+  });
+
+  return {
+    uploadUrl: signed.uploadUrl,
+    storagePath: key,
+    fileName: params.fileName,
+    format: resolvedFormat,
+    contentType: signed.contentType,
+    expiresInSeconds: signed.expiresInSeconds,
+  };
+}
+
+/**
+ * Verifies a directly uploaded pattern file exists in Cloudflare R2 and records it in Supabase `pattern_files`.
+ */
+export async function confirmPrivatePatternFile(params: {
+  patternId: string;
+  storagePath: string;
+  fileName: string;
+  format?: string;
+  sizeBytes?: number;
+}) {
+  if (!params.patternId?.trim() || !params.storagePath?.trim() || !params.fileName?.trim()) {
+    throw new StorageHttpError(400, 'Missing patternId, storagePath, or fileName.');
+  }
+  if (!params.storagePath.startsWith(`pattern-files/${params.patternId}/`)) {
+    throw new StorageHttpError(400, 'Invalid storagePath for this pattern.');
+  }
+
+  const head = await headR2Object(params.storagePath);
+  if (!head) {
+    throw new StorageHttpError(
+      400,
+      'Uploaded file was not found in Cloudflare R2. Please retry the upload.'
+    );
+  }
+
+  const resolvedFormat = deriveFileFormat(params.fileName, params.format);
+  const sizeBytes = Math.max(1, head.sizeBytes || params.sizeBytes || 1);
+
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from('pattern_files')
+    .insert({
+      pattern_id: params.patternId,
+      format: resolvedFormat,
+      file_name: params.fileName,
+      storage_bucket: 'r2',
+      storage_path: params.storagePath,
+      size_bytes: sizeBytes,
+    })
+    .select()
+    .single();
+
+  if (error || !data) {
+    throw new StorageHttpError(400, error?.message ?? 'Could not save pattern file metadata.');
   }
 
   await syncPatternFormatsFromFiles(params.patternId);

@@ -86,6 +86,51 @@ export async function uploadImageToCloudinary(params: {
   };
 }
 
+export function signCloudinaryDirectUpload(params: {
+  folder: 'patterns' | 'products' | 'posts' | 'general';
+  slug?: string;
+}): {
+  cloudName: string;
+  apiKey: string;
+  timestamp: number;
+  signature: string;
+  folder: string;
+  publicId: string;
+  uploadUrl: string;
+} {
+  ensureCloudinaryConfigured();
+
+  const rootFolder = (env.CLOUDINARY_FOLDER || 'garments-one').replace(/^\/+|\/+$/g, '');
+  const targetFolder = `${rootFolder}/${params.folder}`;
+  const slugHint = (params.slug || 'asset')
+    .toLowerCase()
+    .replace(/[^a-z0-9-_]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  const publicId = `${slugHint || 'asset'}-${Date.now()}`;
+  const timestamp = Math.floor(Date.now() / 1000);
+
+  const signature = cloudinary.utils.api_sign_request(
+    {
+      folder: targetFolder,
+      public_id: publicId,
+      timestamp,
+    },
+    env.CLOUDINARY_API_SECRET
+  );
+
+  log.cloudinary(`Signed direct upload -> ${targetFolder}/${publicId}`);
+
+  return {
+    cloudName: env.CLOUDINARY_CLOUD_NAME,
+    apiKey: env.CLOUDINARY_API_KEY,
+    timestamp,
+    signature,
+    folder: targetFolder,
+    publicId,
+    uploadUrl: `https://api.cloudinary.com/v1_1/${env.CLOUDINARY_CLOUD_NAME}/image/upload`,
+  };
+}
+
 export async function deleteFromCloudinary(publicId: string): Promise<void> {
   if (!publicId || !isCloudinaryConfigured()) return;
   ensureCloudinaryConfigured();

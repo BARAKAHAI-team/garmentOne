@@ -1,6 +1,7 @@
 import {
   DeleteObjectCommand,
   GetObjectCommand,
+  HeadObjectCommand,
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
@@ -91,6 +92,44 @@ export async function uploadToR2(params: {
 
   log.r2(`Uploaded -> ${params.key} (${Date.now() - start} ms)`);
   return { bucket, key: params.key };
+}
+
+export async function getR2SignedUploadUrl(params: {
+  key: string;
+  contentType?: string;
+  expiresInSeconds?: number;
+}): Promise<{ uploadUrl: string; contentType: string; expiresInSeconds: number }> {
+  const client = getR2Client();
+  const contentType = params.contentType || 'application/octet-stream';
+  const expiresInSeconds = params.expiresInSeconds ?? 300;
+  const command = new PutObjectCommand({
+    Bucket: env.R2_BUCKET_NAME,
+    Key: params.key,
+    ContentType: contentType,
+  });
+  const uploadUrl = await getSignedUrl(client, command, {
+    expiresIn: expiresInSeconds,
+  });
+  log.r2(`Presigned PUT URL issued for ${params.key} (expires in ${expiresInSeconds}s)`);
+  return { uploadUrl, contentType, expiresInSeconds };
+}
+
+export async function headR2Object(key: string): Promise<{ sizeBytes: number; contentType?: string } | null> {
+  try {
+    const client = getR2Client();
+    const res = await client.send(
+      new HeadObjectCommand({
+        Bucket: env.R2_BUCKET_NAME,
+        Key: key,
+      })
+    );
+    return {
+      sizeBytes: Number(res.ContentLength ?? 0),
+      contentType: res.ContentType,
+    };
+  } catch {
+    return null;
+  }
 }
 
 export async function getR2SignedDownloadUrl(params: {

@@ -22,6 +22,71 @@ const wrap =
 export const storageRouter = Router();
 
 /**
+ * POST /api/storage/sign-cloudinary
+ * Returns signed parameters for direct browser-to-Cloudinary image uploads (bypasses Vercel 4.5 MB limit).
+ */
+storageRouter.post(
+  '/sign-cloudinary',
+  requireAdmin,
+  wrap(async (req, res) => {
+    const folder = String(req.body?.folder ?? 'patterns');
+    const slug = String(req.body?.slug ?? 'item');
+    if (!['patterns', 'products', 'posts', 'general'].includes(folder)) {
+      return res.status(400).json({ error: 'Invalid upload folder.' });
+    }
+    const signed = storageService.signPublicCloudinaryUpload({
+      folder: folder as 'patterns' | 'products' | 'posts' | 'general',
+      slug,
+    });
+    return res.json({ data: signed });
+  })
+);
+
+/**
+ * POST /api/storage/presign-r2
+ * Returns a 5-minute presigned PUT URL for direct browser-to-R2 uploads (up to 250 MB).
+ */
+storageRouter.post(
+  '/presign-r2',
+  requireAdmin,
+  wrap(async (req, res) => {
+    const target = String(req.body?.target ?? '');
+    if (target !== 'pattern-file' && target !== 'product-print') {
+      return res.status(400).json({ error: 'Invalid upload target.' });
+    }
+    const signed = await storageService.presignR2DirectUpload({
+      target,
+      patternId: req.body?.patternId ? String(req.body.patternId) : undefined,
+      slug: req.body?.slug ? String(req.body.slug) : undefined,
+      fileName: String(req.body?.fileName ?? ''),
+      mimeType: req.body?.mimeType ? String(req.body.mimeType) : undefined,
+      sizeBytes: typeof req.body?.sizeBytes === 'number' ? req.body.sizeBytes : undefined,
+      format: req.body?.format ? String(req.body.format) : undefined,
+    });
+    return res.json({ data: signed });
+  })
+);
+
+/**
+ * POST /api/storage/confirm-pattern-file
+ * Verifies the uploaded R2 object via HeadObject and saves metadata in Supabase `pattern_files`.
+ */
+storageRouter.post(
+  '/confirm-pattern-file',
+  requireAdmin,
+  wrap(async (req, res) => {
+    const record = await storageService.confirmPrivatePatternFile({
+      patternId: String(req.body?.patternId ?? ''),
+      storagePath: String(req.body?.storagePath ?? ''),
+      fileName: String(req.body?.fileName ?? ''),
+      format: req.body?.format ? String(req.body.format) : undefined,
+      sizeBytes: typeof req.body?.sizeBytes === 'number' ? req.body.sizeBytes : undefined,
+    });
+    return res.status(201).json({ data: record });
+  })
+);
+
+/**
  * POST /api/storage/public
  * Uploads public product/pattern/post images to Cloudinary, or `product-prints` to R2.
  */
