@@ -29,13 +29,8 @@ function formatFabricName(
 }
 
 function resolveLogoPath(): string | null {
-  const candidates = [
-    path.join(process.cwd(), 'public', 'RnD_logo-trimmed.png'),
-    path.join(process.cwd(), 'frontend', 'public', 'RnD_logo-trimmed.png'),
-  ];
-  for (const p of candidates) {
-    if (fs.existsSync(p)) return p;
-  }
+  const logoPath = path.join(process.cwd(), 'public', 'RnD_logo-trimmed.png');
+  if (fs.existsSync(/*turbopackIgnore: true*/ logoPath)) return logoPath;
   return null;
 }
 

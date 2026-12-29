@@ -236,11 +236,20 @@ export function PatternDetailClient({ pattern }: { pattern: Pattern }) {
         </h1>
 
         <div className="mt-4">
-          <Price
-            amount={totalShownPrice}
-            isFree={pattern.isFree && freeFormatChoice === 'softcopy'}
-            className="text-[24px]"
-          />
+          {!pattern.isFree && totalShownPrice === 0 ? (
+            <span className="tabular-nums text-[24px] font-semibold text-ink">
+              {formatINR(
+                pattern.hasPrintOption ? Math.min(pattern.price, brownPrice) : pattern.price
+              )}
+              {pattern.hasPrintOption && brownPrice !== pattern.price ? '+' : ''}
+            </span>
+          ) : (
+            <Price
+              amount={totalShownPrice}
+              isFree={pattern.isFree && freeFormatChoice === 'softcopy'}
+              className="text-[24px]"
+            />
+          )}
         </div>
 
         <p className="mt-4 text-[15px] leading-relaxed text-ink">{pattern.description}</p>
