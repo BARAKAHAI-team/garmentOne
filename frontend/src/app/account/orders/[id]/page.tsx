@@ -165,7 +165,7 @@ export default function AccountOrderDetailPage() {
                 {item.variantLabel && <p className="text-[13px] text-muted">{item.variantLabel}</p>}
                 {item.formats && (
                   <p className="text-[13px] text-muted">
-                    Digital formats: {item.formats.join(', ')}
+                    Digital pattern download
                   </p>
                 )}
               </div>

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Check, Download, FileText, Heart, Package } from 'lucide-react';
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Download, FileText, Heart, Package } from 'lucide-react';
 import { ProductImage } from '@/components/ui/ProductImage';
 import { getPatternPreviewImage, isRenderableImageUrl } from '@/lib/patternMedia';
 import { Button } from '@/components/ui/Button';
@@ -37,7 +37,13 @@ export function PatternDetailClient({ pattern }: { pattern: Pattern }) {
   const [downloading, setDownloading] = useState(false);
 
   const wishlisted = isWishlisted(pattern.id);
-  const gallery = pattern.gallery.length > 0 ? pattern.gallery : [pattern.image];
+  const rawGallery = [
+    ...(Array.isArray(pattern.gallery) ? pattern.gallery : []),
+    pattern.image,
+  ].filter((u): u is string => isRenderableImageUrl(u));
+  const gallery =
+    rawGallery.length > 0 ? Array.from(new Set(rawGallery)) : [getPatternPreviewImage(pattern)];
+  const safeThumbIndex = activeThumb < gallery.length ? activeThumb : 0;
   const brownPrice =
     pattern.brownSheetPrice && pattern.brownSheetPrice > 0
       ? pattern.brownSheetPrice
@@ -66,7 +72,7 @@ export function PatternDetailClient({ pattern }: { pattern: Pattern }) {
         slug: pattern.slug,
         category: pattern.category,
         title: pattern.title,
-        subtitle: `${pattern.categoryLabel}, ${pattern.formats.join(', ')}`,
+        subtitle: pattern.categoryLabel,
         price: pattern.price,
         isFree: pattern.isFree,
         illustration: pattern.illustration,
@@ -82,12 +88,12 @@ export function PatternDetailClient({ pattern }: { pattern: Pattern }) {
           const result = await claimFreePatternDownload(pattern);
           if (result.downloadUrl) {
             window.open(result.downloadUrl, '_blank', 'noopener,noreferrer');
-            showToast(`Downloading ${result.fileName}. Also saved to Account > Downloads.`);
+            showToast(`Downloading ${result.fileName} (one-time link). Saved in Account > Downloads.`);
           } else {
             showToast(`Saved ${result.fileName} to Account > Downloads.`);
           }
-        } catch {
-          showToast('Could not start download. Try again.');
+        } catch (err) {
+          showToast(err instanceof Error ? err.message : 'Could not start download. Try again.');
         } finally {
           setDownloading(false);
         }
@@ -108,6 +114,7 @@ export function PatternDetailClient({ pattern }: { pattern: Pattern }) {
           quantity: 1,
           formats: pattern.formats,
           illustration: pattern.illustration,
+          image: pattern.image ?? pattern.gallery?.[0] ?? null,
         });
       }
 
@@ -123,6 +130,7 @@ export function PatternDetailClient({ pattern }: { pattern: Pattern }) {
           quantity: 1,
           variantLabel: `Printed copy on ${activeSheetOption.label.toLowerCase()}`,
           illustration: pattern.illustration,
+          image: pattern.image ?? pattern.gallery?.[0] ?? null,
         });
       }
     });
@@ -144,6 +152,7 @@ export function PatternDetailClient({ pattern }: { pattern: Pattern }) {
         quantity: 1,
         variantLabel: `Printed copy on ${chosen.label.toLowerCase()}`,
         illustration: pattern.illustration,
+        image: pattern.image ?? pattern.gallery?.[0] ?? null,
       });
       router.push('/checkout');
     });
@@ -153,36 +162,59 @@ export function PatternDetailClient({ pattern }: { pattern: Pattern }) {
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
       {/* Gallery column */}
       <div className="lg:col-span-6">
-        <div className="overflow-hidden rounded-[10px] border border-line bg-cream">
+        <div className="relative overflow-hidden rounded-[10px] border border-line bg-cream">
           <ProductImage
-            src={
-              isRenderableImageUrl(gallery[activeThumb])
-                ? gallery[activeThumb]
-                : getPatternPreviewImage(pattern)
-            }
+            src={gallery[safeThumbIndex]}
             alt={pattern.title}
             type={pattern.illustration}
             aspectRatio="4/5"
             sizes="(max-width: 1024px) 100vw, 50vw"
             priority
           />
+
+          {gallery.length > 1 && (
+            <>
+              <button
+                type="button"
+                aria-label="Previous image"
+                onClick={() =>
+                  setActiveThumb((prev) => (prev - 1 + gallery.length) % gallery.length)
+                }
+                className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-paper/90 text-ink transition-colors hover:border-ink hover:bg-paper cursor-pointer"
+              >
+                <ChevronLeft className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                aria-label="Next image"
+                onClick={() => setActiveThumb((prev) => (prev + 1) % gallery.length)}
+                className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-paper/90 text-ink transition-colors hover:border-ink hover:bg-paper cursor-pointer"
+              >
+                <ChevronRight className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
+              </button>
+              <span className="absolute bottom-3 right-3 rounded-full bg-ink/80 px-2.5 py-1 text-[12px] font-semibold text-paper tabular-nums">
+                {safeThumbIndex + 1} / {gallery.length}
+              </span>
+            </>
+          )}
         </div>
 
         {gallery.length > 1 && (
-          <div className="mt-3 grid grid-cols-4 gap-3">
+          <div className="mt-3 grid grid-cols-4 gap-3 sm:grid-cols-5">
             {gallery.map((img, idx) => (
               <button
-                key={idx}
+                key={`${img}-${idx}`}
                 type="button"
                 onClick={() => setActiveThumb(idx)}
                 aria-label={`View preview ${idx + 1}`}
+                aria-pressed={safeThumbIndex === idx}
                 className={cn(
-                  'overflow-hidden rounded-[6px] border bg-paper transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
-                  activeThumb === idx ? 'border-ink' : 'border-line hover:border-ink'
+                  'overflow-hidden rounded-[6px] border-2 bg-paper transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
+                  safeThumbIndex === idx ? 'border-ink' : 'border-line hover:border-ink/60'
                 )}
               >
                 <ProductImage
-                  src={isRenderableImageUrl(img) ? img : getPatternPreviewImage(pattern)}
+                  src={img}
                   alt=""
                   type={pattern.illustration}
                   aspectRatio="4/5"
@@ -196,7 +228,7 @@ export function PatternDetailClient({ pattern }: { pattern: Pattern }) {
       {/* Details column */}
       <div className="lg:col-span-6">
         <p className="text-[14px] font-medium text-muted">
-          {pattern.categoryLabel}, {pattern.formats.join(', ')}
+          {pattern.categoryLabel}
         </p>
 
         <h1 className="font-heading-section mt-2 text-ink">

@@ -28,13 +28,15 @@ export default function SavedEstimatesPage() {
       setLoading(true);
       setError(null);
       try {
-        if (!isSupabaseConfigured()) {
-          return;
-        }
-        const { data } = await createClient().auth.getSession();
-        const token = data.session?.access_token;
-        if (!token) {
-          return;
+        let token: string | null = null;
+        if (isSupabaseConfigured()) {
+          const sb = createClient();
+          const { data } = await sb.auth.getSession();
+          token = data.session?.access_token ?? null;
+          if (!token) {
+            const refreshed = await sb.auth.refreshSession().catch(() => null);
+            token = refreshed?.data.session?.access_token ?? null;
+          }
         }
         const res = await listMyEstimates(token);
         if (active) setItems(res.items);

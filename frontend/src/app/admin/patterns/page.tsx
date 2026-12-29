@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Check, Download, Minus, Pencil, Plus, Star, Trash2, Upload } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
+import { ImageGalleryManager } from '@/components/features/admin/ImageGalleryManager';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
@@ -30,7 +31,6 @@ import type {
   GarmentIllustrationType,
   PatternCategorySlug,
   PatternFileRecord,
-  PatternFormat,
 } from '@/types';
 
 import {
@@ -39,8 +39,6 @@ import {
   TROUSER_SIZE_OPTIONS,
   patternMatchesSizeFilter,
 } from '@/lib/config';
-
-const ALL_FORMATS: PatternFormat[] = ['PDF', 'AI', 'CDR', 'XLSX'];
 
 const CATEGORY_OPTIONS = [
   { value: 'infants', label: 'Infants (0–18 months)' },
@@ -93,7 +91,6 @@ export default function AdminPatternsPage() {
   const [hasPrintOption, setHasPrintOption] = useState(true);
   const [brownSheetPrice, setBrownSheetPrice] = useState('240');
   const [whiteSheetPrice, setWhiteSheetPrice] = useState('260');
-  const [formats, setFormats] = useState<PatternFormat[]>(['PDF']);
   const [shortDescription, setShortDescription] = useState('');
   const [description, setDescription] = useState('');
   const [sizesCovered, setSizesCovered] = useState('XXS to 4XL');
@@ -102,11 +99,11 @@ export default function AdminPatternsPage() {
     'Single-user commercial license. Non-transferable.'
   );
   const [imageUrl, setImageUrl] = useState<string | null>(null);
-  const [uploadingImage, setUploadingImage] = useState(false);
+  const [galleryUrls, setGalleryUrls] = useState<string[]>([]);
 
-  // Private pattern design files
+  // Private pattern design files (stored on Cloudflare R2)
   const [existingFiles, setExistingFiles] = useState<PatternFileRecord[]>([]);
-  const [pendingFiles, setPendingFiles] = useState<Partial<Record<PatternFormat, File>>>({});
+  const [pendingFiles, setPendingFiles] = useState<File[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -143,15 +140,15 @@ export default function AdminPatternsPage() {
     setHasPrintOption(true);
     setBrownSheetPrice('240');
     setWhiteSheetPrice('260');
-    setFormats(['PDF']);
     setShortDescription('');
     setDescription('');
     setSizesCovered('XXS to 4XL');
     setIncludedText('A0 plotter file\nA4 tiled printable sheets');
     setLicenseTerms('Single-user commercial license. Non-transferable.');
     setImageUrl(null);
+    setGalleryUrls([]);
     setExistingFiles([]);
-    setPendingFiles({});
+    setPendingFiles([]);
     setModalOpen(true);
   };
 
@@ -170,14 +167,21 @@ export default function AdminPatternsPage() {
     const white = p.whiteSheetPrice ?? brown;
     setBrownSheetPrice(String(brown));
     setWhiteSheetPrice(String(white));
-    setFormats(p.formats);
     setShortDescription(p.shortDescription);
     setDescription(p.description);
     setSizesCovered(p.sizesCovered);
     setIncludedText(p.includedItems.join('\n'));
     setLicenseTerms(p.licenseTerms);
     setImageUrl(p.image);
-    setPendingFiles({});
+    const initialGallery = Array.from(
+      new Set(
+        [...(p.gallery ?? []), p.image].filter(
+          (u): u is string => typeof u === 'string' && u.trim().length > 0
+        )
+      )
+    );
+    setGalleryUrls(initialGallery);
+    setPendingFiles([]);
     setExistingFiles([]);
     setModalOpen(true);
 
@@ -189,24 +193,10 @@ export default function AdminPatternsPage() {
     }
   };
 
-  const toggleFormat = (fmt: PatternFormat) => {
-    setFormats((prev) =>
-      prev.includes(fmt) ? (prev.length > 1 ? prev.filter((f) => f !== fmt) : prev) : [...prev, fmt]
-    );
-  };
-
-  const handleImageUpload = async (file: File | undefined) => {
-    if (!file) return;
-    setUploadingImage(true);
-    try {
-      const url = await uploadPublicAsset(file, 'patterns', slug || slugify(title));
-      setImageUrl(url);
-      showToast('Thumbnail uploaded.');
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Upload failed.');
-    } finally {
-      setUploadingImage(false);
-    }
+  const handleUploadGalleryFile = async (file: File): Promise<string> => {
+    const url = await uploadPublicAsset(file, 'patterns', slug || slugify(title));
+    showToast('Image uploaded to Cloudinary.');
+    return url;
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -233,7 +223,7 @@ export default function AdminPatternsPage() {
         printPrice: hasPrintOption ? Math.max(1, Number(brownSheetPrice) || 240) : undefined,
         brownSheetPrice: hasPrintOption ? Math.max(1, Number(brownSheetPrice) || 240) : undefined,
         whiteSheetPrice: hasPrintOption ? Math.max(1, Number(whiteSheetPrice) || 260) : undefined,
-        formats,
+        formats: editing?.formats ?? [],
         shortDescription: shortDescription.trim(),
         description: description.trim() || shortDescription.trim(),
         sizesCovered: sizesCovered.trim(),
@@ -243,15 +233,13 @@ export default function AdminPatternsPage() {
           .map((l) => l.trim())
           .filter(Boolean),
         licenseTerms: licenseTerms.trim(),
-        imageUrl,
+        imageUrl: galleryUrls[0] ?? imageUrl ?? null,
+        galleryUrls,
       });
 
-      // Upload any attached design files to private pattern-files bucket
-      const fileEntries = Object.entries(pendingFiles) as Array<[PatternFormat, File | undefined]>;
-      for (const [fmt, file] of fileEntries) {
-        if (file) {
-          await uploadPrivatePatternFile(saved.id, fmt, file);
-        }
+      // Upload any attached design files (ZIP, CDR, PDF, AI, DXF, XLSX, etc.) to Cloudflare R2
+      for (const file of pendingFiles) {
+        await uploadPrivatePatternFile(saved.id, file);
       }
 
       showToast(editing ? 'Pattern updated.' : 'Pattern created.');
@@ -277,7 +265,8 @@ export default function AdminPatternsPage() {
 
   const handleDownloadExisting = async (file: PatternFileRecord) => {
     try {
-      const url = await getAdminSignedUrl('pattern-files', file.storagePath);
+      const bucket = file.storageBucket === 'pattern-files' ? 'pattern-files' : 'r2';
+      const url = await getAdminSignedUrl(bucket, file.storagePath);
       window.open(url, '_blank', 'noopener,noreferrer');
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Could not generate download link.');
@@ -474,7 +463,7 @@ export default function AdminPatternsPage() {
                     </Badge>
                   </div>
                   <p className="mt-0.5 text-[13px] text-muted tabular-nums">
-                    {p.categoryLabel}, {p.formats.join(', ')},{' '}
+                    {p.categoryLabel} &middot;{' '}
                     <strong className="text-ink">{p.isFree ? 'Free' : formatINR(p.price)}</strong>
                   </p>
                 </div>
@@ -706,70 +695,36 @@ export default function AdminPatternsPage() {
             </div>
           </div>
 
-          <div>
-            <p className="mb-2 text-[13px] font-bold text-ink">Supported formats</p>
-            <div className="flex flex-wrap gap-3">
-              {ALL_FORMATS.map((fmt) => (
-                <label
-                  key={fmt}
-                  className="flex cursor-pointer items-center gap-2 rounded-[4px] border border-line bg-white px-3 py-2 text-[13px] font-bold"
-                >
-                  <input
-                    type="checkbox"
-                    checked={formats.includes(fmt)}
-                    onChange={() => toggleFormat(fmt)}
-                    className="h-4 w-4 accent-ink"
-                  />
-                  {fmt}
-                </label>
-              ))}
-            </div>
-          </div>
+          {/* Gallery images (Cloudinary) with preview & crop */}
+          <ImageGalleryManager
+            images={galleryUrls}
+            onChange={(next) => {
+              setGalleryUrls(next);
+              setImageUrl(next[0] ?? null);
+            }}
+            onUploadFile={handleUploadGalleryFile}
+            label="Pattern images (Cloudinary)"
+            helperText="Upload one or more photos/drawings. Single uploads open the crop & preview tool. The first image is the cover thumbnail."
+          />
 
-          {/* Thumbnail image upload */}
-          <div className="rounded-[6px] border border-line bg-cream p-4">
-            <p className="mb-2 text-[13px] font-bold text-ink">Thumbnail image (public-assets)</p>
-            <div className="flex flex-wrap items-center gap-4">
-              <div className="w-28 overflow-hidden rounded-[4px] border border-line bg-white">
-                <ProductImage src={imageUrl} alt={title || 'Preview'} type={illustration} />
-              </div>
-              <div className="flex-1 space-y-2">
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-[4px] border border-input-border bg-white px-3 py-2 text-[13px] font-bold text-ink hover:border-ink">
-                  <Upload className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
-                  <span>{uploadingImage ? 'Uploading...' : 'Upload thumbnail'}</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="sr-only"
-                    onChange={(e) => handleImageUpload(e.target.files?.[0])}
-                  />
-                </label>
-                <Input
-                  placeholder="Or paste image URL (e.g. /images/cat-mens.jpg)"
-                  value={imageUrl ?? ''}
-                  onChange={(e) => setImageUrl(e.target.value || null)}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Private downloadable design files */}
+          {/* Private downloadable design files (Cloudflare R2) */}
           <div className="rounded-[6px] border border-line bg-white p-4">
             <p className="text-[13px] font-bold text-ink">
-              Design / pattern files (private `pattern-files` bucket)
+              Pattern file(s) (private Cloudflare R2)
             </p>
             <p className="mt-0.5 text-[12px] text-muted">
-              Attach the actual downloadable file for each format. Files are stored privately and served only via signed URLs.
+              Upload any file type — ZIP, CDR, PDF, AI, DXF, XLSX, etc. Files stay private in R2 and customers receive a one-time 60-second download link.
             </p>
 
             {existingFiles.length > 0 && (
               <ul className="mt-3 divide-y divide-line rounded-[4px] border border-line bg-cream">
                 {existingFiles.map((f) => (
                   <li key={f.id} className="flex items-center justify-between gap-3 px-3 py-2 text-[13px]">
-                    <span>
-                      <strong>{f.format}</strong> — {f.fileName} ({formatFileSize(f.sizeBytes)})
+                    <span className="min-w-0 truncate">
+                      <strong>{f.fileName}</strong>{' '}
+                      <span className="text-muted">({formatFileSize(f.sizeBytes)})</span>
                     </span>
-                    <div className="flex items-center gap-2">
+                    <div className="flex shrink-0 items-center gap-2">
                       <button
                         type="button"
                         onClick={() => handleDownloadExisting(f)}
@@ -791,28 +746,51 @@ export default function AdminPatternsPage() {
               </ul>
             )}
 
-            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {formats.map((fmt) => (
-                <label
-                  key={fmt}
-                  className="flex cursor-pointer items-center justify-between gap-2 rounded-[4px] border border-dashed border-input-border px-3 py-2 text-[12px]"
-                >
-                  <span className="font-bold text-ink">
-                    {fmt}: {pendingFiles[fmt]?.name ?? 'Choose file'}
-                  </span>
-                  <input
-                    type="file"
-                    className="sr-only"
-                    onChange={(e) => {
-                      const chosen = e.target.files?.[0];
-                      if (chosen) {
-                        setPendingFiles((prev) => ({ ...prev, [fmt]: chosen }));
-                      }
-                    }}
-                  />
-                  <span className="font-bold text-gold-text">Browse</span>
-                </label>
-              ))}
+            <div className="mt-3 space-y-2">
+              <label className="flex cursor-pointer items-center justify-between gap-3 rounded-[4px] border border-dashed border-input-border bg-cream/40 px-3.5 py-3 text-[13px] transition-colors hover:border-ink">
+                <span className="inline-flex items-center gap-2 font-medium text-ink">
+                  <Upload className="h-4 w-4 text-muted" strokeWidth={1.6} aria-hidden="true" />
+                  <span>Choose file(s) to upload (ZIP, CDR, PDF, AI, DXF, etc.)</span>
+                </span>
+                <input
+                  type="file"
+                  multiple
+                  className="sr-only"
+                  onChange={(e) => {
+                    const chosen = Array.from(e.target.files ?? []);
+                    if (chosen.length > 0) {
+                      setPendingFiles((prev) => [...prev, ...chosen]);
+                    }
+                    e.target.value = '';
+                  }}
+                />
+                <span className="shrink-0 font-bold text-gold-text">Browse</span>
+              </label>
+
+              {pendingFiles.length > 0 && (
+                <ul className="divide-y divide-line rounded-[4px] border border-line bg-paper">
+                  {pendingFiles.map((file, idx) => (
+                    <li
+                      key={`${file.name}-${idx}`}
+                      className="flex items-center justify-between gap-3 px-3 py-2 text-[12px]"
+                    >
+                      <span className="min-w-0 truncate text-ink">
+                        <strong>{file.name}</strong>{' '}
+                        <span className="text-muted">({formatFileSize(file.size)}) — queued</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPendingFiles((prev) => prev.filter((_, i) => i !== idx))
+                        }
+                        className="shrink-0 font-medium text-error hover:underline cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </div>
 
@@ -838,20 +816,51 @@ export default function AdminPatternsPage() {
               <div className="flex items-center gap-3 text-[12px]">
                 {category === 'mens' || category === 'womens' ? (
                   <>
-                    <button
-                      type="button"
-                      onClick={() => setSizesCovered(ADULT_TOP_SIZE_OPTIONS.join(', '))}
-                      className="font-semibold text-gold-text underline underline-offset-2 cursor-pointer"
-                    >
-                      All Adults (32–48)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setSizesCovered(TROUSER_SIZE_OPTIONS.join(', '))}
-                      className="font-semibold text-gold-text underline underline-offset-2 cursor-pointer"
-                    >
-                      All Trouser (26–42)
-                    </button>
+                    {(() => {
+                      const currentParts = sizesCovered
+                        .split(',')
+                        .map((s) => s.trim())
+                        .filter(Boolean);
+                      const allAdultsSelected = ADULT_TOP_SIZE_OPTIONS.every((s) =>
+                        currentParts.includes(s)
+                      );
+                      const allTrouserSelected = TROUSER_SIZE_OPTIONS.every((s) =>
+                        currentParts.includes(s)
+                      );
+                      const toggleGroup = (groupSizes: readonly string[], isAllSelected: boolean) => {
+                        if (isAllSelected) {
+                          const next = currentParts.filter((s) => !groupSizes.includes(s));
+                          setSizesCovered(next.join(', '));
+                        } else {
+                          const merged = Array.from(new Set([...currentParts, ...groupSizes]));
+                          setSizesCovered(merged.join(', '));
+                        }
+                      };
+                      return (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => toggleGroup(ADULT_TOP_SIZE_OPTIONS, allAdultsSelected)}
+                            aria-pressed={allAdultsSelected}
+                            className={`font-semibold underline underline-offset-2 cursor-pointer ${
+                              allAdultsSelected ? 'text-ink' : 'text-gold-text'
+                            }`}
+                          >
+                            {allAdultsSelected ? '✓ All Adults (32–48)' : 'All Adults (32–48)'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => toggleGroup(TROUSER_SIZE_OPTIONS, allTrouserSelected)}
+                            aria-pressed={allTrouserSelected}
+                            className={`font-semibold underline underline-offset-2 cursor-pointer ${
+                              allTrouserSelected ? 'text-ink' : 'text-gold-text'
+                            }`}
+                          >
+                            {allTrouserSelected ? '✓ All Trouser (26–42)' : 'All Trouser (26–42)'}
+                          </button>
+                        </>
+                      );
+                    })()}
                   </>
                 ) : (
                   <button

@@ -68,7 +68,7 @@ export function mapPatternRow(row: Record<string, unknown>): Pattern {
     categoryLabel: PATTERN_CATEGORY_LABELS[category] ?? category,
     shortDescription: String(row.short_description ?? ''),
     description: String(row.description ?? ''),
-    formats: Array.isArray(row.formats) ? (row.formats as PatternFormat[]) : ['PDF'],
+    formats: Array.isArray(row.formats) ? (row.formats as PatternFormat[]) : [],
     isFree: Boolean(row.is_free),
     price: Number(row.price_inr ?? 0),
     hasPrintOption: Boolean(row.has_print_option),
@@ -90,21 +90,30 @@ export function mapPatternFileRow(row: Record<string, unknown>): PatternFileReco
   return {
     id: String(row.id),
     patternId: String(row.pattern_id),
-    format: row.format as PatternFormat,
+    format: String(row.format ?? 'FILE'),
     fileName: String(row.file_name),
-    storageBucket: String(row.storage_bucket ?? 'pattern-files'),
+    storageBucket: String(row.storage_bucket ?? 'r2'),
     storagePath: String(row.storage_path),
     sizeBytes: Number(row.size_bytes ?? 0),
   };
 }
 
 export function mapVariantRow(row: Record<string, unknown>): ProductVariant {
+  const rawImg = (row.image_url as string | null) ?? null;
+  const img = rawImg && !rawImg.startsWith('/images/cat-') ? rawImg : null;
+  const galleryRaw = Array.isArray(row.gallery_urls)
+    ? (row.gallery_urls as (string | null)[]).filter(
+        (u): u is string => typeof u === 'string' && u.trim().length > 0 && !u.startsWith('/images/cat-')
+      )
+    : [];
   return {
     id: String(row.id),
     size: String(row.size),
     color: String(row.color),
     colorHex: String(row.color_token ?? 'ink'),
     stock: Number(row.stock ?? 0),
+    image: img ?? galleryRaw[0] ?? null,
+    gallery: galleryRaw.length > 0 ? galleryRaw : img ? [img] : [],
   };
 }
 
@@ -237,11 +246,16 @@ export function mapJobOrderRow(row: Record<string, unknown>): JobOrder {
     email: String(row.email ?? ''),
     service: (row.service as JobServiceType) ?? 'Pattern making',
     description: String(row.description ?? ''),
-    attachments: attachmentsRaw.map((a) => ({
-      name: String(a.file_name ?? a.name ?? ''),
-      sizeBytes: Number(a.size_bytes ?? 0),
-      mimeType: String(a.mime_type ?? 'application/octet-stream'),
-    })),
+    attachments: attachmentsRaw.map((a) => {
+      const storagePath = String(a.storage_path ?? '');
+      const url = /^https?:\/\//i.test(storagePath) ? storagePath : undefined;
+      return {
+        name: String(a.file_name ?? a.name ?? ''),
+        sizeBytes: Number(a.size_bytes ?? 0),
+        mimeType: String(a.mime_type ?? 'application/octet-stream'),
+        url,
+      };
+    }),
     status: (row.status as JobOrderStatus) ?? 'Submitted',
     notes: (row.notes as string | undefined) ?? undefined,
   };

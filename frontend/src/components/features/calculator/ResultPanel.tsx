@@ -5,6 +5,10 @@ import { ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
 import {
+  buildConsumptionMatrixRows,
+  extractShrinkage,
+} from '@/lib/calculator/consumptionReport';
+import {
   formatAreaCm2,
   formatCm,
   formatMetres,
@@ -71,6 +75,16 @@ export function ResultPanel({
       .filter(([, v]) => v.used)
       .map(([k, v]) => ({ key: k, data: v as FabricUsedResult }));
   }, [result]);
+
+  const shrinkage = React.useMemo(
+    () => extractShrinkage(line.rawInputs),
+    [line.rawInputs]
+  );
+
+  const matrixRows = React.useMemo(() => {
+    if (!result || result.status !== 'ok') return [];
+    return buildConsumptionMatrixRows(result.fabrics, line.rawInputs, line.fabricNames);
+  }, [result, line.rawInputs, line.fabricNames]);
 
   const missingErrors = result?.status === 'invalid' ? result.errors : [];
   const topMissing = missingErrors.slice(0, 6);
@@ -175,35 +189,57 @@ export function ResultPanel({
           </div>
         ) : (
           <div className="border-b border-line">
-            {/* Excel PRINT consumption table */}
-            <table className="w-full border-collapse text-left text-[13px] tabular-nums">
-              <thead>
-                <tr className="border-b border-line bg-cream text-[11px] font-bold uppercase tracking-[0.04em] text-muted">
-                  <th className="border-r border-line px-3 py-1.5">Fabric</th>
-                  <th className="border-r border-line px-2 py-1.5 text-center">Width</th>
-                  <th className="border-r border-line px-2 py-1.5 text-right">Per pc</th>
-                  <th className="px-3 py-1.5 text-right">Total</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {usedFabrics.map(({ key, data }) => (
-                  <tr key={key} className="bg-paper">
-                    <td className="border-r border-line px-3 py-2 font-semibold text-ink">
-                      {fabricHeading(key, data.label, data.name)}
-                    </td>
-                    <td className="border-r border-line px-2 py-2 text-center text-muted">
-                      {formatAreaCm2(data.width_in)}&quot;
-                    </td>
-                    <td className="border-r border-line px-2 py-2 text-right font-semibold text-ink">
-                      {formatCm(data.final_cm)} cm
-                    </td>
-                    <td className="px-3 py-2 text-right font-bold text-ink">
-                      {formatMetres(data.final_m)} m
-                    </td>
+            {/* Shrinkage header strip */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-cream/50 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-muted tabular-nums">
+              <span>Shrinkage</span>
+              <span className="text-ink">
+                Length {shrinkage.lengthPct}% &nbsp;|&nbsp; Width {shrinkage.widthPct}%
+              </span>
+            </div>
+
+            {/* Excel PRINT Costing Consumption Report matrix */}
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[460px] border-collapse text-left text-[12px] tabular-nums">
+                <thead>
+                  <tr className="border-b border-line bg-cream text-[10px] font-bold uppercase tracking-[0.03em] text-muted">
+                    <th className="border-r border-line px-2.5 py-2">Fabric</th>
+                    <th className="border-r border-line px-2 py-2 text-center">Fabric width (in)</th>
+                    <th className="border-r border-line px-2 py-2 text-right">Standard (cm)</th>
+                    <th className="border-r border-line px-2 py-2 text-right">1G one way (cm)</th>
+                    <th className="border-r border-line px-2 py-2 text-right">All one way (cm)</th>
+                    <th className="border-r border-line px-2 py-2 text-right">CSV (cm)</th>
+                    <th className="px-2.5 py-2 text-right">Checks fabric</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {matrixRows.map((row) => (
+                    <tr key={row.key} className="bg-paper">
+                      <td className="border-r border-line px-2.5 py-2 font-semibold text-ink whitespace-nowrap">
+                        {row.label}
+                      </td>
+                      <td className="border-r border-line px-2 py-2 text-center text-muted">
+                        {formatAreaCm2(row.widthIn)}
+                      </td>
+                      <td className="border-r border-line px-2 py-2 text-right font-semibold text-ink">
+                        {row.standardCm.toFixed(2)}
+                      </td>
+                      <td className="border-r border-line px-2 py-2 text-right text-ink">
+                        {row.oneGarmentOneWayCm !== null ? row.oneGarmentOneWayCm.toFixed(2) : ''}
+                      </td>
+                      <td className="border-r border-line px-2 py-2 text-right text-ink">
+                        {row.allGarmentOneWayCm !== null ? row.allGarmentOneWayCm.toFixed(2) : ''}
+                      </td>
+                      <td className="border-r border-line px-2 py-2 text-right text-ink">
+                        {row.csvCm !== null ? row.csvCm.toFixed(2) : ''}
+                      </td>
+                      <td className="px-2.5 py-2 text-right text-ink">
+                        {row.checksFabricCm !== null ? row.checksFabricCm.toFixed(2) : ''}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
             {result.mode !== 'excel_compat' &&
               typeof result.main_saving_cm === 'number' &&
@@ -334,33 +370,33 @@ export function ResultPanel({
             </td>
           </tr>
 
-          {(usedFabrics.length > 0 ? usedFabrics : [{ key: 'main', data: null }]).map(
-            ({ key, data }) => {
-              const fabLabel = data
-                ? fabricHeading(key, data.label, data.name)
-                : 'Main fabric';
-              return (
-                <tr key={key}>
-                  <td className="border-r border-line px-3 py-1.5 font-medium text-ink">
-                    <label htmlFor={`order-rate-${line.id}-${key}`}>
-                      {fabLabel} rate (₹/m)
-                    </label>
-                  </td>
-                  <td className="p-0">
-                    <input
-                      id={`order-rate-${line.id}-${key}`}
-                      type="text"
-                      inputMode="decimal"
-                      value={line.ratesRaw[key] ?? ''}
-                      placeholder="0"
-                      onChange={(e) => onChangeRate(key, e.target.value)}
-                      className="h-8 w-full bg-paper px-3 text-right text-[13px] font-semibold text-ink tabular-nums placeholder:text-muted/50 focus:bg-cream/40 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-ink"
-                    />
-                  </td>
-                </tr>
-              );
-            }
-          )}
+          {definition.fabrics.map((fbDef) => {
+            const usedFb =
+              result?.status === 'ok' ? result.fabrics[fbDef.key] : undefined;
+            const customName =
+              usedFb && usedFb.used ? usedFb.name : line.fabricNames[fbDef.key];
+            const fabLabel = fabricHeading(fbDef.key, fbDef.label, customName);
+            return (
+              <tr key={fbDef.key}>
+                <td className="border-r border-line px-3 py-1.5 font-medium text-ink">
+                  <label htmlFor={`order-rate-${line.id}-${fbDef.key}`}>
+                    {fabLabel} rate (₹/m)
+                  </label>
+                </td>
+                <td className="p-0">
+                  <input
+                    id={`order-rate-${line.id}-${fbDef.key}`}
+                    type="text"
+                    inputMode="decimal"
+                    value={line.ratesRaw[fbDef.key] ?? ''}
+                    placeholder="0"
+                    onChange={(e) => onChangeRate(fbDef.key, e.target.value)}
+                    className="h-8 w-full bg-paper px-3 text-right text-[13px] font-semibold text-ink tabular-nums placeholder:text-muted/50 focus:bg-cream/40 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-ink"
+                  />
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
 

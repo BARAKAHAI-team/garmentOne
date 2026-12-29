@@ -32,13 +32,15 @@ export default function EstimateDetailPage() {
       setLoading(true);
       setError(null);
       try {
-        if (!isSupabaseConfigured()) {
-          return;
-        }
-        const { data } = await createClient().auth.getSession();
-        const token = data.session?.access_token;
-        if (!token) {
-          return;
+        let token: string | null = null;
+        if (isSupabaseConfigured()) {
+          const sb = createClient();
+          const { data } = await sb.auth.getSession();
+          token = data.session?.access_token ?? null;
+          if (!token) {
+            const refreshed = await sb.auth.refreshSession().catch(() => null);
+            token = refreshed?.data.session?.access_token ?? null;
+          }
         }
         const est = await getMyEstimate(refParam, token);
         if (active) setEstimate(est);
@@ -55,10 +57,17 @@ export default function EstimateDetailPage() {
   }, [refParam, status]);
 
   const handleDownload = async (kind: 'pdf' | 'xlsx') => {
-    if (!estimate || !isSupabaseConfigured()) return;
-    const { data } = await createClient().auth.getSession();
-    const token = data.session?.access_token;
-    if (!token) return;
+    if (!estimate) return;
+    let token: string | null = null;
+    if (isSupabaseConfigured()) {
+      const sb = createClient();
+      const { data } = await sb.auth.getSession();
+      token = data.session?.access_token ?? null;
+      if (!token) {
+        const refreshed = await sb.auth.refreshSession().catch(() => null);
+        token = refreshed?.data.session?.access_token ?? null;
+      }
+    }
     setDownloading(kind);
     try {
       await downloadEstimateReport(estimate.id, kind, estimate.reference_no, token);

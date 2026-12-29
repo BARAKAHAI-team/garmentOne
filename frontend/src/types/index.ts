@@ -1,6 +1,6 @@
 export type PatternCategorySlug = 'infants' | 'kids' | 'mens' | 'womens';
 
-export type PatternFormat = 'PDF' | 'XLSX' | 'AI' | 'CDR';
+export type PatternFormat = string;
 
 export type GarmentIllustrationType =
   | 'shirt'
@@ -50,6 +50,8 @@ export interface ProductVariant {
   color: string;
   colorHex: string;
   stock: number;
+  image?: string | null;
+  gallery?: string[];
 }
 
 export interface SizeChartRow {
@@ -194,19 +196,19 @@ export type JobServiceType =
   | 'Pattern making'
   | 'Garment design'
   | 'Fabric consumption'
+  | 'Pattern grading'
   | 'Other';
 
 export type JobOrderStatus =
   | 'Submitted'
   | 'Under review'
-  | 'Quoted'
-  | 'In production'
   | 'Completed';
 
 export interface JobAttachment {
   name: string;
   sizeBytes: number;
   mimeType: string;
+  url?: string;
 }
 
 export interface JobOrder {

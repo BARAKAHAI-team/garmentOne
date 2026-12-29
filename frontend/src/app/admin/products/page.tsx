@@ -3,6 +3,12 @@
 import { useEffect, useState } from 'react';
 import { Download, Pencil, Plus, Trash2, Upload } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
+import { ImageGalleryManager } from '@/components/features/admin/ImageGalleryManager';
+import {
+  ProductVariantsEditor,
+  stockKey,
+  type ProductColorDraft,
+} from '@/components/features/admin/ProductVariantsEditor';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
@@ -16,6 +22,7 @@ import {
   adminDeleteProduct,
   adminGetProducts,
   adminSaveProduct,
+  getAdminSignedUrl,
   slugify,
   uploadPublicAsset,
   type AdminProductRow,
@@ -94,7 +101,6 @@ export default function AdminProductsPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<AdminProductRow | null>(null);
   const [saving, setSaving] = useState(false);
-  const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadingPrintFile, setUploadingPrintFile] = useState(false);
 
   const [name, setName] = useState('');
@@ -110,14 +116,19 @@ export default function AdminProductsPage() {
   const [fitDetails, setFitDetails] = useState('Regular studio fit.');
   const [careInstructions, setCareInstructions] = useState('Machine wash cold, dry in shade.');
   const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [galleryUrls, setGalleryUrls] = useState<string[]>([]);
   const [hasPrintFile, setHasPrintFile] = useState(false);
   const [printFile, setPrintFile] = useState<ProductPrintFile | null>(null);
   const [printPrice, setPrintPrice] = useState('0');
 
-  const [variants, setVariants] = useState<VariantDraft[]>([
-    { size: 'M', color: 'Black', colorHex: 'ink', stock: '10', sku: '' },
-    { size: 'L', color: 'Black', colorHex: 'ink', stock: '10', sku: '' },
+  const [variantColors, setVariantColors] = useState<ProductColorDraft[]>([
+    { id: 'c-default-black', color: 'Black', colorHex: 'ink', gallery: [] },
   ]);
+  const [variantSizes, setVariantSizes] = useState<string[]>(['M', 'L']);
+  const [variantStockMap, setVariantStockMap] = useState<Record<string, string>>({
+    'c-default-black::M': '10',
+    'c-default-black::L': '10',
+  });
 
   const [chartUnit, setChartUnit] = useState<'inches' | 'cm'>('inches');
   const [chartNote, setChartNote] = useState('Finished garment measurements.');
@@ -163,13 +174,16 @@ export default function AdminProductsPage() {
     setFitDetails('Regular studio fit.');
     setCareInstructions('Machine wash cold, dry in shade.');
     setImageUrl(null);
+    setGalleryUrls([]);
     setHasPrintFile(false);
     setPrintFile(null);
     setPrintPrice('0');
-    setVariants([
-      { size: 'M', color: 'Black', colorHex: 'ink', stock: '10', sku: '' },
-      { size: 'L', color: 'Black', colorHex: 'ink', stock: '10', sku: '' },
-    ]);
+    setVariantColors([{ id: 'c-default-black', color: 'Black', colorHex: 'ink', gallery: [] }]);
+    setVariantSizes(['M', 'L']);
+    setVariantStockMap({
+      'c-default-black::M': '10',
+      'c-default-black::L': '10',
+    });
     setChartUnit('inches');
     setChartNote('Finished garment measurements.');
     setChartRows([
@@ -194,35 +208,80 @@ export default function AdminProductsPage() {
     setFitDetails(p.fitDetails);
     setCareInstructions(p.careInstructions);
     setImageUrl(p.image);
+    const initialGallery = Array.from(
+      new Set(
+        [...(p.gallery ?? []), p.image].filter(
+          (u): u is string => typeof u === 'string' && u.trim().length > 0
+        )
+      )
+    );
+    setGalleryUrls(initialGallery);
     setHasPrintFile(Boolean(p.printFile));
     setPrintFile(p.printFile ?? null);
     setPrintPrice(String(p.printFile?.priceInr ?? 0));
-    setVariants(
-      p.variants.map((v) => ({
-        size: v.size,
-        color: v.color,
-        colorHex: v.colorHex,
-        stock: String(v.stock),
-        sku: '',
-      }))
+    // Group existing variants into Colors (with per-color gallery), Sizes, and Stock Matrix
+    const colorMap = new Map<string, ProductColorDraft>();
+    const sizeList: string[] = [];
+    const nextStockMap: Record<string, string> = {};
+    p.variants.forEach((v, idx) => {
+      const key = v.color.trim().toLowerCase();
+      let colorEntry = colorMap.get(key);
+      if (!colorEntry) {
+        colorEntry = {
+          id: `c-${idx}-${key.replace(/[^a-z0-9]/g, '') || 'color'}`,
+          color: v.color,
+          colorHex: v.colorHex,
+          gallery: [],
+        };
+        colorMap.set(key, colorEntry);
+      }
+      const imgs = [...(v.gallery ?? []), v.image ?? ''].filter(
+        (u): u is string => typeof u === 'string' && u.trim().length > 0
+      );
+      if (imgs.length > 0) {
+        colorEntry.gallery = Array.from(new Set([...colorEntry.gallery, ...imgs]));
+      }
+      if (!sizeList.includes(v.size)) sizeList.push(v.size);
+      nextStockMap[stockKey(colorEntry.id, v.size)] = String(v.stock);
+    });
+    const parsedColors = Array.from(colorMap.values());
+    setVariantColors(
+      parsedColors.length > 0
+        ? parsedColors
+        : [{ id: 'c-default-black', color: 'Black', colorHex: 'ink', gallery: [] }]
     );
+    setVariantSizes(sizeList.length > 0 ? sizeList : ['M', 'L']);
+    setVariantStockMap(nextStockMap);
     setChartUnit(p.sizeChart.unit);
     setChartNote(p.sizeChart.note);
     setChartRows(p.sizeChart.rows);
     setModalOpen(true);
   };
 
-  const handleImageUpload = async (file: File | undefined) => {
-    if (!file) return;
-    setUploadingImage(true);
+  const handleUploadGalleryFile = async (file: File): Promise<string> => {
+    const url = await uploadPublicAsset(file, 'products', slug || slugify(name));
+    showToast('Product image uploaded to Cloudinary.');
+    return url;
+  };
+
+  const handleUploadColorImage = async (file: File, colorName: string): Promise<string> => {
+    const colorSlug = slugify(`${slug || slugify(name) || 'product'}-${colorName}`);
+    const url = await uploadPublicAsset(file, 'products', colorSlug);
+    showToast(`${colorName} image uploaded to Cloudinary.`);
+    return url;
+  };
+
+  const handleTestPrintFile = async (rawUrl: string) => {
     try {
-      const url = await uploadPublicAsset(file, 'products', slug || slugify(name));
-      setImageUrl(url);
-      showToast('Product image uploaded.');
+      if (rawUrl.startsWith('r2://')) {
+        const key = rawUrl.slice('r2://'.length);
+        const signed = await getAdminSignedUrl('r2', key);
+        window.open(signed, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      window.open(rawUrl, '_blank', 'noopener,noreferrer');
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Upload failed.');
-    } finally {
-      setUploadingImage(false);
+      showToast(err instanceof Error ? err.message : 'Could not open print file.');
     }
   };
 
@@ -258,6 +317,31 @@ export default function AdminProductsPage() {
       return;
     }
 
+    // Validate duplicate color names
+    const validColors = variantColors.filter((c) => c.color.trim().length > 0);
+    const seenColorNames = new Set<string>();
+    for (const c of validColors) {
+      const lower = c.color.trim().toLowerCase();
+      if (seenColorNames.has(lower)) {
+        showToast(`Duplicate colour "${c.color}". Please merge or rename it.`);
+        return;
+      }
+      seenColorNames.add(lower);
+    }
+
+    const flattenedVariants = validColors.flatMap((c) =>
+      variantSizes
+        .filter((sz) => sz.trim().length > 0)
+        .map((sz) => ({
+          size: sz.trim(),
+          color: c.color.trim(),
+          colorHex: c.colorHex,
+          stock: Math.max(0, Number(variantStockMap[stockKey(c.id, sz)] ?? 0) || 0),
+          imageUrl: c.gallery[0] ?? null,
+          galleryUrls: c.gallery,
+        }))
+    );
+
     const categoryLabel =
       CATEGORY_OPTIONS.find((c) => c.value === category)?.label ?? 'Essentials';
 
@@ -278,7 +362,8 @@ export default function AdminProductsPage() {
         fabricDetails: fabricDetails.trim(),
         fitDetails: fitDetails.trim(),
         careInstructions: careInstructions.trim(),
-        imageUrl,
+        imageUrl: galleryUrls[0] ?? imageUrl ?? null,
+        galleryUrls,
         printFile:
           hasPrintFile && printFile
             ? {
@@ -291,15 +376,7 @@ export default function AdminProductsPage() {
           note: chartNote.trim(),
           rows: chartRows.filter((r) => r.size.trim()),
         },
-        variants: variants
-          .filter((v) => v.size.trim() && v.color.trim())
-          .map((v) => ({
-            size: v.size.trim(),
-            color: v.color.trim(),
-            colorHex: v.colorHex,
-            stock: Math.max(0, Number(v.stock) || 0),
-            sku: v.sku.trim() || undefined,
-          })),
+        variants: flattenedVariants,
       });
 
       showToast(editing ? 'Product updated.' : 'Product created.');
@@ -477,34 +554,19 @@ export default function AdminProductsPage() {
             </div>
           </div>
 
-          {/* Product image upload */}
-          <div className="rounded-[6px] border border-line bg-cream p-4">
-            <p className="mb-2 text-[13px] font-bold text-ink">Product image (public-assets)</p>
-            <div className="flex flex-wrap items-center gap-4">
-              <div className="w-28 overflow-hidden rounded-[4px] border border-line bg-white">
-                <ProductImage src={imageUrl} alt={name || 'Preview'} type={illustration} />
-              </div>
-              <div className="flex-1 space-y-2">
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-[4px] border border-input-border bg-white px-3 py-2 text-[13px] font-bold text-ink hover:border-ink">
-                  <Upload className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
-                  <span>{uploadingImage ? 'Uploading...' : 'Upload photo'}</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="sr-only"
-                    onChange={(e) => handleImageUpload(e.target.files?.[0])}
-                  />
-                </label>
-                <Input
-                  placeholder="Or paste image URL (e.g. /images/prod-tshirt.jpg)"
-                  value={imageUrl ?? ''}
-                  onChange={(e) => setImageUrl(e.target.value || null)}
-                />
-              </div>
-            </div>
-          </div>
+          {/* Product gallery images (Cloudinary) with preview & inline crop */}
+          <ImageGalleryManager
+            images={galleryUrls}
+            onChange={(next) => {
+              setGalleryUrls(next);
+              setImageUrl(next[0] ?? null);
+            }}
+            onUploadFile={handleUploadGalleryFile}
+            label="Product images (Cloudinary)"
+            helperText="Upload one or multiple product photos. The first image is the cover thumbnail."
+          />
 
-          {/* T-shirt Print File upload (for customers to download & print on their own T-shirt) */}
+          {/* T-shirt Print File upload (Cloudflare R2 private storage) */}
           <div className="rounded-[6px] border border-line bg-cream p-4">
             <label className="flex cursor-pointer items-center gap-2 text-[14px] font-bold text-ink">
               <input
@@ -513,10 +575,10 @@ export default function AdminProductsPage() {
                 onChange={(e) => setHasPrintFile(e.target.checked)}
                 className="h-4 w-4 accent-ink"
               />
-              Offer printable artwork / print file for download
+              Offer printable artwork / print file (private Cloudflare R2)
             </label>
             <p className="mt-1 text-[12px] text-muted">
-              Let customers download this print file (free or paid) to print on their own T-shirt.
+              Upload any file type (ZIP, CDR, PDF, AI, PNG, SVG, etc.). Stored privately in R2 and served via one-time 60-second anti-share links.
             </p>
 
             {hasPrintFile && (
@@ -527,7 +589,6 @@ export default function AdminProductsPage() {
                     <span>{uploadingPrintFile ? 'Uploading...' : 'Upload print file'}</span>
                     <input
                       type="file"
-                      accept=".png,.svg,.pdf,.ai,.cdr,.eps,.jpg,.jpeg"
                       className="sr-only"
                       onChange={(e) => handlePrintFileUpload(e.target.files?.[0])}
                     />
@@ -539,15 +600,17 @@ export default function AdminProductsPage() {
                       {printFile.sizeBytes ? (
                         <span className="text-muted">({formatFileSize(printFile.sizeBytes)})</span>
                       ) : null}
-                      <a
-                        href={printFile.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 font-bold text-gold-text hover:underline"
+                      {printFile.url.startsWith('r2://') && (
+                        <Badge variant="cream">R2 Private</Badge>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleTestPrintFile(printFile.url)}
+                        className="inline-flex items-center gap-1 font-bold text-gold-text hover:underline cursor-pointer"
                       >
                         <Download className="h-3.5 w-3.5" />
-                        Preview
-                      </a>
+                        Test
+                      </button>
                       <button
                         type="button"
                         onClick={() => setPrintFile(null)}
@@ -628,147 +691,16 @@ export default function AdminProductsPage() {
             />
           </div>
 
-          {/* Variants builder */}
-          <div className="rounded-[6px] border border-line p-4">
-            <div className="mb-3 flex items-center justify-between">
-              <h3 className="text-[14px] font-extrabold text-ink">Size &amp; colour variants</h3>
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={() =>
-                  setVariants((prev) => [
-                    ...prev,
-                    { size: 'XL', color: 'Black', colorHex: 'ink', stock: '5', sku: '' },
-                  ])
-                }
-              >
-                + Add variant
-              </Button>
-            </div>
-            <div className="hidden grid-cols-4 gap-2 pb-1.5 text-[12px] font-bold text-muted sm:grid">
-              <span>Size</span>
-              <span>Colour</span>
-              <span>Stock</span>
-              <span />
-            </div>
-            <div className="space-y-2.5">
-              {variants.map((v, idx) => {
-                const sizeOptions = PRODUCT_SIZE_OPTIONS.includes(v.size)
-                  ? PRODUCT_SIZE_OPTIONS
-                  : [v.size, ...PRODUCT_SIZE_OPTIONS].filter(Boolean);
-                const isPresetColor = COLOR_PRESETS.some((c) => c.label === v.color);
-                const selectColorValue = isPresetColor ? v.color : '__custom__';
-                const pickerHex = /^#[0-9a-fA-F]{6}$/.test(v.colorHex) ? v.colorHex : '#171717';
-                return (
-                  <div key={idx} className="space-y-2 rounded-[6px] border border-line/60 bg-cream/40 p-2 sm:border-0 sm:bg-transparent sm:p-0">
-                    <div className="grid grid-cols-2 items-center gap-2 sm:grid-cols-4">
-                      <Select
-                        aria-label={`Variant ${idx + 1} size`}
-                        value={v.size}
-                        onChange={(e) =>
-                          setVariants((prev) =>
-                            prev.map((row, i) => (i === idx ? { ...row, size: e.target.value } : row))
-                          )
-                        }
-                        options={sizeOptions.map((s) => ({ value: s, label: s }))}
-                      />
-                      <Select
-                        aria-label={`Variant ${idx + 1} colour`}
-                        value={selectColorValue}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          if (val === '__custom__') {
-                            setVariants((prev) =>
-                              prev.map((row, i) =>
-                                i === idx
-                                  ? {
-                                      ...row,
-                                      color: isPresetColor ? '' : row.color,
-                                      colorHex: /^#[0-9a-fA-F]{6}$/.test(row.colorHex)
-                                        ? row.colorHex
-                                        : '#2f4f4f',
-                                    }
-                                  : row
-                              )
-                            );
-                            return;
-                          }
-                          const chosen = COLOR_PRESETS.find((c) => c.label === val);
-                          setVariants((prev) =>
-                            prev.map((row, i) =>
-                              i === idx
-                                ? {
-                                    ...row,
-                                    color: val,
-                                    colorHex: chosen?.token ?? row.colorHex,
-                                  }
-                                : row
-                            )
-                          );
-                        }}
-                        options={[
-                          ...COLOR_PRESETS.map((c) => ({ value: c.label, label: c.label })),
-                          { value: '__custom__', label: '+ Custom colour...' },
-                        ]}
-                      />
-                      <Input
-                        type="number"
-                        min={0}
-                        placeholder="Stock"
-                        aria-label={`Variant ${idx + 1} stock`}
-                        value={v.stock}
-                        onChange={(e) =>
-                          setVariants((prev) =>
-                            prev.map((row, i) => (i === idx ? { ...row, stock: e.target.value } : row))
-                          )
-                        }
-                      />
-                      <Button
-                        type="button"
-                        variant="danger-text"
-                        size="sm"
-                        onClick={() => setVariants((prev) => prev.filter((_, i) => i !== idx))}
-                      >
-                        Remove
-                      </Button>
-                    </div>
-                    {selectColorValue === '__custom__' && (
-                      <div className="flex flex-wrap items-center gap-2 pl-1">
-                        <input
-                          type="color"
-                          aria-label={`Variant ${idx + 1} colour swatch`}
-                          value={pickerHex}
-                          onChange={(e) =>
-                            setVariants((prev) =>
-                              prev.map((row, i) =>
-                                i === idx ? { ...row, colorHex: e.target.value } : row
-                              )
-                            )
-                          }
-                          className="h-9 w-11 cursor-pointer rounded-[4px] border border-input-border bg-paper p-0.5"
-                        />
-                        <div className="min-w-[180px] flex-1">
-                          <Input
-                            placeholder="Custom colour name (e.g. Indigo, Sage)"
-                            aria-label={`Variant ${idx + 1} custom colour name`}
-                            value={v.color}
-                            onChange={(e) =>
-                              setVariants((prev) =>
-                                prev.map((row, i) =>
-                                  i === idx ? { ...row, color: e.target.value } : row
-                                )
-                              )
-                            }
-                          />
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          {/* Variants: Colours + Per-colour images + Colour × Size stock matrix */}
+          <ProductVariantsEditor
+            colors={variantColors}
+            onColorsChange={setVariantColors}
+            sizes={variantSizes}
+            onSizesChange={setVariantSizes}
+            stockMap={variantStockMap}
+            onStockMapChange={setVariantStockMap}
+            onUploadColorImage={handleUploadColorImage}
+          />
 
           {/* Size chart builder */}
           <div className="rounded-[6px] border border-line p-4">
@@ -806,54 +738,138 @@ export default function AdminProductsPage() {
                 />
               </div>
             </div>
+            <div className="mb-1.5 hidden grid-cols-6 gap-2 text-[12px] font-bold text-muted sm:grid">
+              <span>Size</span>
+              <span>Chest ({chartUnit === 'cm' ? 'cm' : 'in'})</span>
+              <span>Waist ({chartUnit === 'cm' ? 'cm' : 'in'})</span>
+              <span>Length ({chartUnit === 'cm' ? 'cm' : 'in'})</span>
+              <span>Shoulder ({chartUnit === 'cm' ? 'cm' : 'in'})</span>
+              <span />
+            </div>
             <div className="space-y-2">
               {chartRows.map((row, idx) => (
-                <div key={idx} className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-                  <Input
-                    placeholder="Size"
-                    value={row.size}
-                    onChange={(e) =>
-                      setChartRows((prev) =>
-                        prev.map((r, i) => (i === idx ? { ...r, size: e.target.value } : r))
-                      )
-                    }
-                  />
-                  <Input
-                    placeholder="Chest"
-                    value={row.chest}
-                    onChange={(e) =>
-                      setChartRows((prev) =>
-                        prev.map((r, i) => (i === idx ? { ...r, chest: e.target.value } : r))
-                      )
-                    }
-                  />
-                  <Input
-                    placeholder="Waist"
-                    value={row.waist}
-                    onChange={(e) =>
-                      setChartRows((prev) =>
-                        prev.map((r, i) => (i === idx ? { ...r, waist: e.target.value } : r))
-                      )
-                    }
-                  />
-                  <Input
-                    placeholder="Length"
-                    value={row.length}
-                    onChange={(e) =>
-                      setChartRows((prev) =>
-                        prev.map((r, i) => (i === idx ? { ...r, length: e.target.value } : r))
-                      )
-                    }
-                  />
-                  <Input
-                    placeholder="Shoulder"
-                    value={row.shoulder ?? ''}
-                    onChange={(e) =>
-                      setChartRows((prev) =>
-                        prev.map((r, i) => (i === idx ? { ...r, shoulder: e.target.value } : r))
-                      )
-                    }
-                  />
+                <div key={idx} className="grid grid-cols-3 gap-2 sm:grid-cols-6 sm:items-end">
+                  <div className="sm:hidden">
+                    <Input
+                      label="Size"
+                      placeholder="Size"
+                      aria-label={`Row ${idx + 1} size`}
+                      value={row.size}
+                      onChange={(e) =>
+                        setChartRows((prev) =>
+                          prev.map((r, i) => (i === idx ? { ...r, size: e.target.value } : r))
+                        )
+                      }
+                    />
+                  </div>
+                  <div className="hidden sm:block">
+                    <Input
+                      placeholder="Size"
+                      aria-label={`Row ${idx + 1} size`}
+                      value={row.size}
+                      onChange={(e) =>
+                        setChartRows((prev) =>
+                          prev.map((r, i) => (i === idx ? { ...r, size: e.target.value } : r))
+                        )
+                      }
+                    />
+                  </div>
+                  <div className="sm:hidden">
+                    <Input
+                      label={`Chest (${chartUnit === 'cm' ? 'cm' : 'in'})`}
+                      placeholder="Chest"
+                      value={row.chest}
+                      onChange={(e) =>
+                        setChartRows((prev) =>
+                          prev.map((r, i) => (i === idx ? { ...r, chest: e.target.value } : r))
+                        )
+                      }
+                    />
+                  </div>
+                  <div className="hidden sm:block">
+                    <Input
+                      placeholder="Chest"
+                      aria-label={`Row ${idx + 1} chest`}
+                      value={row.chest}
+                      onChange={(e) =>
+                        setChartRows((prev) =>
+                          prev.map((r, i) => (i === idx ? { ...r, chest: e.target.value } : r))
+                        )
+                      }
+                    />
+                  </div>
+                  <div className="sm:hidden">
+                    <Input
+                      label={`Waist (${chartUnit === 'cm' ? 'cm' : 'in'})`}
+                      placeholder="Waist"
+                      value={row.waist}
+                      onChange={(e) =>
+                        setChartRows((prev) =>
+                          prev.map((r, i) => (i === idx ? { ...r, waist: e.target.value } : r))
+                        )
+                      }
+                    />
+                  </div>
+                  <div className="hidden sm:block">
+                    <Input
+                      placeholder="Waist"
+                      aria-label={`Row ${idx + 1} waist`}
+                      value={row.waist}
+                      onChange={(e) =>
+                        setChartRows((prev) =>
+                          prev.map((r, i) => (i === idx ? { ...r, waist: e.target.value } : r))
+                        )
+                      }
+                    />
+                  </div>
+                  <div className="sm:hidden">
+                    <Input
+                      label={`Length (${chartUnit === 'cm' ? 'cm' : 'in'})`}
+                      placeholder="Length"
+                      value={row.length}
+                      onChange={(e) =>
+                        setChartRows((prev) =>
+                          prev.map((r, i) => (i === idx ? { ...r, length: e.target.value } : r))
+                        )
+                      }
+                    />
+                  </div>
+                  <div className="hidden sm:block">
+                    <Input
+                      placeholder="Length"
+                      aria-label={`Row ${idx + 1} length`}
+                      value={row.length}
+                      onChange={(e) =>
+                        setChartRows((prev) =>
+                          prev.map((r, i) => (i === idx ? { ...r, length: e.target.value } : r))
+                        )
+                      }
+                    />
+                  </div>
+                  <div className="sm:hidden">
+                    <Input
+                      label={`Shoulder (${chartUnit === 'cm' ? 'cm' : 'in'})`}
+                      placeholder="Shoulder"
+                      value={row.shoulder ?? ''}
+                      onChange={(e) =>
+                        setChartRows((prev) =>
+                          prev.map((r, i) => (i === idx ? { ...r, shoulder: e.target.value } : r))
+                        )
+                      }
+                    />
+                  </div>
+                  <div className="hidden sm:block">
+                    <Input
+                      placeholder="Shoulder"
+                      aria-label={`Row ${idx + 1} shoulder`}
+                      value={row.shoulder ?? ''}
+                      onChange={(e) =>
+                        setChartRows((prev) =>
+                          prev.map((r, i) => (i === idx ? { ...r, shoulder: e.target.value } : r))
+                        )
+                      }
+                    />
+                  </div>
                   <Button
                     type="button"
                     variant="danger-text"

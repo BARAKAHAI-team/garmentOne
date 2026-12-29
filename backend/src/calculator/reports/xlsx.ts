@@ -1,5 +1,6 @@
 import ExcelJS from 'exceljs';
 import { env } from '../../config/env';
+import { buildConsumptionMatrixRows, extractShrinkage } from '../consumptionReport';
 import type { StoredEstimate, StoredEstimateLine } from '../store';
 import type { CalculateResult, FabricUsedResult, OrderFabricLine } from '../types';
 
@@ -20,9 +21,23 @@ function formatReportFabric(
   return custom ? `${base} (${custom})` : base;
 }
 
+const THIN_BORDER: Partial<ExcelJS.Borders> = {
+  top: { style: 'thin', color: { argb: 'FF171717' } },
+  left: { style: 'thin', color: { argb: 'FF171717' } },
+  bottom: { style: 'thin', color: { argb: 'FF171717' } },
+  right: { style: 'thin', color: { argb: 'FF171717' } },
+};
+
+function styleBox(row: ExcelJS.Row, fromCol: number, toCol: number) {
+  for (let c = fromCol; c <= toCol; c++) {
+    row.getCell(c).border = THIN_BORDER;
+  }
+}
+
 /**
- * Generates a deterministic two-sheet Excel workbook (`REPORT` and `INPUTS`) per §6 & §8.
- * Writes static numbers (no formulas) and omits placeholder columns ("one garment one way", etc.).
+ * Generates a deterministic two-sheet Excel workbook (`REPORT` and `INPUTS`).
+ * Sheet 1 mirrors the client's COSTING CONSUMPTION REPORT matrix (Main, Contrast 1, Contrast 2, optional Bias)
+ * including +2 / +4 / +8 / +14 cm variants, Shrinkage (Length/Width %), and the Order & Costing summary.
  */
 export async function generateEstimateXlsx(
   estimate: StoredEstimate,
@@ -34,54 +49,174 @@ export async function generateEstimateXlsx(
   wb.created = createdDate;
   wb.modified = createdDate;
 
-  // Sheet 1: REPORT (matching client PRINT sheet structure: Main fabric, Contrast 1, Contrast 2, Bias)
   const report = wb.addWorksheet('REPORT');
   report.columns = [
-    { width: 28 },
-    { width: 26 },
-    { width: 18 },
     { width: 24 },
+    { width: 16 },
+    { width: 22 },
+    { width: 24 },
+    { width: 24 },
+    { width: 20 },
     { width: 18 },
-    { width: 14 },
-    { width: 16 },
-    { width: 14 },
-    { width: 16 },
   ];
 
-  const titleRow = report.addRow(['COSTING CONSUMPTION REPORT', '', '', '', '', '', 'Reference', estimate.reference_no]);
-  titleRow.font = { bold: true, size: 13 };
-  report.addRow(['Company', env.COMPANY_NAME, '', '', '', '', 'Date', createdDate.toISOString().slice(0, 10)]);
+  const titleRow = report.addRow(['COSTING CONSUMPTION REPORT', '', '', '', '', '', '']);
+  report.mergeCells('A1:G1');
+  titleRow.height = 28;
+  const titleCell = titleRow.getCell(1);
+  titleCell.font = { bold: true, size: 15 };
+  titleCell.alignment = { horizontal: 'center', vertical: 'middle' };
+  titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF7F5EF' } };
+  styleBox(titleRow, 1, 7);
+
+  const merchRow = report.addRow([
+    'MERCHANDISER',
+    String(estimate.meta.merchandiser ?? ''),
+    '',
+    '',
+    'REFERENCE',
+    estimate.reference_no,
+    createdDate.toISOString().slice(0, 10),
+  ]);
+  merchRow.getCell(1).font = { bold: true };
+  merchRow.getCell(5).font = { bold: true };
+  merchRow.getCell(7).alignment = { horizontal: 'center' };
+  styleBox(merchRow, 1, 7);
+
   report.addRow([]);
 
-  const metaFields = [
-    ['Merchandiser', estimate.meta.merchandiser],
-    ['Buyer', estimate.meta.buyer],
-    ['Season', estimate.meta.season],
-    ['Style name', estimate.meta.style_name],
-    ['Washing type', estimate.meta.washing_type],
-    ['Special treatment', estimate.meta.special_treatment],
-  ].filter(([, v]) => typeof v === 'string' && v.trim().length > 0) as Array<[string, string]>;
+  const firstLine = estimate.lines[0] as StoredEstimateLine | undefined;
+  const primaryShrink = extractShrinkage(firstLine?.inputs);
 
-  if (metaFields.length > 0) {
-    for (const [k, v] of metaFields) {
-      const r = report.addRow([k, v]);
-      r.getCell(1).font = { bold: true };
+  const buyerRow = report.addRow([
+    'BUYER',
+    String(estimate.meta.buyer ?? ''),
+    '',
+    '',
+    'WASHING TYPE',
+    String(estimate.meta.washing_type ?? ''),
+    '',
+  ]);
+  buyerRow.getCell(1).font = { bold: true };
+  buyerRow.getCell(5).font = { bold: true };
+  report.mergeCells(`F${buyerRow.number}:G${buyerRow.number}`);
+  styleBox(buyerRow, 1, 7);
+
+  const seasonRow = report.addRow([
+    'SEASON',
+    String(estimate.meta.season ?? ''),
+    '',
+    '',
+    'SPECIAL TREAT',
+    String(estimate.meta.special_treatment ?? ''),
+    '',
+  ]);
+  seasonRow.getCell(1).font = { bold: true };
+  seasonRow.getCell(5).font = { bold: true };
+  report.mergeCells(`F${seasonRow.number}:G${seasonRow.number}`);
+  styleBox(seasonRow, 1, 7);
+
+  const styleRow = report.addRow([
+    'STYLE NAME',
+    String(estimate.meta.style_name ?? ''),
+    '',
+    '',
+    'SHRINKAGE',
+    `${primaryShrink.lengthPct}%`,
+    `${primaryShrink.widthPct}%`,
+  ]);
+  styleRow.getCell(1).font = { bold: true };
+  styleRow.getCell(5).font = { bold: true };
+  styleRow.getCell(6).alignment = { horizontal: 'center' };
+  styleRow.getCell(7).alignment = { horizontal: 'center' };
+  styleBox(styleRow, 1, 7);
+
+  const shrinkLblRow = report.addRow(['', '', '', '', '', 'LENGTH', 'WIDTH']);
+  shrinkLblRow.getCell(6).alignment = { horizontal: 'center' };
+  shrinkLblRow.getCell(7).alignment = { horizontal: 'center' };
+  shrinkLblRow.getCell(6).font = { bold: true, size: 9 };
+  shrinkLblRow.getCell(7).font = { bold: true, size: 9 };
+  shrinkLblRow.getCell(6).border = THIN_BORDER;
+  shrinkLblRow.getCell(7).border = THIN_BORDER;
+
+  for (const line of estimate.lines as StoredEstimateLine[]) {
+    const res = line.result as unknown as CalculateResult & {
+      garment_name?: string;
+      version_no?: number;
+    };
+    const fabricNames = { ...(res.fabric_names ?? {}), ...(line.fabric_names ?? {}) };
+    const lineShrink = extractShrinkage(line.inputs);
+
+    if (estimate.lines.length > 1) {
+      const subRow = report.addRow([
+        `${line.label} (${line.quantity} pcs) — Shrinkage: L ${lineShrink.lengthPct}% / W ${lineShrink.widthPct}%`,
+      ]);
+      subRow.font = { bold: true, size: 10 };
     }
+
+    const hdr = report.addRow([
+      '',
+      'FABRIC WIDTH INCH',
+      'STANDARD CONSUMPTION CM',
+      'ONE GARMENT ONE WAY CONSUMPTION CM',
+      'ALL GARMENT ONE WAY CONSUMPTION CM',
+      'CSV CONSUMPTION CM',
+      'CHECKS FABRIC',
+    ]);
+    hdr.height = 40;
+    hdr.font = { bold: true, size: 10 };
+    hdr.eachCell((cell) => {
+      cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF7F5EF' } };
+      cell.border = THIN_BORDER;
+    });
+
+    const matrix = buildConsumptionMatrixRows(res.fabrics, line.inputs, fabricNames);
+    for (const mRow of matrix) {
+      const r = report.addRow([
+        mRow.label,
+        mRow.widthIn,
+        mRow.standardCm,
+        mRow.oneGarmentOneWayCm ?? '',
+        mRow.allGarmentOneWayCm ?? '',
+        mRow.csvCm ?? '',
+        mRow.checksFabricCm ?? '',
+      ]);
+      r.height = 20;
+      r.getCell(1).font = { bold: true };
+      r.getCell(2).numFmt = '0';
+      r.getCell(2).alignment = { horizontal: 'center', vertical: 'middle' };
+      for (let c = 3; c <= 7; c++) {
+        const cell = r.getCell(c);
+        cell.alignment = { horizontal: 'center', vertical: 'middle' };
+        if (typeof cell.value === 'number') {
+          cell.numFmt = '0.00';
+        }
+      }
+      styleBox(r, 1, 7);
+    }
+
     report.addRow([]);
   }
 
-  const hdr = report.addRow([
+  const costTitle = report.addRow(['ORDER & COSTING SUMMARY']);
+  costTitle.font = { bold: true, size: 11 };
+
+  const costHdr = report.addRow([
     'Garment / Line',
     'Fabric',
-    'Fabric width (inch)',
-    'Standard consumption (cm)',
     'Consumption (m)',
     'Quantity (pcs)',
     'Total (m)',
     'Rate (INR)',
     'Cost (INR)',
   ]);
-  hdr.font = { bold: true };
+  costHdr.font = { bold: true, size: 10 };
+  costHdr.eachCell((cell) => {
+    cell.alignment = { horizontal: 'center', vertical: 'middle' };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF7F5EF' } };
+    cell.border = THIN_BORDER;
+  });
 
   let grandTotal = 0;
 
@@ -106,31 +241,33 @@ export async function generateEstimateXlsx(
       const r = report.addRow([
         `${line.label} (v${versionNo})`,
         formatReportFabric(fKey, fb, fabricNames),
-        fb.width_in,
-        Number(fb.final_cm.toFixed(2)),
         Number(fb.final_m.toFixed(2)),
         line.quantity,
         totalM,
         rate,
         cost,
       ]);
-      r.getCell(4).numFmt = '0.00';
+      r.getCell(3).numFmt = '0.00';
       r.getCell(5).numFmt = '0.00';
+      r.getCell(6).numFmt = '0.00';
       r.getCell(7).numFmt = '0.00';
-      r.getCell(8).numFmt = '0.00';
-      r.getCell(9).numFmt = '0.00';
+      styleBox(r, 1, 7);
     }
   }
 
-  report.addRow([]);
-  const totalRow = report.addRow(['', '', '', '', '', '', '', 'Grand total (INR)', Number(grandTotal.toFixed(2))]);
+  const totalRow = report.addRow(['', '', '', '', '', 'Grand total (INR)', Number(grandTotal.toFixed(2))]);
   totalRow.font = { bold: true };
-  totalRow.getCell(9).numFmt = '0.00';
+  totalRow.getCell(7).numFmt = '0.00';
+  styleBox(totalRow, 6, 7);
 
   report.addRow([]);
-  report.addRow(['Estimate based on the values entered. Actual consumption depends on marker efficiency and fabric.']);
+  report.addRow([
+    'Main Fabric only: One Garment One Way = Std + 2 cm  |  All Garment One Way = Std + 4 cm  |  CSV = Std + 8 cm  |  Checks Fabric = Std + 14 cm',
+  ]);
+  report.addRow([
+    'Estimate based on the values entered. Actual consumption depends on marker efficiency and fabric.',
+  ]);
 
-  // Sheet 2: INPUTS (Measurements + Part assignments table)
   const inputsSheet = wb.addWorksheet('INPUTS');
   inputsSheet.columns = [{ width: 24 }, { width: 32 }, { width: 24 }, { width: 16 }];
   const inHdr = inputsSheet.addRow(['Line', 'Measurement / Field', 'Value', 'Unit']);

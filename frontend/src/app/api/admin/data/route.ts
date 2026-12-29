@@ -121,9 +121,11 @@ export async function POST(req: Request) {
 
       if (action === 'uploadPrivatePatternFile') {
         const patternId = String(formData.get('patternId') ?? '');
-        const format = String(formData.get('format') ?? '') as PatternFormat;
-        if (!patternId || !['PDF', 'XLSX', 'AI', 'CDR'].includes(format)) {
-          return NextResponse.json({ error: 'Invalid patternId or format.' }, { status: 400 });
+        const rawFormat = String(formData.get('format') ?? '').trim().toUpperCase();
+        const extMatch = file.name.trim().match(/\.([a-zA-Z0-9]{1,12})$/);
+        const format = (rawFormat || extMatch?.[1]?.toUpperCase() || 'FILE') as PatternFormat;
+        if (!patternId) {
+          return NextResponse.json({ error: 'Invalid patternId.' }, { status: 400 });
         }
         const safeName = sanitizeFileName(file.name);
         const storagePath = `${patternId}/${format.toLowerCase()}/${Date.now()}-${safeName}`;
@@ -143,17 +145,14 @@ export async function POST(req: Request) {
 
         const { data, error: dbError } = await supabase
           .from('pattern_files')
-          .upsert(
-            {
-              pattern_id: patternId,
-              format,
-              file_name: file.name,
-              storage_bucket: 'pattern-files',
-              storage_path: storagePath,
-              size_bytes: file.size,
-            },
-            { onConflict: 'pattern_id,format' }
-          )
+          .insert({
+            pattern_id: patternId,
+            format,
+            file_name: file.name,
+            storage_bucket: 'pattern-files',
+            storage_path: storagePath,
+            size_bytes: file.size,
+          })
           .select()
           .single();
 
@@ -248,9 +247,12 @@ export async function POST(req: Request) {
 
       case 'getAdminSignedUrl': {
         const bucket = String(payload.bucket ?? '') as 'pattern-files' | 'job-attachments';
-        const path = String(payload.path ?? '');
+        const path = String(payload.path ?? '').trim();
         if (!['pattern-files', 'job-attachments'].includes(bucket) || !path) {
           return NextResponse.json({ error: 'Invalid bucket or path.' }, { status: 400 });
+        }
+        if (path.startsWith('https://') || path.startsWith('http://')) {
+          return NextResponse.json({ data: path });
         }
         const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 120);
         if (error || !data?.signedUrl) {
@@ -297,9 +299,21 @@ export async function POST(req: Request) {
           licenseTerms: string;
           illustration: GarmentIllustrationType;
           imageUrl: string | null;
+          galleryUrls?: string[];
           featured: boolean;
           status: 'pending' | 'approved' | 'rejected';
         };
+
+        const cleanedGallery = Array.isArray(input.galleryUrls)
+          ? Array.from(new Set(input.galleryUrls.map((u) => String(u ?? '').trim()).filter(Boolean)))
+          : [];
+        const finalGallery =
+          cleanedGallery.length > 0
+            ? cleanedGallery
+            : input.imageUrl
+              ? [input.imageUrl]
+              : [];
+        const primaryImage = finalGallery[0] ?? input.imageUrl ?? null;
 
         const rowPayload = {
           slug: input.slug,
@@ -324,8 +338,8 @@ export async function POST(req: Request) {
             : input.seamAllowanceNote,
           license_terms: input.licenseTerms,
           illustration: input.illustration,
-          image_url: input.imageUrl,
-          gallery_urls: input.imageUrl ? [input.imageUrl] : [],
+          image_url: primaryImage,
+          gallery_urls: finalGallery,
           featured: input.featured,
           status: input.status,
         };
@@ -390,6 +404,7 @@ export async function POST(req: Request) {
           price: number;
           illustration: GarmentIllustrationType;
           imageUrl: string | null;
+          galleryUrls?: string[];
           sizeChart: SizeChart;
           printFile?: ProductPrintFile | null;
           featured: boolean;
@@ -401,8 +416,21 @@ export async function POST(req: Request) {
             colorHex: string;
             stock: number;
             sku?: string;
+            imageUrl?: string | null;
+            galleryUrls?: string[];
           }>;
         };
+
+        const cleanedProdGallery = Array.isArray(input.galleryUrls)
+          ? Array.from(new Set(input.galleryUrls.map((u) => String(u ?? '').trim()).filter(Boolean)))
+          : [];
+        const finalProdGallery =
+          cleanedProdGallery.length > 0
+            ? cleanedProdGallery
+            : input.imageUrl
+              ? [input.imageUrl]
+              : [];
+        const primaryProdImage = finalProdGallery[0] ?? input.imageUrl ?? null;
 
         const rowPayload = {
           slug: input.slug,
@@ -416,8 +444,8 @@ export async function POST(req: Request) {
           care_instructions: input.careInstructions,
           price_inr: input.price,
           illustration: input.illustration,
-          image_url: input.imageUrl,
-          gallery_urls: input.imageUrl ? [input.imageUrl] : [],
+          image_url: primaryProdImage,
+          gallery_urls: finalProdGallery,
           size_chart: {
             ...input.sizeChart,
             printFile: input.printFile ?? null,
@@ -443,14 +471,25 @@ export async function POST(req: Request) {
 
         if (input.variants.length > 0) {
           const { error: insVarErr } = await supabase.from('product_variants').insert(
-            input.variants.map((v) => ({
-              product_id: savedProd.id,
-              size: v.size.trim(),
-              color: v.color.trim(),
-              color_token: v.colorHex,
-              stock: Math.max(0, v.stock),
-              sku: v.sku?.trim() || null,
-            }))
+            input.variants.map((v) => {
+              const cleaned = Array.isArray(v.galleryUrls)
+                ? Array.from(
+                    new Set(v.galleryUrls.map((u) => String(u ?? '').trim()).filter(Boolean))
+                  )
+                : [];
+              const finalGallery =
+                cleaned.length > 0 ? cleaned : v.imageUrl ? [v.imageUrl] : [];
+              return {
+                product_id: savedProd.id,
+                size: v.size.trim(),
+                color: v.color.trim(),
+                color_token: v.colorHex,
+                stock: Math.max(0, v.stock),
+                sku: v.sku?.trim() || null,
+                image_url: finalGallery[0] ?? v.imageUrl ?? null,
+                gallery_urls: finalGallery,
+              };
+            })
           );
           if (insVarErr) return NextResponse.json({ error: insVarErr.message }, { status: 400 });
         }
@@ -602,7 +641,6 @@ export async function POST(req: Request) {
               : [];
             return {
               ...mapJobOrderRow(r),
-              quotedAmountInr: r.quoted_amount_inr != null ? Number(r.quoted_amount_inr) : undefined,
               attachmentPaths: rawAttachments.map((a) => ({
                 name: String(a.file_name ?? ''),
                 storagePath: String(a.storage_path ?? ''),
@@ -617,17 +655,77 @@ export async function POST(req: Request) {
         const jobId = String(payload.jobId ?? '');
         const patch = (payload.patch ?? {}) as {
           status: JobOrderStatus;
-          quotedAmountInr?: number;
           notes?: string;
         };
         const { error } = await supabase
           .from('job_orders')
           .update({
             status: patch.status,
-            quoted_amount_inr: patch.quotedAmountInr ?? null,
             notes: patch.notes ?? null,
           })
           .eq('id', jobId);
+        if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+
+        await supabase
+          .from('admin_notifications')
+          .update({ is_read: true, read_at: new Date().toISOString() })
+          .eq('job_order_id', jobId)
+          .eq('is_read', false);
+
+        return NextResponse.json({ data: true });
+      }
+
+      case 'getAdminNotifications': {
+        const { data, error } = await supabase
+          .from('admin_notifications')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(50);
+        if (error) {
+          return NextResponse.json({ data: { notifications: [], unreadCount: 0 } });
+        }
+        const notifications = (data ?? []).map((row) => {
+          const r = row as Record<string, unknown>;
+          return {
+            id: String(r.id),
+            type: String(r.type ?? 'job_order'),
+            title: String(r.title ?? ''),
+            message: String(r.message ?? ''),
+            jobOrderId: r.job_order_id ? String(r.job_order_id) : null,
+            orderId: r.order_id ? String(r.order_id) : null,
+            customerName: r.customer_name ? String(r.customer_name) : null,
+            customerPhone: r.customer_phone ? String(r.customer_phone) : null,
+            customerEmail: r.customer_email ? String(r.customer_email) : null,
+            service: r.service ? String(r.service) : null,
+            attachments: Array.isArray(r.attachments)
+              ? (r.attachments as Array<{ fileName?: string; url?: string }>).map((a) => ({
+                  fileName: String(a.fileName ?? 'attachment'),
+                  url: String(a.url ?? ''),
+                }))
+              : [],
+            isRead: Boolean(r.is_read),
+            createdAt: String(r.created_at ?? ''),
+          };
+        });
+        const unreadCount = notifications.filter((n) => !n.isRead).length;
+        return NextResponse.json({ data: { notifications, unreadCount } });
+      }
+
+      case 'markNotificationRead': {
+        const id = String(payload.id ?? '');
+        const { error } = await supabase
+          .from('admin_notifications')
+          .update({ is_read: true, read_at: new Date().toISOString() })
+          .eq('id', id);
+        if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+        return NextResponse.json({ data: true });
+      }
+
+      case 'markAllNotificationsRead': {
+        const { error } = await supabase
+          .from('admin_notifications')
+          .update({ is_read: true, read_at: new Date().toISOString() })
+          .eq('is_read', false);
         if (error) return NextResponse.json({ error: error.message }, { status: 400 });
         return NextResponse.json({ data: true });
       }

@@ -23,7 +23,6 @@ import type {
   PatternCategory,
   PatternCategorySlug,
   PatternFilters,
-  PatternFormat,
 } from '@/types';
 
 interface PatternCatalogClientProps {
@@ -31,14 +30,6 @@ interface PatternCatalogClientProps {
   fixedCategory?: PatternCategorySlug;
   initialPatterns: Pattern[];
 }
-
-const FORMAT_OPTIONS: Array<{ value: string; label: string }> = [
-  { value: 'all', label: 'All formats' },
-  { value: 'PDF', label: 'PDF (A0 / A4)' },
-  { value: 'XLSX', label: 'XLSX (Excel)' },
-  { value: 'AI', label: 'AI (Illustrator)' },
-  { value: 'CDR', label: 'CDR (CorelDRAW)' },
-];
 
 const SORT_OPTIONS: Array<{ value: string; label: string }> = [
   { value: 'featured', label: 'Featured' },
@@ -68,14 +59,12 @@ export function PatternCatalogClient({
     'all') as PatternCategorySlug | 'all';
   const activeSize = searchParams.get('size') ?? 'all';
   const activeType = (searchParams.get('type') ?? 'all') as 'all' | 'free' | 'paid';
-  const activeFormat = (searchParams.get('format') ?? 'all') as PatternFormat | 'all';
   const activeSort = (searchParams.get('sort') ?? 'featured') as PatternFilters['sort'];
 
   const hasFilterQuery =
     (!fixedCategory && activeCategory !== 'all') ||
     activeSize !== 'all' ||
     activeType !== 'all' ||
-    activeFormat !== 'all' ||
     activeSort !== 'featured';
 
   const visiblePatterns = useMemo(() => {
@@ -116,7 +105,6 @@ export function PatternCatalogClient({
         const result = await getPatterns({
           category: activeCategory,
           type: activeType,
-          format: activeFormat,
           sort: activeSort,
         });
         if (!cancelled) setPatterns(result);
@@ -130,7 +118,7 @@ export function PatternCatalogClient({
     return () => {
       cancelled = true;
     };
-  }, [activeCategory, activeType, activeFormat, activeSort, retryToken]);
+  }, [activeCategory, activeType, activeSort, retryToken]);
 
   const allSizeGroups = useMemo(
     () => [
@@ -267,13 +255,6 @@ export function PatternCatalogClient({
         </div>
 
         <Select
-          label="File format"
-          value={activeFormat}
-          onChange={(e) => updateParams({ format: e.target.value })}
-          options={FORMAT_OPTIONS}
-        />
-
-        <Select
           label="Sort by"
           value={activeSort ?? 'featured'}
           onChange={(e) => updateParams({ sort: e.target.value })}
@@ -289,7 +270,6 @@ export function PatternCatalogClient({
     ),
     [
       activeCategory,
-      activeFormat,
       activeSize,
       activeSort,
       activeType,
@@ -370,7 +350,7 @@ export function PatternCatalogClient({
           ) : visiblePatterns.length === 0 ? (
             <EmptyState
               title="No patterns match those filters"
-              description="Try changing the pricing, file format, size or category selection."
+              description="Try changing the pricing, size or category selection."
               actionLabel="Clear filters"
               onAction={clearFilters}
             />

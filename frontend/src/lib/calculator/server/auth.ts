@@ -1,3 +1,4 @@
+import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { calculatorEnv, getSupabaseAdmin, getSupabaseTokenVerifier } from './config';
 
 export interface CalculatorUser {
@@ -20,31 +21,46 @@ function isAdminPhoneServer(phone?: string): boolean {
 }
 
 /**
- * Verifies the Supabase bearer token sent from the client without requiring the external backend server.
+ * Verifies the authenticated user from either:
+ * 1) `Authorization: Bearer <jwt>`, or
+ * 2) Supabase SSR auth cookie session (covers Google OAuth users cleanly).
  */
 export async function verifyCalculatorBearerToken(
   req: Request
 ): Promise<{ ok: true; user: CalculatorUser } | { ok: false; status: number; error: string }> {
   const header = req.headers.get('authorization');
   const token = header?.startsWith('Bearer ') ? header.slice(7).trim() : null;
-  if (!token) {
-    return { ok: false, status: 401, error: 'Missing bearer token' };
+
+  if (token) {
+    const client = getSupabaseTokenVerifier();
+    if (client) {
+      const { data, error } = await client.auth.getUser(token);
+      if (!error && data.user) {
+        return {
+          ok: true,
+          user: { id: data.user.id, email: data.user.email, phone: data.user.phone },
+        };
+      }
+    }
   }
 
-  const client = getSupabaseTokenVerifier();
-  if (!client) {
-    return { ok: false, status: 503, error: 'Authentication service is not configured.' };
+  // Fallback to Supabase SSR cookie session (Google OAuth / refreshed cookies)
+  if (calculatorEnv.SUPABASE_URL && calculatorEnv.SUPABASE_ANON_KEY) {
+    try {
+      const serverSb = await createServerSupabaseClient();
+      const { data, error } = await serverSb.auth.getUser();
+      if (!error && data.user) {
+        return {
+          ok: true,
+          user: { id: data.user.id, email: data.user.email, phone: data.user.phone },
+        };
+      }
+    } catch {
+      // fall through to 401
+    }
   }
 
-  const { data, error } = await client.auth.getUser(token);
-  if (error || !data.user) {
-    return { ok: false, status: 401, error: 'Invalid or expired token' };
-  }
-
-  return {
-    ok: true,
-    user: { id: data.user.id, email: data.user.email, phone: data.user.phone },
-  };
+  return { ok: false, status: 401, error: 'Please sign in to access saved estimates and reports.' };
 }
 
 export async function verifyCalculatorAdminToken(

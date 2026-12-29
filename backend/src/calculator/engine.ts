@@ -1,5 +1,6 @@
 import { EngineError, evaluateExpr, namesIn, visibilityAst } from './expr';
 import { computeOrderTotals } from './money';
+import { calculateShirtExcelExact } from './shirtExcelEngine';
 import type {
   BreakdownItem,
   CalculateResult,
@@ -309,6 +310,15 @@ export function calculate(
   const breakdownMode = options.breakdownMode ?? 'areas';
   const contrastMode: ContrastMode = options.mode ?? 'corrected';
   const fabricNames = options.fabricNames;
+
+  // Exact port of CONSUMPTION_FORMATE-updated_24.12.2026.xlsx for shirt calculations
+  if (defn.garment.slug === 'shirt') {
+    return calculateShirtExcelExact(defn, inputs, assignments, {
+      strict,
+      fabricNames,
+      order: options.order,
+    });
+  }
 
   const problems = validateDefinition(defn);
   if (problems.length > 0) {

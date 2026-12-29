@@ -25,6 +25,37 @@ const schema = z.object({
   RAZORPAY_KEY_ID: z.string().optional().default(''),
   RAZORPAY_KEY_SECRET: z.string().optional().default(''),
   RAZORPAY_WEBHOOK_SECRET: z.string().optional().default(''),
+
+  // ---- Cloudflare R2 (private CDR / AI / PDF / XLSX / job attachments) ----
+  R2_ACCOUNT_ID: z.string().optional().default(''),
+  R2_ACCESS_KEY_ID: z.string().optional().default(''),
+  R2_SECRET_ACCESS_KEY: z.string().optional().default(''),
+  R2_BUCKET_NAME: z.string().optional().default('garments-one-files'),
+  R2_ENDPOINT: z.string().optional().default(''),
+  R2_PUBLIC_URL: z.string().optional().default(''),
+
+  // ---- Cloudinary (public product, pattern, and journal images) ----
+  CLOUDINARY_CLOUD_NAME: z.string().optional().default(''),
+  CLOUDINARY_API_KEY: z.string().optional().default(''),
+  CLOUDINARY_API_SECRET: z.string().optional().default(''),
+  CLOUDINARY_FOLDER: z.string().optional().default('garments-one'),
+
+  // ---- Admin overrides & notifications ----
+  ADMIN_EMAILS: z.string().optional().default(''),
+  ADMIN_PHONES: z.string().optional().default(''),
+  ADMIN_NOTIFY_EMAIL: z.string().optional().default('mail@garmentsone.com'),
+  SMTP_HOST: z.string().optional().default(''),
+  SMTP_PORT: z.coerce.number().optional().default(465),
+  SMTP_SECURE: z
+    .enum(['true', 'false'])
+    .optional()
+    .transform((v) => (v === undefined ? undefined : v === 'true')),
+  SMTP_USER: z.string().optional().default(''),
+  SMTP_PASS: z.string().optional().default(''),
+  SMTP_FROM: z.string().optional().default('Garments One <mail@garmentsone.com>'),
+  RESEND_API_KEY: z.string().optional().default(''),
+  RESEND_FROM_EMAIL: z.string().optional().default('Garments One <mail@garmentsone.com>'),
+  ADMIN_NOTIFY_WEBHOOK_URL: z.string().optional().default(''),
 });
 
 const parsed = schema.safeParse(process.env);

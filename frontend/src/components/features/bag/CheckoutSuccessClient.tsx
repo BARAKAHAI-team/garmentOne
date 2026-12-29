@@ -3,14 +3,38 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Download } from 'lucide-react';
+import { Check, Download } from 'lucide-react';
 import { Button, buttonClasses } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ErrorState } from '@/components/ui/StateViews';
 import { useToast } from '@/context/ToastProvider';
-import { getMyOrder } from '@/lib/data';
+import { getBackendApiBase } from '@/lib/checkout/client';
+import { createClient } from '@/lib/supabase/client';
+import {
+  getMyEntitlements,
+  getMyOrder,
+  triggerEntitlementDownload,
+  type DownloadableFileLink,
+} from '@/lib/data';
 import { formatDate, formatINR } from '@/lib/format';
-import type { Order } from '@/types';
+import type { Entitlement, Order } from '@/types';
+
+function formatFileSize(bytes: number): string {
+  if (!bytes || bytes <= 0) return '';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function startBrowserDownload(url: string, fileName?: string) {
+  const link = document.createElement('a');
+  link.href = url;
+  if (fileName) link.download = fileName;
+  link.rel = 'noopener noreferrer';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
 
 export function CheckoutSuccessClient() {
   const searchParams = useSearchParams();
@@ -18,8 +42,12 @@ export function CheckoutSuccessClient() {
   const { showToast } = useToast();
 
   const [order, setOrder] = useState<Order | null>(null);
+  const [entitlements, setEntitlements] = useState<Entitlement[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [busyItemId, setBusyItemId] = useState<string | null>(null);
+  const [readyFilesByItem, setReadyFilesByItem] = useState<Record<string, DownloadableFileLink[]>>({});
+  const [downloadedFileIds, setDownloadedFileIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     let cancelled = false;
@@ -31,8 +59,14 @@ export function CheckoutSuccessClient() {
       setLoading(true);
       setError(null);
       try {
-        const found = await getMyOrder(orderNumber);
-        if (!cancelled) setOrder(found);
+        const [found, myEnts] = await Promise.all([
+          getMyOrder(orderNumber),
+          getMyEntitlements().catch(() => [] as Entitlement[]),
+        ]);
+        if (!cancelled) {
+          setOrder(found);
+          setEntitlements(myEnts);
+        }
       } catch {
         if (!cancelled) setError('Could not load order details.');
       } finally {
@@ -45,29 +79,76 @@ export function CheckoutSuccessClient() {
     };
   }, [orderNumber]);
 
+  const handleFileDownload = (file: DownloadableFileLink) => {
+    startBrowserDownload(file.downloadUrl, file.fileName);
+    setDownloadedFileIds((prev) => {
+      const next = new Set(prev);
+      next.add(file.id);
+      return next;
+    });
+    showToast(`Downloading ${file.fileName} (one-time link).`);
+  };
+
   const handleDigitalDownload = async (item: Order['items'][number]) => {
+    setBusyItemId(item.id);
     try {
-      const res = await fetch(
-        `/api/orders/download-print?orderNumber=${encodeURIComponent(order?.orderNumber ?? orderNumber)}&slug=${encodeURIComponent(item.slug)}`
+      // Match purchased pattern entitlement first (never route patterns to /downloads/print)
+      const matchedEnt = entitlements.find(
+        (e) => e.patternSlug === item.slug || e.patternId === item.itemId
       );
+
+      if (matchedEnt) {
+        const updated = await triggerEntitlementDownload(matchedEnt.id);
+        if (!updated) {
+          showToast('Download limit reached or link unavailable. Check Account > Downloads.');
+          return;
+        }
+        setEntitlements((prev) => prev.map((e) => (e.id === updated.id ? updated : e)));
+
+        const files = updated.files ?? [];
+        if (files.length === 1) {
+          handleFileDownload(files[0]);
+          return;
+        }
+        if (files.length > 1) {
+          setReadyFilesByItem((prev) => ({ ...prev, [item.id]: files }));
+          showToast(`${files.length} files ready below. Each one-time link expires in 60 seconds.`);
+          return;
+        }
+        if (updated.downloadUrl) {
+          startBrowserDownload(updated.downloadUrl, updated.fileName || item.title);
+          showToast(`Downloading ${updated.fileName || item.title} (one-time link).`);
+          return;
+        }
+        showToast(`No downloadable file attached yet for ${item.title}.`);
+        return;
+      }
+
+      // Fallback for printable product artwork orders
+      const backendBase = getBackendApiBase();
+      const qs = `orderNumber=${encodeURIComponent(order?.orderNumber ?? orderNumber)}&slug=${encodeURIComponent(item.slug)}`;
+      const { data: sessionData } = await createClient().auth.getSession();
+      const token = sessionData.session?.access_token;
+      const endpoint = backendBase
+        ? `${backendBase}/downloads/print?${qs}`
+        : `/api/orders/download-print?${qs}`;
+
+      const res = await fetch(endpoint, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
       const data = (await res.json().catch(() => null)) as
         | { downloadUrl?: string; fileName?: string; error?: string }
         | null;
       if (res.ok && data?.downloadUrl) {
-        const a = document.createElement('a');
-        a.href = data.downloadUrl;
-        a.download = data.fileName || `${item.slug}-print`;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        showToast(`Downloading ${data.fileName || item.title}.`);
+        startBrowserDownload(data.downloadUrl, data.fileName || item.title);
+        showToast(`Downloading ${data.fileName || item.title} (one-time link).`);
         return;
       }
       showToast(data?.error ?? `Download saved to Account > Downloads for ${item.title}.`);
     } catch {
       showToast(`Could not download ${item.title}. Try from Account > Downloads.`);
+    } finally {
+      setBusyItemId(null);
     }
   };
 
@@ -109,35 +190,93 @@ export function CheckoutSuccessClient() {
       </p>
 
       <div className="mt-6 divide-y divide-line border-y border-line">
-        {order.items.map((item) => (
-          <div key={item.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-[15px] font-bold text-ink">
-                {item.title}
-                {item.quantity > 1 ? ` × ${item.quantity}` : ''}
-              </p>
-              {item.variantLabel && (
-                <p className="text-[13px] text-muted">{item.variantLabel}</p>
-              )}
-              {item.formats && (
-                <p className="text-[13px] text-muted">Formats: {item.formats.join(', ')}</p>
+        {order.items.map((item) => {
+          const readyFiles = readyFilesByItem[item.id] ?? [];
+          return (
+            <div key={item.id} className="space-y-3 py-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="text-[15px] font-bold text-ink">
+                    {item.title}
+                    {item.quantity > 1 ? ` × ${item.quantity}` : ''}
+                  </p>
+                  {item.variantLabel && (
+                    <p className="text-[13px] text-muted">{item.variantLabel}</p>
+                  )}
+                  {item.type === 'digital' && (
+                    <p className="text-[13px] text-muted">
+                      Ready in Account &gt; Downloads (one-time link)
+                    </p>
+                  )}
+                </div>
+
+                {item.type === 'digital' ? (
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    disabled={busyItemId === item.id}
+                    onClick={() => handleDigitalDownload(item)}
+                  >
+                    <Download className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                    {busyItemId === item.id
+                      ? 'Preparing...'
+                      : readyFiles.length > 0
+                        ? 'Refresh links'
+                        : 'Download'}
+                  </Button>
+                ) : (
+                  <span className="text-[13px] font-bold text-ink">Preparing for dispatch</span>
+                )}
+              </div>
+
+              {readyFiles.length > 0 && (
+                <div className="space-y-2 rounded-[8px] border border-line bg-cream/60 p-3">
+                  <p className="text-[12px] font-semibold text-muted">
+                    One-time links expire in 60 seconds — click each file to download:
+                  </p>
+                  {readyFiles.map((file) => {
+                    const done = downloadedFileIds.has(file.id);
+                    return (
+                      <div
+                        key={file.id}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-line bg-paper px-3 py-2"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate text-[13px] font-semibold text-ink">
+                            {file.fileName}
+                          </p>
+                          {file.sizeBytes > 0 && (
+                            <p className="text-[11px] text-muted tabular-nums">
+                              {formatFileSize(file.sizeBytes)}
+                            </p>
+                          )}
+                        </div>
+                        <Button
+                          variant={done ? 'secondary' : 'primary'}
+                          size="sm"
+                          disabled={done}
+                          onClick={() => handleFileDownload(file)}
+                        >
+                          {done ? (
+                            <>
+                              <Check className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+                              Downloaded
+                            </>
+                          ) : (
+                            <>
+                              <Download className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+                              Download
+                            </>
+                          )}
+                        </Button>
+                      </div>
+                    );
+                  })}
+                </div>
               )}
             </div>
-
-            {item.type === 'digital' ? (
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => handleDigitalDownload(item)}
-              >
-                <Download className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-                Download
-              </Button>
-            ) : (
-              <span className="text-[13px] font-bold text-ink">Preparing for dispatch</span>
-            )}
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       <div className="mt-6 flex flex-wrap gap-3">

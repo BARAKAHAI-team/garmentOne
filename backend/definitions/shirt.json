@@ -3,8 +3,8 @@
   "garment": {
     "slug": "shirt",
     "name": "Shirt",
-    "version": 2,
-    "source_file": "CONSUMPTION_FORMAT.xlsx"
+    "version": 3,
+    "source_file": "CONSUMPTION_FORMATE-updated_24.12.2026.xlsx"
   },
   "units": {
     "measurements": "cm",
@@ -152,29 +152,18 @@
       "source": "ENTRY!C10; FORMULA!F17"
     },
     {
-      "key": "has_back_pleat",
-      "label": "Back pleat",
-      "section": "body",
-      "type": "toggle",
-      "unit": null,
-      "required": false,
-      "default": 1,
-      "sample": 1,
-      "source": "New toggle. Sheet always counts the pleat (FORMULA!H28)"
-    },
-    {
       "key": "pleat_depth",
       "label": "Pleat depth",
       "section": "body",
       "type": "number",
       "unit": "cm",
-      "required": true,
+      "required": false,
       "sample": 3,
       "allowance_cm": 10,
       "soft_min": 0,
       "soft_max": 8,
-      "visible_if": "has_back_pleat == 1",
-      "source": "ENTRY!C21; FORMULA!F28"
+      "source": "ENTRY!C21; FORMULA!F28",
+      "default": 0
     },
     {
       "key": "sleeve_length",
@@ -294,29 +283,18 @@
       "source": "ENTRY!C16; FORMULA!F23"
     },
     {
-      "key": "has_neck_piping",
-      "label": "Neck piping",
-      "section": "collar",
-      "type": "toggle",
-      "unit": null,
-      "required": false,
-      "default": 0,
-      "sample": 1,
-      "source": "New toggle. Sheet always counts piping (FORMULA!H32)"
-    },
-    {
       "key": "neck_piping",
       "label": "Neck piping width",
       "section": "collar",
       "type": "number",
       "unit": "cm",
-      "required": true,
+      "required": false,
       "sample": 0,
       "allowance_cm": 3.5,
       "soft_min": 0,
       "soft_max": 3,
-      "visible_if": "has_neck_piping == 1",
-      "source": "ENTRY!C25; FORMULA!F32"
+      "source": "ENTRY!C25; FORMULA!F32",
+      "default": 0
     },
     {
       "key": "front_placket",
@@ -350,13 +328,13 @@
       "section": "pocket",
       "type": "number",
       "unit": "cm",
-      "required": true,
+      "required": false,
       "sample": 0,
       "allowance_cm": 8,
       "soft_min": 8,
       "soft_max": 20,
-      "visible_if": "pocket_qty > 0",
-      "source": "ENTRY!C11; FORMULA!F18"
+      "source": "ENTRY!C11; FORMULA!F18",
+      "default": 0
     },
     {
       "key": "pocket_width",
@@ -364,13 +342,13 @@
       "section": "pocket",
       "type": "number",
       "unit": "cm",
-      "required": true,
+      "required": false,
       "sample": 0,
       "allowance_cm": 2.5,
       "soft_min": 8,
       "soft_max": 18,
-      "visible_if": "OR(pocket_qty > 0, has_pocket_patch == 1)",
-      "source": "ENTRY!C12; FORMULA!F19. Also used by pocket patch"
+      "source": "ENTRY!C12; FORMULA!F19. Also used by pocket patch",
+      "default": 0
     },
     {
       "key": "flap_qty",
@@ -391,24 +369,13 @@
       "section": "pocket",
       "type": "number",
       "unit": "cm",
-      "required": true,
+      "required": false,
       "sample": 0,
       "allowance_cm": 2,
       "soft_min": 3,
       "soft_max": 8,
-      "visible_if": "flap_qty > 0",
-      "source": "ENTRY!C13; FORMULA!F20"
-    },
-    {
-      "key": "has_pocket_patch",
-      "label": "Pocket patch",
-      "section": "pocket",
-      "type": "toggle",
-      "unit": null,
-      "required": false,
-      "default": 0,
-      "sample": 1,
-      "source": "New toggle. Sheet always counts the patch (FORMULA!H31)"
+      "source": "ENTRY!C13; FORMULA!F20",
+      "default": 0
     },
     {
       "key": "pocket_patch_height",
@@ -416,24 +383,13 @@
       "section": "pocket",
       "type": "number",
       "unit": "cm",
-      "required": true,
+      "required": false,
       "sample": 0,
       "allowance_cm": 3,
       "soft_min": 0,
       "soft_max": 8,
-      "visible_if": "has_pocket_patch == 1",
-      "source": "ENTRY!C24; FORMULA!F31"
-    },
-    {
-      "key": "has_side_gusset",
-      "label": "Side gusset",
-      "section": "extras",
-      "type": "toggle",
-      "unit": null,
-      "required": false,
-      "default": 0,
-      "sample": 1,
-      "source": "New toggle. Sheet always counts the gusset (FORMULA!H29)"
+      "source": "ENTRY!C24; FORMULA!F31",
+      "default": 0
     },
     {
       "key": "gusset_length",
@@ -441,13 +397,13 @@
       "section": "extras",
       "type": "number",
       "unit": "cm",
-      "required": true,
+      "required": false,
       "sample": 0,
       "allowance_cm": 5,
       "soft_min": 0,
       "soft_max": 12,
-      "visible_if": "has_side_gusset == 1",
-      "source": "ENTRY!C22; FORMULA!F29"
+      "source": "ENTRY!C22; FORMULA!F29",
+      "default": 0
     },
     {
       "key": "gusset_width",
@@ -455,13 +411,13 @@
       "section": "extras",
       "type": "number",
       "unit": "cm",
-      "required": true,
+      "required": false,
       "sample": 0,
       "allowance_cm": 4,
       "soft_min": 0,
       "soft_max": 8,
-      "visible_if": "has_side_gusset == 1",
-      "source": "ENTRY!C23; FORMULA!F30"
+      "source": "ENTRY!C23; FORMULA!F30",
+      "default": 0
     },
     {
       "key": "contrast_1_width_in",
@@ -576,6 +532,39 @@
       "default": 0,
       "visible_when_fabric_used": "bias",
       "source": "ENTRY!C108"
+    },
+    {
+      "key": "bias_to_main",
+      "label": "Add Bias to Main (C104)",
+      "section": "fabric",
+      "type": "toggle",
+      "unit": null,
+      "required": false,
+      "default": 0,
+      "sample": 0,
+      "source": "ENTRY!C104"
+    },
+    {
+      "key": "bias_to_c1",
+      "label": "Add Bias to Contrast 1 (C105)",
+      "section": "fabric",
+      "type": "toggle",
+      "unit": null,
+      "required": false,
+      "default": 0,
+      "sample": 0,
+      "source": "ENTRY!C105"
+    },
+    {
+      "key": "bias_to_c2",
+      "label": "Add Bias to Contrast 2 (C106)",
+      "section": "fabric",
+      "type": "toggle",
+      "unit": null,
+      "required": false,
+      "default": 0,
+      "sample": 0,
+      "source": "ENTRY!C106"
     }
   ],
   "constants": {
@@ -720,7 +709,7 @@
       "key": "pleat_area",
       "label": "Back pleat",
       "unit": "cm²",
-      "expr": "has_back_pleat * pleat_depth_cut * pleat_length",
+      "expr": "pleat_depth_cut * pleat_length",
       "source": "FORMULA!H28",
       "public": true
     },
@@ -728,7 +717,7 @@
       "key": "gusset_area",
       "label": "Side gussets",
       "unit": "cm²",
-      "expr": "has_side_gusset * gusset_length_cut * gusset_width_cut * 2",
+      "expr": "gusset_length_cut * gusset_width_cut * 2",
       "source": "FORMULA!H29",
       "public": true
     },
@@ -736,7 +725,7 @@
       "key": "pocket_patch_area",
       "label": "Pocket patches",
       "unit": "cm²",
-      "expr": "has_pocket_patch * pocket_patch_height_cut * pocket_width_cut * 2",
+      "expr": "pocket_patch_height_cut * pocket_width_cut * 2",
       "source": "FORMULA!H31 (depends on pocket width)",
       "public": true
     },
@@ -744,7 +733,7 @@
       "key": "neck_piping_area",
       "label": "Neck piping",
       "unit": "cm²",
-      "expr": "has_neck_piping * neck_piping_cut * (collar_length_cut + piping_extra)",
+      "expr": "neck_piping_cut * (collar_length_cut + piping_extra)",
       "source": "FORMULA!H32",
       "public": true
     }
@@ -759,7 +748,7 @@
         {
           "key": "whole",
           "label": "Body",
-          "share": 1.0
+          "share": 1
         }
       ]
     },
@@ -772,7 +761,7 @@
         {
           "key": "whole",
           "label": "Sleeves",
-          "share": 1.0
+          "share": 1
         }
       ]
     },
@@ -819,13 +808,12 @@
       "label": "Pocket",
       "area": "pocket_area",
       "group": "pocket_and_flap",
-      "visible_if": "pocket_qty > 0",
       "assignable": true,
       "pieces": [
         {
           "key": "whole",
           "label": "Pocket",
-          "share": 1.0
+          "share": 1
         }
       ]
     },
@@ -834,13 +822,12 @@
       "label": "Pocket flap",
       "area": "flap_area",
       "group": "pocket_and_flap",
-      "visible_if": "flap_qty > 0",
       "assignable": true,
       "pieces": [
         {
           "key": "whole",
           "label": "Pocket flap",
-          "share": 1.0
+          "share": 1
         }
       ]
     },
@@ -849,13 +836,12 @@
       "label": "Pocket patch",
       "area": "pocket_patch_area",
       "group": "pocket_and_flap",
-      "visible_if": "has_pocket_patch == 1",
       "assignable": true,
       "pieces": [
         {
           "key": "whole",
           "label": "Pocket patch",
-          "share": 1.0
+          "share": 1
         }
       ]
     },
@@ -944,7 +930,7 @@
         {
           "key": "whole",
           "label": "Sleeve inner placket",
-          "share": 1.0
+          "share": 1
         }
       ]
     },
@@ -952,13 +938,12 @@
       "key": "pleat",
       "label": "Back pleat",
       "area": "pleat_area",
-      "visible_if": "has_back_pleat == 1",
       "assignable": false,
       "pieces": [
         {
           "key": "whole",
           "label": "Back pleat",
-          "share": 1.0
+          "share": 1
         }
       ]
     },
@@ -967,13 +952,12 @@
       "label": "Side gusset",
       "area": "gusset_area",
       "group": "other",
-      "visible_if": "has_side_gusset == 1",
       "assignable": true,
       "pieces": [
         {
           "key": "whole",
           "label": "Side gusset",
-          "share": 1.0
+          "share": 1
         }
       ]
     },
@@ -982,13 +966,12 @@
       "label": "Neck piping",
       "area": "neck_piping_area",
       "group": "other",
-      "visible_if": "has_neck_piping == 1",
       "assignable": true,
       "pieces": [
         {
           "key": "whole",
           "label": "Neck piping",
-          "share": 1.0
+          "share": 1
         }
       ]
     }
@@ -1000,7 +983,7 @@
       "width_field": "main_width_in",
       "print_margin_field": "main_print_margin",
       "embroidery_margin_field": "main_embroidery_margin",
-      "buffer_pct": 3,
+      "buffer_pct": 2,
       "extra_length_cm": 0,
       "extra_buffer_cm": 0,
       "source": "FORMULA!H5 (3%), G38, I5"

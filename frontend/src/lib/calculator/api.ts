@@ -37,6 +37,7 @@ export async function fetchGarmentDefinition(
 ): Promise<PublicGarmentDefinition> {
   const res = await fetch(`${BASE}/garments/${encodeURIComponent(slug)}`, {
     signal,
+    cache: 'no-store',
   });
   if (!res.ok) {
     throw new CalculatorApiError('Could not load garment definition.', res.status);
@@ -83,14 +84,15 @@ export async function saveEstimateRequest(
     }>;
     meta: EstimateMeta;
   },
-  token: string
+  token?: string | null
 ): Promise<StoredEstimate> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+
   const res = await fetch(`${BASE}/estimates`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
+    credentials: 'include',
+    headers,
     body: JSON.stringify(payload),
   });
 
@@ -111,12 +113,16 @@ export async function saveEstimateRequest(
 }
 
 export async function listMyEstimates(
-  token: string,
+  token?: string | null,
   page = 1,
   pageSize = 20
 ): Promise<{ items: StoredEstimate[]; page: number; page_size: number; total: number }> {
+  const headers: Record<string, string> = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+
   const res = await fetch(`${BASE}/estimates?page=${page}&page_size=${pageSize}`, {
-    headers: { Authorization: `Bearer ${token}` },
+    credentials: 'include',
+    headers,
     cache: 'no-store',
   });
   if (!res.ok) {
@@ -132,10 +138,14 @@ export async function listMyEstimates(
 
 export async function getMyEstimate(
   idOrRef: string,
-  token: string
+  token?: string | null
 ): Promise<StoredEstimate> {
+  const headers: Record<string, string> = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+
   const res = await fetch(`${BASE}/estimates/${encodeURIComponent(idOrRef)}`, {
-    headers: { Authorization: `Bearer ${token}` },
+    credentials: 'include',
+    headers,
     cache: 'no-store',
   });
   if (!res.ok) {
@@ -148,12 +158,16 @@ export async function downloadEstimateReport(
   idOrRef: string,
   kind: 'pdf' | 'xlsx',
   referenceNo: string,
-  token: string
+  token?: string | null
 ): Promise<void> {
+  const headers: Record<string, string> = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+
   const res = await fetch(
     `${BASE}/estimates/${encodeURIComponent(idOrRef)}/report.${kind}`,
     {
-      headers: { Authorization: `Bearer ${token}` },
+      credentials: 'include',
+      headers,
     }
   );
   if (res.status === 429) {

@@ -200,14 +200,21 @@ export default function AdminDashboardPage() {
               ) : (
                 <ul className="mt-4 divide-y divide-line text-[13px]">
                   {stats.recentJobs.map((j) => (
-                    <li key={j.id} className="flex items-center justify-between py-2.5">
-                      <div>
-                        <p className="font-bold text-ink">{j.jobNumber}</p>
-                        <p className="text-[12px] text-muted">
-                          {j.service}, {j.name}
-                        </p>
-                      </div>
-                      <span className="font-bold text-gold-text">{j.status}</span>
+                    <li key={j.id} className="py-2.5">
+                      <Link
+                        href={`/admin/jobs?job=${encodeURIComponent(j.id)}`}
+                        className="flex items-center justify-between gap-3 transition-colors hover:text-gold-text"
+                      >
+                        <div>
+                          <p className="font-bold text-ink">{j.jobNumber}</p>
+                          <p className="text-[12px] text-muted">
+                            {j.service}, {j.name}
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <span className="font-bold text-gold-text">{j.status}</span>
+                        </div>
+                      </Link>
                     </li>
                   ))}
                 </ul>

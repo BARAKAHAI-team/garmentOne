@@ -1,10 +1,10 @@
 'use client';
 
+import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Download } from 'lucide-react';
-import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
+import { Download, ExternalLink, Paperclip } from 'lucide-react';
+import { Badge, type BadgeVariant } from '@/components/ui/Badge';
+import { Button, buttonClasses } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -23,12 +23,25 @@ import type { JobOrderStatus } from '@/types';
 const STATUS_OPTIONS: Array<{ value: JobOrderStatus; label: string }> = [
   { value: 'Submitted', label: 'Submitted' },
   { value: 'Under review', label: 'Under review' },
-  { value: 'Quoted', label: 'Quoted' },
-  { value: 'In production', label: 'In production' },
   { value: 'Completed', label: 'Completed' },
 ];
 
+function jobStatusVariant(status: JobOrderStatus): BadgeVariant {
+  if (status === 'Completed') return 'success';
+  if (status === 'Under review') return 'gold';
+  return 'cream';
+}
+
+function buildCustomerWhatsAppReply(job: AdminJobOrderRow): string {
+  const digits = job.phone.replace(/\D/g, '');
+  const normalized = digits.length === 10 ? `91${digits}` : digits;
+  const msg = `Hi ${job.name}, regarding your Garments One custom job ${job.jobNumber} (${job.service}) — current status: ${job.status}.`;
+  return `https://wa.me/${normalized}?text=${encodeURIComponent(msg)}`;
+}
+
 export default function AdminJobsPage() {
+  const searchParams = useSearchParams();
+  const focusJobId = searchParams.get('job');
   const { showToast } = useToast();
 
   const [jobs, setJobs] = useState<AdminJobOrderRow[]>([]);
@@ -37,8 +50,8 @@ export default function AdminJobsPage() {
   const [reloadKey, setReloadKey] = useState(0);
 
   const [editing, setEditing] = useState<AdminJobOrderRow | null>(null);
+  const [autoOpenedId, setAutoOpenedId] = useState<string | null>(null);
   const [status, setStatus] = useState<JobOrderStatus>('Submitted');
-  const [quotedAmount, setQuotedAmount] = useState('');
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -67,12 +80,24 @@ export default function AdminJobsPage() {
   const openManage = (job: AdminJobOrderRow) => {
     setEditing(job);
     setStatus(job.status);
-    setQuotedAmount(job.quotedAmountInr != null ? String(job.quotedAmountInr) : '');
     setNotes(job.notes ?? '');
   };
 
+  useEffect(() => {
+    if (!focusJobId || loading || jobs.length === 0 || autoOpenedId === focusJobId) return;
+    const match = jobs.find((j) => j.id === focusJobId || j.jobNumber === focusJobId);
+    if (match) {
+      openManage(match);
+      setAutoOpenedId(focusJobId);
+    }
+  }, [focusJobId, loading, jobs, autoOpenedId]);
+
   const handleDownloadAttachment = async (path: string) => {
     try {
+      if (/^https?:\/\//i.test(path)) {
+        window.open(path, '_blank', 'noopener,noreferrer');
+        return;
+      }
       const url = await getAdminSignedUrl('job-attachments', path);
       window.open(url, '_blank', 'noopener,noreferrer');
     } catch (err) {
@@ -87,9 +112,9 @@ export default function AdminJobsPage() {
     try {
       await adminUpdateJobOrder(editing.id, {
         status,
-        quotedAmountInr: quotedAmount.trim() ? Number(quotedAmount) : undefined,
         notes: notes.trim() || undefined,
       });
+      window.dispatchEvent(new Event('g1-admin-notifications-updated'));
       showToast(`Job ${editing.jobNumber} updated.`);
       setEditing(null);
       setReloadKey((k) => k + 1);
@@ -107,7 +132,7 @@ export default function AdminJobsPage() {
           Custom Job Orders
         </h1>
         <p className="mt-1 text-[14px] text-muted">
-          Review client briefs, download attached tech packs, send quotes and update status.
+          Review client briefs, open uploaded reference files and update status.
         </p>
       </div>
 
@@ -130,12 +155,16 @@ export default function AdminJobsPage() {
               key={job.id}
               className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
             >
-              <div>
+              <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="text-[15px] font-extrabold text-ink">{job.jobNumber}</h2>
-                  <Badge variant={job.status === 'Completed' ? 'success' : 'gold'}>
-                    {job.status}
-                  </Badge>
+                  <Badge variant={jobStatusVariant(job.status)}>{job.status}</Badge>
+                  {job.attachmentPaths.length > 0 && (
+                    <span className="inline-flex items-center gap-1 text-[12px] font-medium text-muted">
+                      <Paperclip className="h-3.5 w-3.5" aria-hidden="true" />
+                      {job.attachmentPaths.length}
+                    </span>
+                  )}
                 </div>
                 <p className="mt-1 text-[13px] text-muted tabular-nums">
                   {job.service}, {job.name} ({job.phone}), {formatDate(job.createdAt)}
@@ -162,12 +191,26 @@ export default function AdminJobsPage() {
         {editing && (
           <form onSubmit={handleSave} className="space-y-4">
             <div className="rounded-[6px] border border-line bg-cream p-4 text-[13px]">
-              <p className="font-bold text-ink">
-                {editing.service}, {editing.name}
-              </p>
-              <p className="text-muted tabular-nums">
-                {editing.phone}, {editing.email}
-              </p>
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <p className="font-bold text-ink">
+                    {editing.service}, {editing.name}
+                  </p>
+                  <p className="text-muted tabular-nums">
+                    {editing.phone}, {editing.email}
+                  </p>
+                </div>
+                {editing.phone.replace(/\D/g, '').length >= 10 && (
+                  <a
+                    href={buildCustomerWhatsAppReply(editing)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={buttonClasses({ variant: 'secondary', size: 'sm' })}
+                  >
+                    WhatsApp customer
+                  </a>
+                )}
+              </div>
               <p className="mt-2 whitespace-pre-line text-ink">{editing.description}</p>
             </div>
 
@@ -175,46 +218,52 @@ export default function AdminJobsPage() {
               <div>
                 <p className="mb-2 text-[13px] font-bold text-ink">Attachments</p>
                 <ul className="divide-y divide-line rounded-[4px] border border-line">
-                  {editing.attachmentPaths.map((att) => (
-                    <li
-                      key={att.storagePath}
-                      className="flex items-center justify-between gap-3 px-3 py-2 text-[13px]"
-                    >
-                      <span>
-                        {att.name} ({formatFileSize(att.sizeBytes)})
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => handleDownloadAttachment(att.storagePath)}
-                        className="inline-flex items-center gap-1 font-bold text-gold-text hover:underline cursor-pointer"
+                  {editing.attachmentPaths.map((att, idx) => {
+                    const isHttpUrl = /^https?:\/\//i.test(att.storagePath);
+                    return (
+                      <li
+                        key={`${att.storagePath}-${idx}`}
+                        className="flex items-center justify-between gap-3 px-3 py-2 text-[13px]"
                       >
-                        <Download className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
-                        Download
-                      </button>
-                    </li>
-                  ))}
+                        <span className="min-w-0 truncate">
+                          {att.name} ({formatFileSize(att.sizeBytes)})
+                        </span>
+                        {isHttpUrl ? (
+                          <a
+                            href={att.storagePath}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex shrink-0 items-center gap-1 font-bold text-gold-text hover:underline"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+                            Open
+                          </a>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleDownloadAttachment(att.storagePath)}
+                            className="inline-flex shrink-0 items-center gap-1 font-bold text-gold-text hover:underline cursor-pointer"
+                          >
+                            <Download className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+                            Download
+                          </button>
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             )}
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Select
-                label="Job status"
-                value={status}
-                onChange={(e) => setStatus(e.target.value as JobOrderStatus)}
-                options={STATUS_OPTIONS}
-              />
-              <Input
-                label="Quoted amount (₹)"
-                type="number"
-                min={0}
-                value={quotedAmount}
-                onChange={(e) => setQuotedAmount(e.target.value)}
-              />
-            </div>
+            <Select
+              label="Job status"
+              value={status}
+              onChange={(e) => setStatus(e.target.value as JobOrderStatus)}
+              options={STATUS_OPTIONS}
+            />
 
             <Textarea
-              label="Internal / client-visible notes"
+              label="Client-visible notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
             />

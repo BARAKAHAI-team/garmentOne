@@ -94,7 +94,7 @@ export async function createCheckout(userId: string, input: CreateCheckoutInput)
   const { data: bagRows, error: bagErr } = await db
     .from('bag_items')
     .select(
-      'id, item_type, quantity, pattern_id, product_id, variant_id, patterns(id, slug, title, formats, price_inr, has_print_option, print_price_inr, status), products(id, slug, name, price_inr, is_active), product_variants(id, size, color, stock)'
+      'id, item_type, quantity, pattern_id, product_id, variant_id, patterns(id, slug, title, formats, price_inr, has_print_option, print_price_inr, status), products(id, slug, name, price_inr, is_active, size_chart), product_variants(id, size, color, stock)'
     )
     .eq('user_id', userId)
     .order('created_at', { ascending: true });
@@ -111,7 +111,37 @@ export async function createCheckout(userId: string, input: CreateCheckoutInput)
     const itemType = row.item_type as 'digital' | 'physical' | 'print_addon';
     const quantity = Math.max(1, Number(row.quantity ?? 1));
 
-    if (itemType === 'digital' || itemType === 'print_addon') {
+    if (itemType === 'digital' && !row.pattern_id && row.product_id) {
+      const prodRaw = Array.isArray(row.products) ? row.products[0] : row.products;
+      const prod = prodRaw as {
+        id: string;
+        slug: string;
+        name: string;
+        is_active: boolean;
+        size_chart?: {
+          printFile?: { url?: string; priceInr?: number; fileName?: string } | null;
+        } | null;
+      } | null;
+
+      const printFile = prod?.size_chart?.printFile;
+      if (!prod || !prod.is_active || !printFile?.url) {
+        throw new HttpError(409, 'One of the printable artwork files is unavailable.');
+      }
+
+      const printPrice = Math.max(0, Number(printFile.priceInr ?? 0));
+      verifiedItems.push({
+        item_type: 'digital',
+        pattern_id: null,
+        product_id: prod.id,
+        variant_id: null,
+        title: `${prod.name} — Print File`,
+        slug: prod.slug,
+        variant_label: 'Digital print artwork',
+        formats: null,
+        unit_price_inr: printPrice,
+        quantity: 1,
+      });
+    } else if (itemType === 'digital' || itemType === 'print_addon') {
       const patRaw = Array.isArray(row.patterns) ? row.patterns[0] : row.patterns;
       const pat = patRaw as {
         id: string;

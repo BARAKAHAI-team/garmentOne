@@ -17,6 +17,7 @@ import type {
   ProductFilters,
   User,
 } from '@/types';
+import { getBackendApiBase } from './checkout/client';
 import { calculateShipping } from './config';
 import { createClient, isSupabaseConfigured } from './supabase/client';
 import {
@@ -193,14 +194,59 @@ export async function getRelatedPatterns(pattern: Pattern, limit = 3): Promise<P
   return [...sameCategory, ...others].slice(0, limit);
 }
 
+export interface DownloadableFileLink {
+  id: string;
+  fileName: string;
+  format: string;
+  sizeBytes: number;
+  downloadUrl: string;
+  expiresInSeconds: number;
+}
+
 export async function claimFreePatternDownload(
   pattern: Pattern
-): Promise<{ fileName: string; entitlement: Entitlement; downloadUrl?: string }> {
+): Promise<{
+  fileName: string;
+  entitlement: Entitlement;
+  downloadUrl?: string;
+  files?: DownloadableFileLink[];
+}> {
   if (!isSupabaseConfigured()) {
     throw new Error('Supabase is not configured.');
   }
 
   const supabase = createClient();
+  const { data: sessionData } = await supabase.auth.getSession();
+  const accessToken = sessionData.session?.access_token;
+  const backendBase = getBackendApiBase();
+  if (backendBase && accessToken) {
+    try {
+      const res = await fetch(`${backendBase}/downloads/free/${encodeURIComponent(pattern.id)}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({ format: pattern.formats[0] ?? 'PDF' }),
+      });
+      if (res.ok) {
+        return (await res.json()) as {
+          fileName: string;
+          entitlement: Entitlement;
+          downloadUrl?: string;
+        };
+      }
+      if (res.status >= 400 && res.status < 500) {
+        const errBody = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(errBody.error ?? 'Could not claim pattern download.');
+      }
+    } catch (err) {
+      if (err instanceof Error && !/fetch/i.test(err.message)) {
+        throw err;
+      }
+    }
+  }
+
   const { data: authData } = await supabase.auth.getUser();
   const user = authData.user;
   if (!user) {
@@ -440,10 +486,47 @@ export async function getMyEntitlements(): Promise<Entitlement[]> {
 
 export async function triggerEntitlementDownload(
   entitlementId: string
-): Promise<(Entitlement & { downloadUrl?: string }) | null> {
+): Promise<
+  | (Entitlement & {
+      fileName?: string;
+      downloadUrl?: string;
+      files?: DownloadableFileLink[];
+    })
+  | null
+> {
   if (typeof window === 'undefined' || !isSupabaseConfigured()) return null;
 
   const supabase = createClient();
+  const { data: sessionData } = await supabase.auth.getSession();
+  const accessToken = sessionData.session?.access_token;
+  const backendBase = getBackendApiBase();
+  if (backendBase && accessToken) {
+    try {
+      const res = await fetch(
+        `${backendBase}/downloads/entitlement/${encodeURIComponent(entitlementId)}`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${accessToken}`,
+          },
+        }
+      );
+      if (res.ok) {
+        return (await res.json()) as Entitlement & {
+          fileName?: string;
+          downloadUrl?: string;
+          files?: DownloadableFileLink[];
+        };
+      }
+      if (res.status >= 400 && res.status < 500) {
+        return null;
+      }
+    } catch {
+      // Fall back to direct Supabase flow if backend is unreachable
+    }
+  }
+
   const { data: authData } = await supabase.auth.getUser();
   const user = authData.user;
   if (!user) return null;
@@ -614,12 +697,51 @@ export interface CreateJobOrderInput {
   attachments: JobAttachment[];
 }
 
-export async function submitJobOrder(input: CreateJobOrderInput): Promise<JobOrder> {
+export async function submitJobOrder(
+  input: CreateJobOrderInput & { files?: File[] }
+): Promise<JobOrder> {
   if (!isSupabaseConfigured()) {
     throw new Error('Supabase is not configured.');
   }
 
   const supabase = createClient();
+  const { data: sessionData } = await supabase.auth.getSession();
+  const accessToken = sessionData.session?.access_token;
+  const backendBase = getBackendApiBase();
+  if (backendBase && accessToken) {
+    try {
+      const formData = new FormData();
+      formData.append('name', input.name);
+      formData.append('phone', input.phone);
+      formData.append('email', input.email);
+      formData.append('service', input.service);
+      formData.append('description', input.description);
+      for (const file of input.files ?? []) {
+        formData.append('files', file);
+      }
+
+      const res = await fetch(`${backendBase}/jobs`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: formData,
+      });
+      if (res.ok) {
+        const json = (await res.json()) as { data: JobOrder };
+        return json.data;
+      }
+      if (res.status >= 400 && res.status < 500) {
+        const errBody = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(errBody.error ?? 'Could not submit job order.');
+      }
+    } catch (err) {
+      if (err instanceof Error && !/fetch/i.test(err.message)) {
+        throw err;
+      }
+    }
+  }
+
   const { data: authData } = await supabase.auth.getUser();
   const user = authData.user;
   if (!user) {
