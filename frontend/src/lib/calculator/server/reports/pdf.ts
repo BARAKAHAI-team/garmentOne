@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { env } from '../config';
+import { buildConsumptionMatrixRows, extractShrinkage } from '../../consumptionReport';
 import type { StoredEstimate, StoredEstimateLine } from '../store';
 import type { CalculateResult, FabricUsedResult, OrderFabricLine } from '../types';
 
@@ -152,6 +153,7 @@ export async function generateEstimatePdf(
       }
     };
 
+    const firstShrink = extractShrinkage(estimate.lines[0]?.inputs);
     const metaEntries = [
       ['Buyer / Client', estimate.meta.buyer],
       ['Merchandiser', estimate.meta.merchandiser],
@@ -159,6 +161,7 @@ export async function generateEstimatePdf(
       ['Season', estimate.meta.season],
       ['Washing Type', estimate.meta.washing_type],
       ['Special Treatment', estimate.meta.special_treatment],
+      ['Shrinkage (L / W)', `${firstShrink.lengthPct}% / ${firstShrink.widthPct}%`],
     ].filter(([, v]) => typeof v === 'string' && v.trim().length > 0) as Array<[string, string]>;
 
     // Page 1: Clean Quotation
@@ -197,6 +200,88 @@ export async function generateEstimatePdf(
         .fontSize(11)
         .text(`${line.label}  (${formatNum(line.quantity, 0)} pcs)`, margin, doc.y);
       doc.moveDown(0.35);
+
+      // Costing Consumption Report matrix (Main, Contrast 1, Contrast 2, optional Bias)
+      const rawLineResult = line.result as unknown as CalculateResult;
+      const matrixRows = buildConsumptionMatrixRows(
+        rawLineResult.fabrics,
+        line.inputs,
+        parsed.fabricNames
+      );
+      if (matrixRows.length > 0) {
+        const mTableY = doc.y;
+        const mHeaderH = 26;
+        doc.rect(margin, mTableY, pageW, mHeaderH).fillAndStroke(subtleBg, border);
+        const mColX = [
+          margin + 6,
+          margin + 126,
+          margin + 180,
+          margin + 244,
+          margin + 318,
+          margin + 392,
+          margin + 452,
+        ];
+        const mColW = [118, 52, 62, 72, 72, 58, 58];
+        const mHeaders = [
+          'FABRIC',
+          'WIDTH (IN)',
+          'STANDARD\n(CM)',
+          '1G ONE WAY\n(CM)',
+          'ALL ONE WAY\n(CM)',
+          'CSV\n(CM)',
+          'CHECKS\nFABRIC',
+        ];
+        doc.fillColor(ink).font('Helvetica-Bold').fontSize(6.8);
+        mHeaders.forEach((h, i) => {
+          doc.text(h, mColX[i], mTableY + 4, {
+            width: mColW[i],
+            align: i === 0 ? 'left' : 'center',
+          });
+        });
+
+        let mY = mTableY + mHeaderH;
+        matrixRows.forEach((mr, rIdx) => {
+          if (rIdx % 2 === 1) {
+            doc.rect(margin, mY, pageW, 18).fill('#fbfaf6');
+          }
+          doc.rect(margin, mY, pageW, 18).strokeColor(border).lineWidth(0.5).stroke();
+          doc.fillColor(ink).font('Helvetica-Bold').fontSize(7.6).text(mr.label, mColX[0], mY + 5, {
+            width: mColW[0],
+          });
+          doc.font('Helvetica').text(String(mr.widthIn), mColX[1], mY + 5, {
+            width: mColW[1],
+            align: 'center',
+          });
+          doc.font('Helvetica-Bold').text(mr.standardCm.toFixed(2), mColX[2], mY + 5, {
+            width: mColW[2],
+            align: 'center',
+          });
+          doc.font('Helvetica').text(
+            mr.oneGarmentOneWayCm !== null ? mr.oneGarmentOneWayCm.toFixed(2) : '',
+            mColX[3],
+            mY + 5,
+            { width: mColW[3], align: 'center' }
+          );
+          doc.text(
+            mr.allGarmentOneWayCm !== null ? mr.allGarmentOneWayCm.toFixed(2) : '',
+            mColX[4],
+            mY + 5,
+            { width: mColW[4], align: 'center' }
+          );
+          doc.text(mr.csvCm !== null ? mr.csvCm.toFixed(2) : '', mColX[5], mY + 5, {
+            width: mColW[5],
+            align: 'center',
+          });
+          doc.text(
+            mr.checksFabricCm !== null ? mr.checksFabricCm.toFixed(2) : '',
+            mColX[6],
+            mY + 5,
+            { width: mColW[6], align: 'center' }
+          );
+          mY += 18;
+        });
+        doc.y = mY + 8;
+      }
 
       const tableY = doc.y;
       doc.rect(margin, tableY, pageW, 20).fillAndStroke(subtleBg, border);

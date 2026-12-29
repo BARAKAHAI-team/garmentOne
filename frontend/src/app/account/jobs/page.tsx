@@ -2,12 +2,19 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { Badge, type BadgeVariant } from '@/components/ui/Badge';
 import { buttonClasses } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/StateViews';
 import { getMyJobOrders } from '@/lib/data';
 import { formatDate } from '@/lib/format';
-import type { JobOrder } from '@/types';
+import type { JobOrder, JobOrderStatus } from '@/types';
+
+function jobStatusVariant(status: JobOrderStatus): BadgeVariant {
+  if (status === 'Completed') return 'success';
+  if (status === 'Under review') return 'gold';
+  return 'cream';
+}
 
 export default function AccountJobsPage() {
   const [jobs, setJobs] = useState<JobOrder[]>([]);
@@ -79,7 +86,9 @@ export default function AccountJobsPage() {
                   <td className="px-4 py-3.5 font-bold text-ink">{job.jobNumber}</td>
                   <td className="px-4 py-3.5 text-ink">{job.service}</td>
                   <td className="px-4 py-3.5 text-muted">{formatDate(job.createdAt)}</td>
-                  <td className="px-4 py-3.5 font-medium text-ink">{job.status}</td>
+                  <td className="px-4 py-3.5">
+                    <Badge variant={jobStatusVariant(job.status)}>{job.status}</Badge>
+                  </td>
                   <td className="px-4 py-3.5 text-right">
                     <Link
                       href={`/account/jobs/${job.id}`}

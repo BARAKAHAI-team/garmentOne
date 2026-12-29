@@ -12,6 +12,10 @@ import {
   saveEstimateRequest,
 } from '@/lib/calculator/api';
 import {
+  buildConsumptionMatrixRows,
+  extractShrinkage,
+} from '@/lib/calculator/consumptionReport';
+import {
   buildNumericScope,
   formatAreaCm2,
   formatMetres,
@@ -135,7 +139,11 @@ export function ReviewDownloadSheet({
     try {
       const supabase = createClient();
       const { data } = await supabase.auth.getSession();
-      return data.session?.access_token ?? null;
+      if (data.session?.access_token) {
+        return data.session.access_token;
+      }
+      const refreshed = await supabase.auth.refreshSession().catch(() => null);
+      return refreshed?.data.session?.access_token ?? null;
     } catch {
       return null;
     }
@@ -144,10 +152,6 @@ export function ReviewDownloadSheet({
   const performSave = React.useCallback(async () => {
     setErrorMsg(null);
     const token = await getAccessToken();
-    if (!token) {
-      setErrorMsg('Sign in with your Garments One account to save and download reports.');
-      return;
-    }
 
     setSaving(true);
     try {
@@ -181,6 +185,7 @@ export function ReviewDownloadSheet({
         };
       });
 
+      // Always send credentials: 'include' so Google OAuth cookie sessions work even if token refresh is empty.
       const saved = await saveEstimateRequest({ lines: payloadLines, meta }, token);
       setSavedEstimate(saved);
       onSaved(saved);
@@ -200,6 +205,7 @@ export function ReviewDownloadSheet({
   }, [status, performSave]);
 
   const handleSaveClick = async () => {
+    if (status === 'loading') return;
     if (status !== 'authenticated') {
       pendingSaveAfterLoginRef.current = true;
       openLogin(() => {
@@ -214,10 +220,6 @@ export function ReviewDownloadSheet({
     if (!savedEstimate) return;
     setErrorMsg(null);
     const token = await getAccessToken();
-    if (!token) {
-      setErrorMsg('Please sign in again to download this report.');
-      return;
-    }
     setDownloading(kind);
     try {
       await downloadEstimateReport(savedEstimate.id, kind, savedEstimate.reference_no, token);
@@ -246,6 +248,64 @@ export function ReviewDownloadSheet({
       maxWidthClassName="max-w-[820px]"
     >
       <div className="space-y-6">
+        {/* 0. Costing Consumption Report Matrix (matches PRINT sheet) */}
+        {lines.map((line) => {
+          const res = resultsByLine[line.id];
+          if (!res || res.status !== 'ok') return null;
+          const shrink = extractShrinkage(line.rawInputs);
+          const matrix = buildConsumptionMatrixRows(res.fabrics, line.rawInputs, line.fabricNames);
+          return (
+            <div key={`matrix-${line.id}`} className="overflow-x-auto rounded-[6px] border border-ink/30">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-cream px-4 py-2 text-[12px] font-bold uppercase tracking-[0.04em] text-ink">
+                <span>Costing Consumption Report — {line.label}</span>
+                <span className="text-muted tabular-nums">
+                  Shrinkage: Length {shrink.lengthPct}% · Width {shrink.widthPct}%
+                </span>
+              </div>
+              <table className="w-full min-w-[660px] border-collapse text-left text-[13px] tabular-nums">
+                <thead>
+                  <tr className="border-b border-line bg-cream/60 text-[11px] font-bold uppercase text-muted">
+                    <th className="border-r border-line px-3 py-2">Fabric</th>
+                    <th className="border-r border-line px-2.5 py-2 text-center">Fabric width (in)</th>
+                    <th className="border-r border-line px-2.5 py-2 text-right">Standard (cm)</th>
+                    <th className="border-r border-line px-2.5 py-2 text-right">One garment one way (cm)</th>
+                    <th className="border-r border-line px-2.5 py-2 text-right">All garment one way (cm)</th>
+                    <th className="border-r border-line px-2.5 py-2 text-right">CSV (cm)</th>
+                    <th className="px-3 py-2 text-right">Checks fabric</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {matrix.map((row) => (
+                    <tr key={row.key} className="bg-paper">
+                      <td className="border-r border-line px-3 py-2 font-semibold text-ink">
+                        {row.label}
+                      </td>
+                      <td className="border-r border-line px-2.5 py-2 text-center text-muted">
+                        {formatAreaCm2(row.widthIn)}
+                      </td>
+                      <td className="border-r border-line px-2.5 py-2 text-right font-semibold text-ink">
+                        {row.standardCm.toFixed(2)}
+                      </td>
+                      <td className="border-r border-line px-2.5 py-2 text-right text-ink">
+                        {row.oneGarmentOneWayCm !== null ? row.oneGarmentOneWayCm.toFixed(2) : ''}
+                      </td>
+                      <td className="border-r border-line px-2.5 py-2 text-right text-ink">
+                        {row.allGarmentOneWayCm !== null ? row.allGarmentOneWayCm.toFixed(2) : ''}
+                      </td>
+                      <td className="border-r border-line px-2.5 py-2 text-right text-ink">
+                        {row.csvCm !== null ? row.csvCm.toFixed(2) : ''}
+                      </td>
+                      <td className="px-3 py-2 text-right text-ink">
+                        {row.checksFabricCm !== null ? row.checksFabricCm.toFixed(2) : ''}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        })}
+
         {/* 1. Lines table with per-fabric sub-rows */}
         <div className="overflow-x-auto rounded-[6px] border border-line">
           <table className="w-full text-left text-[14px] tabular-nums">

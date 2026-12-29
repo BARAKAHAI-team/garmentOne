@@ -309,6 +309,7 @@ function CheckoutContent() {
           });
         }
         clearBag();
+        await ensureSynced();
         router.push(`/checkout/success?order=${encodeURIComponent(session.orderNumber)}`);
         return;
       }
@@ -368,6 +369,7 @@ function CheckoutContent() {
               });
             }
             clearBag();
+            await ensureSynced();
             router.push(`/checkout/success?order=${encodeURIComponent(session.orderNumber)}`);
           } catch (verifyErr) {
             setVerifying(false);

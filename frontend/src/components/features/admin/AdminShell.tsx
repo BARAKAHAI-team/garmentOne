@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Suspense } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import {
+  Bell,
   ClipboardList,
   FileText,
   LayoutDashboard,
@@ -12,11 +13,13 @@ import {
   Scissors,
 } from 'lucide-react';
 import { Container } from '@/components/layout/Container';
+import { adminGetNotifications } from '@/lib/supabase/adminData';
 import { AdminGate } from './AdminGate';
 import { cn } from '@/lib/cn';
 
 const ADMIN_NAV = [
   { href: '/admin', label: 'Overview', icon: LayoutDashboard, exact: true },
+  { href: '/admin/notifications', label: 'Notifications', icon: Bell, exact: false },
   { href: '/admin/patterns', label: 'Patterns & Files', icon: Scissors, exact: false },
   { href: '/admin/products', label: 'Products', icon: Package, exact: false },
   { href: '/admin/journal', label: 'News & Blogs', icon: Newspaper, exact: false },
@@ -26,6 +29,31 @@ const ADMIN_NAV = [
 
 function AdminNavLinks() {
   const pathname = usePathname();
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    const fetchCount = async () => {
+      try {
+        const res = await adminGetNotifications();
+        if (active) setUnreadCount(res.unreadCount);
+      } catch {
+        // Ignore if table hasn't been migrated yet
+      }
+    };
+    fetchCount();
+    const timer = window.setInterval(fetchCount, 30000);
+    const onUpdated = () => {
+      void fetchCount();
+    };
+    window.addEventListener('g1-admin-notifications-updated', onUpdated);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener('g1-admin-notifications-updated', onUpdated);
+    };
+  }, [pathname]);
+
   return (
     <nav aria-label="Admin navigation" className="flex gap-1 overflow-x-auto pb-2 lg:flex-col lg:pb-0">
       {ADMIN_NAV.map((item) => {
@@ -33,19 +61,27 @@ function AdminNavLinks() {
         const active = item.exact
           ? pathname === item.href
           : pathname === item.href || pathname.startsWith(`${item.href}/`);
+        const showBadge = item.href === '/admin/notifications' && unreadCount > 0;
         return (
           <Link
             key={item.href}
             href={item.href}
             className={cn(
-              'flex items-center gap-2.5 whitespace-nowrap rounded-[6px] px-3.5 py-2.5 text-[14px] font-bold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
+              'flex items-center justify-between gap-2.5 whitespace-nowrap rounded-[6px] px-3.5 py-2.5 text-[14px] font-bold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
               active
                 ? 'border border-notice-border bg-gold-tint text-ink'
                 : 'border border-transparent text-muted hover:bg-cream hover:text-ink'
             )}
           >
-            <Icon className="h-4 w-4 shrink-0" strokeWidth={1.7} aria-hidden="true" />
-            <span>{item.label}</span>
+            <span className="flex items-center gap-2.5">
+              <Icon className="h-4 w-4 shrink-0" strokeWidth={1.7} aria-hidden="true" />
+              <span>{item.label}</span>
+            </span>
+            {showBadge && (
+              <span className="inline-flex min-w-[20px] items-center justify-center rounded-full bg-gold px-1.5 py-0.5 text-[11px] font-bold text-ink">
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </span>
+            )}
           </Link>
         );
       })}

@@ -1,7 +1,16 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { Pencil, Plus, Trash2, Upload } from 'lucide-react';
+import Link from 'next/link';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  ExternalLink,
+  MessageSquare,
+  Pencil,
+  Plus,
+  ThumbsUp,
+  Trash2,
+  Upload,
+} from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -13,13 +22,17 @@ import { EmptyState, ErrorState } from '@/components/ui/StateViews';
 import { Textarea } from '@/components/ui/Textarea';
 import { useToast } from '@/context/ToastProvider';
 import {
+  adminDeleteComment,
   adminDeletePost,
+  adminGetPostComments,
   adminGetPosts,
   adminSavePost,
   slugify,
   uploadPublicAsset,
+  type AdminCommentRow,
   type AdminPostRow,
 } from '@/lib/supabase/adminData';
+import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/format';
 import type { GarmentIllustrationType, Post, PostCategory } from '@/types';
 
@@ -84,6 +97,15 @@ export default function AdminJournalPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+
+  const [tab, setTab] = useState<'articles' | 'comments'>('articles');
+  const [allComments, setAllComments] = useState<AdminCommentRow[]>([]);
+  const [commentsLoading, setCommentsLoading] = useState(false);
+  const [commentsError, setCommentsError] = useState<string | null>(null);
+  const [commentsModalPost, setCommentsModalPost] = useState<AdminPostRow | null>(null);
+  const [modalComments, setModalComments] = useState<AdminCommentRow[]>([]);
+  const [modalCommentsLoading, setModalCommentsLoading] = useState(false);
+  const [deletingCommentId, setDeletingCommentId] = useState<string | null>(null);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<AdminPostRow | null>(null);
@@ -210,11 +232,106 @@ export default function AdminJournalPage() {
     }
   };
 
+  const loadAllComments = useCallback(async () => {
+    setCommentsLoading(true);
+    setCommentsError(null);
+    try {
+      const list = await adminGetPostComments();
+      setAllComments(list);
+    } catch (err) {
+      setCommentsError(err instanceof Error ? err.message : 'Could not load comments.');
+    } finally {
+      setCommentsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (tab === 'comments') {
+      void loadAllComments();
+    }
+  }, [tab, loadAllComments]);
+
+  const openCommentsForPost = async (post: AdminPostRow) => {
+    setCommentsModalPost(post);
+    setModalComments([]);
+    setModalCommentsLoading(true);
+    try {
+      const list = await adminGetPostComments(post.id);
+      setModalComments(list);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Could not load comments.');
+    } finally {
+      setModalCommentsLoading(false);
+    }
+  };
+
+  const handleDeleteComment = async (comment: AdminCommentRow) => {
+    if (!window.confirm(`Delete comment by "${comment.author}"?`)) return;
+    setDeletingCommentId(comment.id);
+    try {
+      await adminDeleteComment(comment.id);
+      const removedIds = new Set([comment.id]);
+      const removeFromList = (list: AdminCommentRow[]) => {
+        // Cascade remove direct replies in local state
+        const filtered = list.filter((c) => {
+          if (c.id === comment.id) return false;
+          if (c.parentId === comment.id) {
+            removedIds.add(c.id);
+            return false;
+          }
+          return true;
+        });
+        return filtered;
+      };
+      setAllComments((prev) => removeFromList(prev));
+      setModalComments((prev) => removeFromList(prev));
+      setPosts((prev) =>
+        prev.map((p) =>
+          p.id === comment.postId
+            ? { ...p, commentCount: Math.max(0, (p.commentCount ?? 0) - removedIds.size) }
+            : p
+        )
+      );
+      showToast('Comment deleted.');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Could not delete comment.');
+    } finally {
+      setDeletingCommentId(null);
+    }
+  };
+
+  const totalCommentCount = useMemo(
+    () => posts.reduce((sum, p) => sum + (p.commentCount ?? 0), 0),
+    [posts]
+  );
+
+  const groupedModalComments = useMemo(() => {
+    const sorted = [...modalComments].sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
+    const repliesMap = new Map<string, AdminCommentRow[]>();
+    for (const c of sorted) {
+      if (!c.parentId) continue;
+      const list = repliesMap.get(c.parentId) ?? [];
+      list.push(c);
+      repliesMap.set(c.parentId, list);
+    }
+    return sorted
+      .filter((c) => !c.parentId)
+      .map((c) => ({
+        ...c,
+        replies: (repliesMap.get(c.id) ?? []).sort(
+          (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+        ),
+      }));
+  }, [modalComments]);
+
   const handleDelete = async (post: AdminPostRow) => {
     if (!window.confirm(`Delete "${post.title}"?`)) return;
     try {
       await adminDeletePost(post.id);
       setPosts((prev) => prev.filter((item) => item.id !== post.id));
+      setAllComments((prev) => prev.filter((c) => c.postId !== post.id));
       showToast('Article deleted.');
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Could not delete article.');
@@ -229,7 +346,7 @@ export default function AdminJournalPage() {
             News &amp; Industry Blogs
           </h1>
           <p className="mt-1 text-[14px] text-muted">
-            Publish production notes, sourcing articles and pattern-room guides.
+            Publish production notes, sourcing articles, and moderate reader comments.
           </p>
         </div>
         <Button variant="primary" size="sm" onClick={openNew}>
@@ -238,7 +355,114 @@ export default function AdminJournalPage() {
         </Button>
       </div>
 
-      {error ? (
+      <div
+        role="tablist"
+        aria-label="Journal admin sections"
+        className="inline-flex rounded-[8px] border border-line bg-paper p-1"
+      >
+        {(
+          [
+            { id: 'articles', label: `Articles (${posts.length})` },
+            { id: 'comments', label: `Comments (${totalCommentCount})` },
+          ] as const
+        ).map((item) => {
+          const active = tab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setTab(item.id)}
+              className={cn(
+                'min-h-[36px] rounded-[6px] px-4 text-[13px] font-bold transition-colors cursor-pointer',
+                active ? 'bg-ink text-paper' : 'text-muted hover:text-ink'
+              )}
+            >
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {tab === 'comments' ? (
+        commentsError ? (
+          <ErrorState message={commentsError} onRetry={() => void loadAllComments()} />
+        ) : commentsLoading ? (
+          <div className="space-y-3">
+            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-24 w-full" />
+          </div>
+        ) : allComments.length === 0 ? (
+          <EmptyState
+            title="No comments yet"
+            description="When signed-in readers comment or reply on journal articles, they will appear here for moderation."
+          />
+        ) : (
+          <div className="divide-y divide-line rounded-[10px] border border-line bg-paper">
+            {allComments.map((comment) => (
+              <div
+                key={comment.id}
+                className="flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-start"
+              >
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[14px] font-extrabold text-ink">{comment.author}</span>
+                    {comment.parentAuthor && (
+                      <Badge variant="outline">Reply to {comment.parentAuthor}</Badge>
+                    )}
+                    <span className="text-[12px] text-muted tabular-nums">
+                      {formatDate(comment.createdAt)}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[12px] font-medium text-muted tabular-nums">
+                      <ThumbsUp className="h-3 w-3" strokeWidth={1.6} aria-hidden="true" />
+                      {comment.likes}
+                    </span>
+                  </div>
+                  <p className="whitespace-pre-line text-[14px] leading-[1.55] text-ink">
+                    {comment.body}
+                  </p>
+                  <div className="pt-0.5 text-[12px] text-muted">
+                    On{' '}
+                    {comment.postSlug ? (
+                      <Link
+                        href={`/journal/${comment.postSlug}`}
+                        target="_blank"
+                        className="font-semibold text-gold-text underline underline-offset-2 hover:text-ink"
+                      >
+                        {comment.postTitle}
+                      </Link>
+                    ) : (
+                      <span className="font-semibold text-ink">{comment.postTitle}</span>
+                    )}
+                  </div>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  {comment.postSlug && (
+                    <Link
+                      href={`/journal/${comment.postSlug}`}
+                      target="_blank"
+                      className="inline-flex items-center gap-1 rounded-[6px] border border-line px-2.5 py-1.5 text-[12px] font-bold text-ink hover:border-ink"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+                      View
+                    </Link>
+                  )}
+                  <Button
+                    variant="danger-text"
+                    size="sm"
+                    disabled={deletingCommentId === comment.id}
+                    onClick={() => handleDeleteComment(comment)}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" strokeWidth={1.7} aria-hidden="true" />
+                    Delete
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )
+      ) : error ? (
         <ErrorState message={error} onRetry={() => setReloadKey((k) => k + 1)} />
       ) : loading ? (
         <div className="space-y-3">
@@ -257,39 +481,177 @@ export default function AdminJournalPage() {
           {posts.map((post) => (
             <div
               key={post.id}
-              className="flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center"
+              className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-5"
             >
-              <div className="flex items-center gap-4">
-                <div className="w-20 shrink-0 overflow-hidden rounded-[4px] border border-line">
+              <div className="flex min-w-0 flex-1 items-center gap-4">
+                <div className="w-20 shrink-0 overflow-hidden rounded-[6px] border border-line bg-cream">
                   <ProductImage src={post.image} alt={post.title} type={post.illustration} />
                 </div>
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-[15px] font-extrabold text-ink">{post.title}</h2>
+                <div className="min-w-0 flex-1">
+                  <h2 className="truncate text-[15px] font-extrabold text-ink" title={post.title}>
+                    {post.title}
+                  </h2>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted tabular-nums">
                     <Badge variant={post.published ? 'success' : 'outline'}>
                       {post.published ? 'Published' : 'Draft'}
                     </Badge>
+                    <span>{post.category}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{formatDate(post.publishedAt)}</span>
                   </div>
-                  <p className="mt-0.5 text-[13px] text-muted tabular-nums">
-                    {post.category}, {formatDate(post.publishedAt)}, {post.author}
-                  </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                <Button variant="secondary" size="sm" onClick={() => openEdit(post)}>
+              <div className="flex shrink-0 items-center gap-1.5 self-end sm:self-center">
+                <button
+                  type="button"
+                  onClick={() => openCommentsForPost(post)}
+                  title={`Comments (${post.commentCount ?? 0})`}
+                  aria-label={`View ${post.commentCount ?? 0} comments for ${post.title}`}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-line bg-paper px-3 text-[13px] font-semibold text-ink tabular-nums transition-colors hover:border-ink hover:bg-cream cursor-pointer"
+                >
+                  <MessageSquare className="h-4 w-4 text-muted" strokeWidth={1.7} aria-hidden="true" />
+                  <span>{post.commentCount ?? 0}</span>
+                </button>
+                <Link
+                  href={`/journal/${post.slug}`}
+                  target="_blank"
+                  title="Open live article"
+                  aria-label={`Open ${post.title} in new tab`}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-line bg-paper text-ink transition-colors hover:border-ink hover:bg-cream"
+                >
+                  <ExternalLink className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => openEdit(post)}
+                  title="Edit article"
+                  aria-label={`Edit ${post.title}`}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-ink bg-transparent px-3 text-[13px] font-semibold text-ink transition-colors hover:bg-ink hover:text-paper cursor-pointer"
+                >
                   <Pencil className="h-3.5 w-3.5" strokeWidth={1.7} aria-hidden="true" />
-                  Edit
-                </Button>
-                <Button variant="danger-text" size="sm" onClick={() => handleDelete(post)}>
-                  <Trash2 className="h-3.5 w-3.5" strokeWidth={1.7} aria-hidden="true" />
-                  Delete
-                </Button>
+                  <span>Edit</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDelete(post)}
+                  title="Delete article"
+                  aria-label={`Delete ${post.title}`}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] text-error transition-colors hover:bg-error-tint cursor-pointer"
+                >
+                  <Trash2 className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
+                </button>
               </div>
             </div>
           ))}
         </div>
       )}
+
+      <Modal
+        open={Boolean(commentsModalPost)}
+        onOpenChange={(open) => {
+          if (!open) setCommentsModalPost(null);
+        }}
+        title={commentsModalPost ? `Comments: ${commentsModalPost.title}` : 'Comments'}
+        maxWidthClassName="max-w-[680px]"
+      >
+        <div className="space-y-4">
+          {commentsModalPost && (
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+              <p className="text-[13px] text-muted tabular-nums">
+                {modalComments.length} total comment{modalComments.length === 1 ? '' : 's'}
+              </p>
+              <Link
+                href={`/journal/${commentsModalPost.slug}`}
+                target="_blank"
+                className="inline-flex items-center gap-1 text-[13px] font-bold text-gold-text underline underline-offset-2 hover:text-ink"
+              >
+                <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+                Open article to reply
+              </Link>
+            </div>
+          )}
+
+          {modalCommentsLoading ? (
+            <div className="space-y-3">
+              <Skeleton className="h-20 w-full" />
+              <Skeleton className="h-20 w-full" />
+            </div>
+          ) : groupedModalComments.length === 0 ? (
+            <p className="rounded-[8px] border border-dashed border-line bg-cream/50 p-6 text-center text-[14px] text-muted">
+              No comments on this article yet.
+            </p>
+          ) : (
+            <ul className="space-y-3">
+              {groupedModalComments.map((comment) => (
+                <li
+                  key={comment.id}
+                  className="rounded-[8px] border border-line bg-paper p-4"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[14px] font-extrabold text-ink">{comment.author}</span>
+                      <span className="text-[12px] text-muted tabular-nums">
+                        {formatDate(comment.createdAt)}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-[12px] text-muted tabular-nums">
+                        <ThumbsUp className="h-3 w-3" strokeWidth={1.6} aria-hidden="true" />
+                        {comment.likes}
+                      </span>
+                    </div>
+                    <Button
+                      variant="danger-text"
+                      size="sm"
+                      disabled={deletingCommentId === comment.id}
+                      onClick={() => handleDeleteComment(comment)}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" strokeWidth={1.7} aria-hidden="true" />
+                      Delete
+                    </Button>
+                  </div>
+                  <p className="mt-2 whitespace-pre-line text-[14px] leading-[1.55] text-ink">
+                    {comment.body}
+                  </p>
+
+                  {comment.replies.length > 0 && (
+                    <ul className="mt-3 space-y-2 border-l-2 border-line pl-3">
+                      {comment.replies.map((reply) => (
+                        <li key={reply.id} className="rounded-[6px] bg-cream p-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-[13px] font-bold text-ink">
+                                {reply.author}
+                              </span>
+                              <span className="text-[11px] text-muted tabular-nums">
+                                {formatDate(reply.createdAt)}
+                              </span>
+                              <span className="inline-flex items-center gap-1 text-[11px] text-muted tabular-nums">
+                                <ThumbsUp className="h-3 w-3" strokeWidth={1.6} aria-hidden="true" />
+                                {reply.likes}
+                              </span>
+                            </div>
+                            <button
+                              type="button"
+                              disabled={deletingCommentId === reply.id}
+                              onClick={() => handleDeleteComment(reply)}
+                              className="text-[12px] font-semibold text-error hover:underline cursor-pointer"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                          <p className="mt-1.5 whitespace-pre-line text-[13px] leading-[1.5] text-ink">
+                            {reply.body}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </Modal>
 
       <Modal
         open={modalOpen}

@@ -11,6 +11,7 @@ interface ProductImageProps {
   sizes?: string;
   priority?: boolean;
   aspectRatio?: '4/3' | '4/5';
+  fit?: 'contain' | 'cover';
 }
 
 export function ProductImage({
@@ -21,19 +22,29 @@ export function ProductImage({
   sizes = '(max-width: 768px) 100vw, 33vw',
   priority = false,
   aspectRatio = '4/3',
+  fit = 'contain',
 }: ProductImageProps) {
   const ratioClass = aspectRatio === '4/5' ? 'aspect-[4/5]' : 'aspect-[4/3]';
 
   if (src) {
     return (
-      <div className={cn('relative w-full overflow-hidden rounded-none bg-placeholder', ratioClass, className)}>
+      <div
+        className={cn(
+          'relative w-full overflow-hidden rounded-none bg-paper',
+          ratioClass,
+          className
+        )}
+      >
         <Image
           src={src}
           alt={alt}
           fill
           sizes={sizes}
           priority={priority}
-          className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+          className={cn(
+            'transition-transform duration-300 ease-out group-hover:scale-[1.02]',
+            fit === 'contain' ? 'object-contain p-2' : 'object-cover'
+          )}
         />
       </div>
     );

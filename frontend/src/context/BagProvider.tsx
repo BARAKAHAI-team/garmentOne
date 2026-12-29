@@ -34,12 +34,38 @@ function mapBagRow(row: Record<string, unknown>): BagItem | null {
   const itemType = row.item_type as BagItem['type'];
   const quantity = Number(row.quantity ?? 1);
 
+  if (itemType === 'digital' && !row.pattern_id && row.product_id) {
+    const prod = row.products as Record<string, unknown> | null;
+    if (!prod) return null;
+    const prodId = String(prod.id);
+    const chart = prod.size_chart as {
+      printFile?: { priceInr?: number; url?: string } | null;
+    } | null;
+    const printPrice = Number(chart?.printFile?.priceInr ?? 0);
+    const rawImg = (prod.image_url as string | null) ?? null;
+    const prodImage = rawImg && !rawImg.startsWith('/images/cat-') ? rawImg : null;
+    return {
+      id: `digital_product:${prodId}`,
+      itemId: prodId,
+      slug: String(prod.slug ?? ''),
+      title: `${String(prod.name ?? '')} — Print File`,
+      type: 'digital',
+      price: printPrice > 0 ? printPrice : 0,
+      quantity: 1,
+      variantLabel: 'Digital print artwork',
+      illustration: (prod.illustration as GarmentIllustrationType) ?? 'tshirt',
+      image: prodImage,
+    };
+  }
+
   if (itemType === 'digital' || itemType === 'print_addon') {
     const pat = row.patterns as Record<string, unknown> | null;
     if (!pat) return null;
     const patId = String(pat.id);
     const title = String(pat.title ?? '');
     const isPrint = itemType === 'print_addon';
+    const rawPatImg = (pat.image_url as string | null) ?? null;
+    const patImage = rawPatImg && !rawPatImg.startsWith('/images/cat-') ? rawPatImg : null;
     return {
       id: `${itemType}:${patId}`,
       itemId: patId,
@@ -58,7 +84,7 @@ function mapBagRow(row: Record<string, unknown>): BagItem | null {
       variantLabel: isPrint ? 'Printed physical sheet' : undefined,
       formats: !isPrint && Array.isArray(pat.formats) ? (pat.formats as PatternFormat[]) : undefined,
       illustration: (pat.illustration as GarmentIllustrationType) ?? 'shirt',
-      image: null,
+      image: patImage,
     };
   }
 
@@ -68,7 +94,14 @@ function mapBagRow(row: Record<string, unknown>): BagItem | null {
 
   const prodId = String(prod.id);
   const variantId = String(variant.id);
+  const rawVarImg = (variant.image_url as string | null) ?? null;
   const rawImg = (prod.image_url as string | null) ?? null;
+  const chosenImg =
+    rawVarImg && !rawVarImg.startsWith('/images/cat-')
+      ? rawVarImg
+      : rawImg && !rawImg.startsWith('/images/cat-')
+        ? rawImg
+        : null;
   return {
     id: `physical:${prodId}:${variantId}`,
     itemId: prodId,
@@ -80,7 +113,7 @@ function mapBagRow(row: Record<string, unknown>): BagItem | null {
     variantId,
     variantLabel: `Size ${String(variant.size)}, ${String(variant.color)}`,
     illustration: (prod.illustration as GarmentIllustrationType) ?? 'tshirt',
-    image: rawImg && !rawImg.startsWith('/images/cat-') ? rawImg : null,
+    image: chosenImg,
   };
 }
 
@@ -162,7 +195,7 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
         const { data, error } = await supabase
           .from('bag_items')
           .select(
-            'id, item_type, quantity, patterns(id, slug, title, category_slug, formats, price_inr, print_price_inr, illustration), products(id, slug, name, price_inr, illustration, image_url), product_variants(id, size, color)'
+            'id, item_type, quantity, pattern_id, product_id, variant_id, patterns(id, slug, title, category_slug, formats, price_inr, print_price_inr, illustration, image_url), products(id, slug, name, price_inr, illustration, image_url, size_chart), product_variants(id, size, color, image_url)'
           )
           .eq('user_id', activeDbUserId)
           .order('created_at', { ascending: true });
@@ -174,18 +207,13 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
                   .map((r) => mapBagRow(r as unknown as Record<string, unknown>))
                   .filter((x): x is BagItem => Boolean(x))
               : EMPTY_BAG;
-          let extraPrintItems: BagItem[] = [];
+          // Clear any stale legacy local-only preview bag entries for Supabase-backed users
           try {
-            const raw = window.localStorage.getItem(`g1_preview_bag_${activeUserId}`);
-            if (raw) {
-              extraPrintItems = (JSON.parse(raw) as BagItem[]).filter((i) =>
-                i.id.startsWith('digital_product:')
-              );
-            }
+            window.localStorage.removeItem(`g1_preview_bag_${activeUserId}`);
           } catch {
-            extraPrintItems = [];
+            // ignore
           }
-          setBagState({ userId: activeDbUserId, items: [...mapped, ...extraPrintItems] });
+          setBagState({ userId: activeDbUserId, items: mapped });
         }
       } catch {
         if (!cancelled) {
@@ -244,13 +272,8 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
               )
           : [...currentItems, { ...item, quantity: item.type === 'digital' ? 1 : nextQty }];
 
-        if (!activeDbUserId || item.id.startsWith('digital_product:')) {
-          persistLocalPreviewBag(
-            activeUserId,
-            !activeDbUserId
-              ? nextItems
-              : nextItems.filter((x) => x.id.startsWith('digital_product:'))
-          );
+        if (!activeDbUserId) {
+          persistLocalPreviewBag(activeUserId, nextItems);
         }
         return {
           userId: activeUserId,
@@ -260,7 +283,7 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
 
       showToast(`${item.title} added to bag.`);
 
-      if (!activeDbUserId || !isSupabaseConfigured() || item.id.startsWith('digital_product:')) {
+      if (!activeDbUserId || !isSupabaseConfigured()) {
         return;
       }
 
@@ -269,7 +292,27 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
       const syncTask = (async () => {
         try {
           let dbError: { message: string } | null = null;
-          if (existingMatch) {
+          if (item.id.startsWith('digital_product:') && isUuid(item.itemId)) {
+            const { data: existingRow } = await supabase
+              .from('bag_items')
+              .select('id')
+              .eq('user_id', activeDbUserId)
+              .eq('item_type', 'digital')
+              .eq('product_id', item.itemId)
+              .maybeSingle();
+
+            if (!existingRow) {
+              const res = await supabase.from('bag_items').insert({
+                user_id: activeDbUserId,
+                item_type: 'digital',
+                product_id: item.itemId,
+                pattern_id: null,
+                variant_id: null,
+                quantity: 1,
+              });
+              dbError = res.error;
+            }
+          } else if (existingMatch) {
             if (item.type === 'physical' && isUuid(item.variantId)) {
               const res = await supabase
                 .from('bag_items')
@@ -358,13 +401,8 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
     (id: string) => {
       setBagState((prev) => {
         const nextItems = prev.items.filter((item) => item.id !== id);
-        if (activeUserId && (!activeDbUserId || id.startsWith('digital_product:'))) {
-          persistLocalPreviewBag(
-            activeUserId,
-            !activeDbUserId
-              ? nextItems
-              : nextItems.filter((x) => x.id.startsWith('digital_product:'))
-          );
+        if (activeUserId && !activeDbUserId) {
+          persistLocalPreviewBag(activeUserId, nextItems);
         }
         return {
           userId: prev.userId,
@@ -372,13 +410,20 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
         };
       });
 
-      if (!activeDbUserId || !isSupabaseConfigured() || id.startsWith('digital_product:')) return;
+      if (!activeDbUserId || !isSupabaseConfigured()) return;
       const supabase = createClient();
       const [type, firstId, secondId] = id.split(':');
 
       const task = (async () => {
         try {
-          if (type === 'physical' && isUuid(secondId)) {
+          if (type === 'digital_product' && isUuid(firstId)) {
+            await supabase
+              .from('bag_items')
+              .delete()
+              .eq('user_id', activeDbUserId)
+              .eq('item_type', 'digital')
+              .eq('product_id', firstId);
+          } else if (type === 'physical' && isUuid(secondId)) {
             await supabase
               .from('bag_items')
               .delete()
@@ -449,7 +494,11 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
   const clearBag = useCallback(() => {
     setBagState({ userId: activeUserId, items: EMPTY_BAG });
     if (activeUserId) {
-      persistLocalPreviewBag(activeUserId, EMPTY_BAG);
+      try {
+        window.localStorage.removeItem(`g1_preview_bag_${activeUserId}`);
+      } catch {
+        // ignore
+      }
     }
     if (!activeDbUserId || !isSupabaseConfigured()) return;
     const supabase = createClient();

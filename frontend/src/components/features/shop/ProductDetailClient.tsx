@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Download, Heart, Printer, Ruler, ShoppingBag } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, Heart, Printer, Ruler, ShoppingBag } from 'lucide-react';
 import { ProductImage } from '@/components/ui/ProductImage';
 import { Button } from '@/components/ui/Button';
 import { Price, StatusText } from '@/components/ui/Price';
@@ -12,8 +12,10 @@ import { useBag } from '@/context/BagProvider';
 import { useWishlist } from '@/context/WishlistProvider';
 import { useRequireAuth } from '@/context/AuthProvider';
 import { useToast } from '@/context/ToastProvider';
+import { getBackendApiBase } from '@/lib/checkout/client';
+import { createClient } from '@/lib/supabase/client';
 import { SHIPPING_CONFIG } from '@/lib/config';
-import { formatFileSize, formatINR } from '@/lib/format';
+import { formatINR } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import type { Product } from '@/types';
 
@@ -62,7 +64,28 @@ export function ProductDetailClient({ product }: { product: Product }) {
   const stockCount = selectedVariant?.stock ?? 0;
   const isAvailable = Boolean(selectedVariant && stockCount > 0);
   const wishlisted = isWishlisted(product.id);
-  const gallery = product.gallery.length > 0 ? product.gallery : [product.image];
+
+  // Use the selected colour's gallery if any images are uploaded for that colour; otherwise fall back to main product gallery.
+  const colorVariants = product.variants.filter((v) => v.color === selectedColor);
+  const colorGallery = Array.from(
+    new Set(
+      colorVariants
+        .flatMap((v) => [...(v.gallery ?? []), v.image ?? ''])
+        .filter((u): u is string => typeof u === 'string' && u.trim().length > 0)
+    )
+  );
+  const baseGallery = [
+    ...(Array.isArray(product.gallery) ? product.gallery : []),
+    product.image,
+  ].filter((u): u is string => typeof u === 'string' && u.trim().length > 0);
+  const gallery =
+    colorGallery.length > 0
+      ? colorGallery
+      : baseGallery.length > 0
+        ? Array.from(new Set(baseGallery))
+        : [null];
+  const safeThumbIndex = activeThumb < gallery.length ? activeThumb : 0;
+  const activeColorImage = colorGallery[0] ?? product.image ?? null;
 
   const handleSizeSelect = (size: string) => {
     setSelectedSize(size);
@@ -71,6 +94,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
 
   const handleColorSelect = (color: string) => {
     setSelectedColor(color);
+    setActiveThumb(0);
     setQuantity(1);
   };
 
@@ -88,7 +112,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
         variantId: selectedVariant.id,
         variantLabel: `Size ${selectedVariant.size}, ${selectedVariant.color}`,
         illustration: product.illustration,
-        image: product.image,
+        image: activeColorImage,
       });
     });
   };
@@ -107,7 +131,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
         variantId: selectedVariant.id,
         variantLabel: `Size ${selectedVariant.size}, ${selectedVariant.color}`,
         illustration: product.illustration,
-        image: product.image,
+        image: activeColorImage,
       });
       router.push('/checkout');
     });
@@ -128,7 +152,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
           type: 'digital',
           price: printFilePrice,
           quantity: 1,
-          variantLabel: product.printFile?.fileName ?? 'Digital print file',
+          variantLabel: 'Digital print artwork',
           formats: ['PDF'],
           illustration: product.illustration,
           image: product.image,
@@ -140,7 +164,31 @@ export function ProductDetailClient({ product }: { product: Product }) {
 
     const printUrl = product.printFile.url;
     const printName = product.printFile.fileName || `${product.slug}-print`;
-    requireAuth(() => {
+    requireAuth(async () => {
+      if (printUrl.startsWith('r2://')) {
+        try {
+          const backendBase = getBackendApiBase();
+          const { data: sessionData } = await createClient().auth.getSession();
+          const token = sessionData.session?.access_token;
+          const res = await fetch(
+            `${backendBase || '/api'}/downloads/print?slug=${encodeURIComponent(product.slug)}`,
+            { headers: token ? { Authorization: `Bearer ${token}` } : {} }
+          );
+          const data = (await res.json().catch(() => null)) as
+            | { downloadUrl?: string; fileName?: string; error?: string }
+            | null;
+          if (!res.ok || !data?.downloadUrl) {
+            showToast(data?.error ?? 'Could not start print file download.');
+            return;
+          }
+          window.open(data.downloadUrl, '_blank', 'noopener,noreferrer');
+          showToast(`Downloading ${data.fileName || printName} (one-time link expires in 60s).`);
+        } catch {
+          showToast('Could not start print file download.');
+        }
+        return;
+      }
+
       const a = document.createElement('a');
       a.href = printUrl;
       a.download = printName;
@@ -189,28 +237,55 @@ export function ProductDetailClient({ product }: { product: Product }) {
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
       {/* Gallery */}
       <div className="lg:sticky lg:top-24 lg:self-start lg:col-span-6">
-        <div className="overflow-hidden rounded-[10px] border border-line bg-paper">
+        <div className="relative overflow-hidden rounded-[10px] border border-line bg-paper">
           <ProductImage
-            src={gallery[activeThumb] ?? null}
+            src={gallery[safeThumbIndex] ?? null}
             alt={product.name}
             type={product.illustration}
             aspectRatio="4/5"
             sizes="(max-width: 1024px) 100vw, 50vw"
             priority
           />
+
+          {gallery.length > 1 && (
+            <>
+              <button
+                type="button"
+                aria-label="Previous photo"
+                onClick={() =>
+                  setActiveThumb((prev) => (prev - 1 + gallery.length) % gallery.length)
+                }
+                className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-paper/90 text-ink transition-colors hover:border-ink hover:bg-paper cursor-pointer"
+              >
+                <ChevronLeft className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                aria-label="Next photo"
+                onClick={() => setActiveThumb((prev) => (prev + 1) % gallery.length)}
+                className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-paper/90 text-ink transition-colors hover:border-ink hover:bg-paper cursor-pointer"
+              >
+                <ChevronRight className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
+              </button>
+              <span className="absolute bottom-3 right-3 rounded-full bg-ink/80 px-2.5 py-1 text-[12px] font-semibold text-paper tabular-nums">
+                {safeThumbIndex + 1} / {gallery.length}
+              </span>
+            </>
+          )}
         </div>
 
         {gallery.length > 1 && (
-          <div className="mt-3 grid grid-cols-4 gap-3">
+          <div className="mt-3 grid grid-cols-4 gap-3 sm:grid-cols-5">
             {gallery.map((img, idx) => (
               <button
-                key={idx}
+                key={`${img}-${idx}`}
                 type="button"
                 onClick={() => setActiveThumb(idx)}
                 aria-label={`View photo ${idx + 1}`}
+                aria-pressed={safeThumbIndex === idx}
                 className={cn(
-                  'overflow-hidden rounded-[6px] border bg-paper transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
-                  activeThumb === idx ? 'border-ink' : 'border-line hover:border-ink'
+                  'overflow-hidden rounded-[6px] border-2 bg-paper transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
+                  safeThumbIndex === idx ? 'border-ink' : 'border-line hover:border-ink/60'
                 )}
               >
                 <ProductImage src={img} alt="" type={product.illustration} aspectRatio="4/5" />
@@ -364,12 +439,10 @@ export function ProductDetailClient({ product }: { product: Product }) {
                     ({isPaidPrintFile ? formatINR(printFilePrice) : 'Free'})
                   </span>
                 </p>
-                <p className="mt-1 truncate text-[13px] text-muted">
-                  Artwork file:{' '}
-                  <strong className="font-medium text-ink">{product.printFile.fileName}</strong>
-                  {product.printFile.sizeBytes
-                    ? ` (${formatFileSize(product.printFile.sizeBytes)})`
-                    : ''}
+                <p className="mt-1 text-[13px] text-muted">
+                  {isPaidPrintFile
+                    ? 'Ready-to-print digital artwork unlocked after purchase.'
+                    : 'Free ready-to-print digital artwork for your own T-shirt.'}
                 </p>
               </div>
               <Button

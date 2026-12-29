@@ -14,7 +14,7 @@ import { Textarea } from '@/components/ui/Textarea';
 import { useAuth } from '@/context/AuthProvider';
 import { useToast } from '@/context/ToastProvider';
 import { JOB_UPLOAD_CONFIG } from '@/lib/config';
-import { publicEnv } from '@/lib/env';
+import { buildWhatsAppUrl } from '@/lib/env';
 import { submitJobOrder } from '@/lib/data';
 import { formatFileSize } from '@/lib/format';
 import { cn } from '@/lib/cn';
@@ -25,7 +25,7 @@ const jobSchema = z.object({
   phone: z.string().trim().min(10, 'Enter a valid phone or WhatsApp number.'),
   email: z.string().trim().email('Enter a valid email address.'),
   service: z.enum(
-    ['Pattern making', 'Garment design', 'Fabric consumption', 'Other'],
+    ['Pattern making', 'Garment design', 'Fabric consumption', 'Pattern grading', 'Other'],
     { message: 'Select a service.' }
   ),
   description: z
@@ -40,6 +40,7 @@ const SERVICE_OPTIONS: Array<{ value: JobServiceType; label: string }> = [
   { value: 'Pattern making', label: 'Pattern making' },
   { value: 'Garment design', label: 'Garment design' },
   { value: 'Fabric consumption', label: 'Fabric consumption' },
+  { value: 'Pattern grading', label: 'Pattern grading' },
   { value: 'Other', label: 'Other' },
 ];
 
@@ -134,6 +135,7 @@ function JobOrderFormContent() {
           sizeBytes: f.size,
           mimeType: f.type || 'application/octet-stream',
         })),
+        files,
       });
       setSubmittedJob(created);
       form.reset({
@@ -145,14 +147,18 @@ function JobOrderFormContent() {
       });
       setFiles([]);
       showToast(`Job enquiry ${created.jobNumber} submitted.`);
-    } catch {
-      showToast('Could not submit enquiry. Try again.');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Could not submit enquiry. Try again.');
     } finally {
       setSubmitting(false);
     }
   };
 
-  const whatsappUrl = `https://wa.me/${publicEnv.whatsappNumber}`;
+  const whatsappUrl = buildWhatsAppUrl(
+    submittedJob
+      ? `Hi Garments One team, I just submitted job enquiry ${submittedJob.jobNumber} (${submittedJob.service}) and would like to discuss it.`
+      : 'Hi Garments One team, I would like to enquire about a custom pattern or garment job order.'
+  );
 
   if (submittedJob) {
     return (
@@ -169,9 +175,21 @@ function JobOrderFormContent() {
           <div className="mt-5 border-t border-line pt-4">
             <p className="text-[13px] font-bold text-ink">Attached files</p>
             <ul className="mt-2 space-y-1 text-[13px] text-muted">
-              {submittedJob.attachments.map((file) => (
-                <li key={file.name}>
-                  {file.name} ({formatFileSize(file.sizeBytes)})
+              {submittedJob.attachments.map((file, idx) => (
+                <li key={`${file.name}-${idx}`}>
+                  {file.url ? (
+                    <a
+                      href={file.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-medium text-gold-text underline underline-offset-4 hover:text-ink"
+                    >
+                      {file.name}
+                    </a>
+                  ) : (
+                    file.name
+                  )}{' '}
+                  ({formatFileSize(file.sizeBytes)})
                 </li>
               ))}
             </ul>
@@ -179,9 +197,17 @@ function JobOrderFormContent() {
         )}
 
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/account/jobs" className={buttonClasses({ variant: 'primary' })}>
-            My job orders
+          <Link href={`/account/jobs/${submittedJob.id}`} className={buttonClasses({ variant: 'primary' })}>
+            Track job status
           </Link>
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noreferrer"
+            className={buttonClasses({ variant: 'secondary' })}
+          >
+            Chat on WhatsApp
+          </a>
           <Button variant="secondary" onClick={() => setSubmittedJob(null)}>
             Submit another enquiry
           </Button>

@@ -1,4 +1,5 @@
 import { isAdminPhone } from '@/lib/admin';
+import { getBackendApiBase } from '@/lib/checkout/client';
 import { publicEnv } from '@/lib/env';
 import { createClient, isSupabaseConfigured } from './client';
 import type {
@@ -65,9 +66,21 @@ async function getAdminAuthHeaders(): Promise<Record<string, string>> {
   return headers;
 }
 
+async function fetchAdminWithFallback(init: RequestInit): Promise<Response> {
+  const backendBase = getBackendApiBase();
+  if (backendBase) {
+    try {
+      return await fetch(`${backendBase}/admin/data`, init);
+    } catch {
+      // Fall back to same-origin Next.js API route if backend is unreachable
+    }
+  }
+  return fetch('/api/admin/data', init);
+}
+
 async function callAdminApi<T>(action: string, payload?: Record<string, unknown>): Promise<T> {
   const authHeaders = await getAdminAuthHeaders();
-  const res = await fetch('/api/admin/data', {
+  const res = await fetchAdminWithFallback({
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -85,7 +98,7 @@ async function callAdminApi<T>(action: string, payload?: Record<string, unknown>
 
 async function callAdminUploadApi<T>(formData: FormData): Promise<T> {
   const authHeaders = await getAdminAuthHeaders();
-  const res = await fetch('/api/admin/data', {
+  const res = await fetchAdminWithFallback({
     method: 'POST',
     headers: authHeaders,
     body: formData,
@@ -117,13 +130,15 @@ export async function uploadPublicAsset(
 
 export async function uploadPrivatePatternFile(
   patternId: string,
-  format: PatternFormat,
-  file: File
+  file: File,
+  format?: PatternFormat
 ): Promise<PatternFileRecord> {
   const formData = new FormData();
   formData.append('action', 'uploadPrivatePatternFile');
   formData.append('patternId', patternId);
-  formData.append('format', format);
+  if (format) {
+    formData.append('format', format);
+  }
   formData.append('file', file);
   return callAdminUploadApi<PatternFileRecord>(formData);
 }
@@ -137,7 +152,7 @@ export async function deletePatternFile(fileId: string, storagePath: string): Pr
 }
 
 export async function getAdminSignedUrl(
-  bucket: 'pattern-files' | 'job-attachments',
+  bucket: 'r2' | 'pattern-files' | 'job-attachments',
   path: string
 ): Promise<string> {
   return callAdminApi<string>('getAdminSignedUrl', { bucket, path });
@@ -205,6 +220,7 @@ export interface SavePatternInput {
   licenseTerms: string;
   illustration: GarmentIllustrationType;
   imageUrl: string | null;
+  galleryUrls?: string[];
   featured: boolean;
   status: 'pending' | 'approved' | 'rejected';
 }
@@ -247,6 +263,7 @@ export interface SaveProductInput {
   price: number;
   illustration: GarmentIllustrationType;
   imageUrl: string | null;
+  galleryUrls?: string[];
   sizeChart: SizeChart;
   printFile?: ProductPrintFile | null;
   featured: boolean;
@@ -258,6 +275,8 @@ export interface SaveProductInput {
     colorHex: string;
     stock: number;
     sku?: string;
+    imageUrl?: string | null;
+    galleryUrls?: string[];
   }>;
 }
 
@@ -279,6 +298,20 @@ export async function adminDeleteProduct(id: string): Promise<void> {
 
 export interface AdminPostRow extends Post {
   published: boolean;
+  commentCount?: number;
+}
+
+export interface AdminCommentRow {
+  id: string;
+  postId: string;
+  postTitle: string;
+  postSlug: string;
+  parentId: string | null;
+  parentAuthor: string | null;
+  author: string;
+  body: string;
+  likes: number;
+  createdAt: string;
 }
 
 export interface SavePostInput {
@@ -299,6 +332,14 @@ export interface SavePostInput {
 
 export async function adminGetPosts(): Promise<AdminPostRow[]> {
   return callAdminApi<AdminPostRow[]>('adminGetPosts');
+}
+
+export async function adminGetPostComments(postId?: string): Promise<AdminCommentRow[]> {
+  return callAdminApi<AdminCommentRow[]>('adminGetPostComments', postId ? { postId } : {});
+}
+
+export async function adminDeleteComment(commentId: string): Promise<void> {
+  await callAdminApi<boolean>('adminDeleteComment', { commentId });
 }
 
 export async function adminSavePost(input: SavePostInput): Promise<AdminPostRow> {
@@ -326,7 +367,6 @@ export async function adminUpdateOrderStatus(
 }
 
 export interface AdminJobOrderRow extends JobOrder {
-  quotedAmountInr?: number;
   attachmentPaths: Array<{ name: string; storagePath: string; sizeBytes: number }>;
 }
 
@@ -336,7 +376,44 @@ export async function adminGetJobOrders(): Promise<AdminJobOrderRow[]> {
 
 export async function adminUpdateJobOrder(
   jobId: string,
-  patch: { status: JobOrderStatus; quotedAmountInr?: number; notes?: string }
+  patch: { status: JobOrderStatus; notes?: string }
 ): Promise<void> {
   await callAdminApi<boolean>('adminUpdateJobOrder', { jobId, patch });
+}
+
+// -----------------------------------------------------------------------------
+// Admin Notifications
+// -----------------------------------------------------------------------------
+
+export interface AdminNotification {
+  id: string;
+  type: 'job_order' | 'order' | 'system';
+  title: string;
+  message: string;
+  jobOrderId: string | null;
+  orderId: string | null;
+  customerName: string | null;
+  customerPhone: string | null;
+  customerEmail: string | null;
+  service: string | null;
+  attachments: Array<{ fileName: string; url: string }>;
+  isRead: boolean;
+  createdAt: string;
+}
+
+export async function adminGetNotifications(): Promise<{
+  notifications: AdminNotification[];
+  unreadCount: number;
+}> {
+  return callAdminApi<{ notifications: AdminNotification[]; unreadCount: number }>(
+    'getAdminNotifications'
+  );
+}
+
+export async function adminMarkNotificationRead(id: string): Promise<void> {
+  await callAdminApi<boolean>('markNotificationRead', { id });
+}
+
+export async function adminMarkAllNotificationsRead(): Promise<void> {
+  await callAdminApi<boolean>('markAllNotificationsRead');
 }

@@ -17,6 +17,26 @@ const SHORT_FABRIC_LABELS: Record<string, string> = {
   bias: 'Bias',
 };
 
+const EXCEL_PART_ORDER: string[] = [
+  'collar.top',
+  'collar.inner',
+  'collar_band.top',
+  'collar_band.inner',
+  'cuff.top',
+  'cuff.inner',
+  'front_placket.top',
+  'front_placket.inner',
+  'sleeve_placket.top',
+  'sleeve_placket.inner',
+  'pocket.whole',
+  'pocket_flap.whole',
+  'pocket_patch.whole',
+  'side_gusset.whole',
+  'back_yoke.top',
+  'back_yoke.inner',
+  'neck_piping.whole',
+];
+
 export function getShortFabricLabel(fb: Pick<PublicFabricDef, 'key' | 'label'>): string {
   return SHORT_FABRIC_LABELS[fb.key] ?? fb.label;
 }
@@ -68,18 +88,24 @@ export function ContrastSection({
     return map;
   }, [result]);
 
+  // Show all assignable parts from CONSUMPTION FORMAT.xlsx (including optional parts)
   const assignableParts = React.useMemo(() => {
-    const rows: Array<{ pieceKey: string; pieceLabel: string }> = [];
+    const orderIdx = new Map<string, number>();
+    EXCEL_PART_ORDER.forEach((pk, i) => orderIdx.set(pk, i));
+
+    const rows: Array<{ pieceKey: string; pieceLabel: string; active: boolean }> = [];
     for (const c of definition.components) {
-      if (!c.assignable || !isComponentVisible(c, numericScope)) continue;
+      if (!c.assignable) continue;
+      const active = isComponentVisible(c, numericScope);
       for (const p of c.pieces) {
         rows.push({
           pieceKey: `${c.key}.${p.key}`,
           pieceLabel: p.label,
+          active,
         });
       }
     }
-    return rows;
+    return rows.sort((a, b) => (orderIdx.get(a.pieceKey) ?? 999) - (orderIdx.get(b.pieceKey) ?? 999));
   }, [definition.components, numericScope]);
 
   const getFieldError = (fieldKey: string): string | undefined => {
@@ -171,6 +197,45 @@ export function ContrastSection({
             })}
           </tbody>
         </table>
+      </div>
+
+      {/* Bias destination flags (C104:C106) */}
+      <div className="border-b border-ink/25 bg-cream/40 px-3 py-2.5">
+        <p className="text-[11px] font-bold uppercase tracking-[0.04em] text-ink">
+          Bias destination (routes internal bias consumption into selected fabric)
+        </p>
+        <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+          {(
+            [
+              { key: 'bias_to_main', label: 'Add Bias to Main (C104)' },
+              { key: 'bias_to_c1', label: 'Add Bias to Contrast 1 (C105)' },
+              { key: 'bias_to_c2', label: 'Add Bias to Contrast 2 (C106)' },
+            ] as const
+          ).map((flag) => {
+            const active = Number(line.rawInputs[flag.key] ?? 0) > 0;
+            return (
+              <button
+                key={flag.key}
+                type="button"
+                role="switch"
+                aria-checked={active}
+                onClick={() => {
+                  onChangeField(flag.key, active ? '0' : '1');
+                  onBlurField(flag.key);
+                }}
+                className={cn(
+                  'flex min-h-[36px] items-center justify-between rounded-[6px] border px-3 text-[12px] font-semibold transition-colors cursor-pointer',
+                  active
+                    ? 'border-ink bg-ink text-paper'
+                    : 'border-line bg-paper text-ink hover:border-ink'
+                )}
+              >
+                <span>{flag.label}</span>
+                <span className="ml-2 tabular-nums">{active ? '1' : '0'}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Excel 0/1 Part Assignment Grid */}

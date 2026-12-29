@@ -27,7 +27,7 @@ export async function GET(
 
     return NextResponse.json(toPublicDefinition(garment.definition), {
       headers: {
-        'Cache-Control': 'public, max-age=300',
+        'Cache-Control': 'no-store',
         ETag: etag,
       },
     });

@@ -36,7 +36,7 @@ export function PatternCard({ pattern }: { pattern: Pattern }) {
         slug: pattern.slug,
         category: pattern.category,
         title: pattern.title,
-        subtitle: `${pattern.categoryLabel}, ${pattern.formats.join(', ')}`,
+        subtitle: pattern.categoryLabel,
         price: pattern.price,
         isFree: pattern.isFree,
         illustration: pattern.illustration,
@@ -52,12 +52,12 @@ export function PatternCard({ pattern }: { pattern: Pattern }) {
           const result = await claimFreePatternDownload(pattern);
           if (result.downloadUrl) {
             window.open(result.downloadUrl, '_blank', 'noopener,noreferrer');
-            showToast(`Downloading ${result.fileName}. Saved in Account downloads.`);
+            showToast(`Downloading ${result.fileName} (one-time link). Saved in Account downloads.`);
           } else {
             showToast(`Saved ${result.fileName} to Account downloads.`);
           }
-        } catch {
-          showToast('Could not start download. Try again.');
+        } catch (err) {
+          showToast(err instanceof Error ? err.message : 'Could not start download. Try again.');
         } finally {
           setDownloading(false);
         }
@@ -77,6 +77,7 @@ export function PatternCard({ pattern }: { pattern: Pattern }) {
         quantity: 1,
         formats: pattern.formats,
         illustration: pattern.illustration,
+        image: pattern.image ?? pattern.gallery?.[0] ?? null,
       });
     });
   };
@@ -84,7 +85,7 @@ export function PatternCard({ pattern }: { pattern: Pattern }) {
   return (
     <Card interactive className="flex h-full flex-col">
       {/* Flat square-cornered preview panel inside the single outer card border (no box-in-box) */}
-      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-none border-b border-line bg-cream">
+      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-none border-b border-line bg-paper p-2">
         <Link
           href={href}
           className="group/preview relative block h-full w-full focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-gold"
@@ -94,7 +95,7 @@ export function PatternCard({ pattern }: { pattern: Pattern }) {
             alt={pattern.title}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-            className="object-cover transition-transform duration-300 ease-out group-hover/preview:scale-[1.03]"
+            className="object-contain transition-transform duration-300 ease-out group-hover/preview:scale-[1.02]"
           />
         </Link>
 
@@ -130,7 +131,7 @@ export function PatternCard({ pattern }: { pattern: Pattern }) {
         </h3>
 
         <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[13px] text-muted tabular-nums">
-          <span>{pattern.formats.join(', ')}</span>
+          <span>{pattern.categoryLabel}</span>
           {sizeRange && <span>{sizeRange}</span>}
         </div>
 

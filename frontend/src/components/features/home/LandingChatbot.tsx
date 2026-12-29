@@ -4,7 +4,7 @@ import * as React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Send, X } from 'lucide-react';
-import { publicEnv } from '@/lib/env';
+import { buildWhatsAppUrl } from '@/lib/env';
 import { cn } from '@/lib/cn';
 
 interface ChatAction {
@@ -107,7 +107,9 @@ function matchFreeTextReply(input: string): { reply: string; action?: ChatAction
       'Our team can help you pick clothing sizes, choose garment patterns, or plan fabric quantities directly on WhatsApp.',
     action: {
       label: 'Chat on WhatsApp',
-      href: `https://wa.me/${publicEnv.whatsappNumber}`,
+      href: buildWhatsAppUrl(
+        'Hi Garments One team, I have a question about patterns, fabric calculation, or apparel.'
+      ),
       external: true,
     },
   };

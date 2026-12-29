@@ -6,11 +6,6 @@ import {
   buildNumericScope,
   parseDecimalInput,
 } from '@/lib/calculator/format';
-import {
-  getEffectiveAssignments,
-  getUsedFabrics,
-  isFieldVisible,
-} from '@/lib/calculator/visibility';
 import type {
   CalculateResponse,
   CalculationMessage,
@@ -19,6 +14,47 @@ import type {
   PublicGarmentDefinition,
 } from '@/lib/calculator/types';
 import { ContrastSection } from './ContrastSection';
+
+const EXCEL_ENTRY_ORDER: string[] = [
+  'hps_length',
+  'half_chest',
+  'sleeve_length',
+  'half_bicep',
+  'cuff_height',
+  'back_yoke',
+  'pocket_qty',
+  'pocket_length',
+  'pocket_width',
+  'flap_qty',
+  'flap_height',
+  'collar_length',
+  'collar_width',
+  'collar_band_width',
+  'front_placket',
+  'sleeve_placket_length',
+  'sleeve_placket_width',
+  'sleeve_inner_placket_width',
+  'pleat_depth',
+  'gusset_length',
+  'gusset_width',
+  'pocket_patch_height',
+  'neck_piping',
+  'main_print_margin',
+  'main_embroidery_margin',
+];
+
+const BIAS_DEST_KEYS = new Set(['bias_to_main', 'bias_to_c1', 'bias_to_c2']);
+const REMOVED_TOGGLE_KEYS = new Set([
+  'has_back_pleat',
+  'has_side_gusset',
+  'has_pocket_patch',
+  'has_neck_piping',
+]);
+
+const AUTO_ENABLE_PARENT: Record<string, string> = {
+  pocket_length: 'pocket_qty',
+  flap_height: 'flap_qty',
+};
 
 interface GarmentFormProps {
   definition: PublicGarmentDefinition;
@@ -78,16 +114,6 @@ export function GarmentForm({
     [definition.fields, line.rawInputs]
   );
 
-  const usedFabrics = React.useMemo(
-    () =>
-      getUsedFabrics(
-        definition,
-        getEffectiveAssignments(definition, line.assignments, line.addedFabrics, numericScope),
-        numericScope
-      ),
-    [definition, line.assignments, line.addedFabrics, numericScope]
-  );
-
   const errorMap = React.useMemo(() => {
     const map = new Map<string, string>();
     for (const e of errors) {
@@ -142,19 +168,42 @@ export function GarmentForm({
     [mainWidthFields, shrinkageFields]
   );
 
+  // Show every single ENTRY sheet field (matching CONSUMPTION FORMAT.xlsx) without hiding optional rows
   const sheetRows = React.useMemo(() => {
-    const rows: PublicFieldDef[] = [];
-    for (const sec of definition.sections) {
-      for (const f of definition.fields) {
-        if (f.section !== sec.key) continue;
-        if (f.visible_when_fabric_used) continue;
-        if (mainHeaderKeys.has(f.key)) continue;
-        if (!isFieldVisible(f, numericScope, usedFabrics)) continue;
-        rows.push(f);
+    const orderIndex = new Map<string, number>();
+    EXCEL_ENTRY_ORDER.forEach((k, idx) => orderIndex.set(k, idx));
+
+    const rows = definition.fields.filter(
+      (f) =>
+        !f.visible_when_fabric_used &&
+        !mainHeaderKeys.has(f.key) &&
+        !BIAS_DEST_KEYS.has(f.key) &&
+        !REMOVED_TOGGLE_KEYS.has(f.key)
+    );
+    return rows.sort((a, b) => {
+      const ia = orderIndex.get(a.key) ?? 999;
+      const ib = orderIndex.get(b.key) ?? 999;
+      return ia - ib;
+    });
+  }, [definition.fields, mainHeaderKeys]);
+
+  const handleEntryFieldChange = (fieldKey: string, raw: string) => {
+    onChangeField(fieldKey, raw);
+    const parentKey = AUTO_ENABLE_PARENT[fieldKey];
+    if (!parentKey) return;
+
+    const numeric = parseDecimalInput(raw);
+    if (numeric !== null && numeric > 0) {
+      const currentParent = parseDecimalInput(line.rawInputs[parentKey]) ?? 0;
+      if (currentParent <= 0) {
+        onChangeField(parentKey, '1');
       }
+      return;
     }
-    return rows;
-  }, [definition.sections, definition.fields, mainHeaderKeys, numericScope, usedFabrics]);
+
+    // Left blank or 0 -> disable pocket/flap qty multiplier
+    onChangeField(parentKey, '0');
+  };
 
   const navigableKeys = React.useMemo(
     () => [...orderedMainHeaderFields.map((f) => f.key), ...sheetRows.map((f) => f.key)],
@@ -419,7 +468,7 @@ export function GarmentForm({
                         inputMode={field.type === 'integer' ? 'numeric' : 'decimal'}
                         value={line.rawInputs[field.key] ?? ''}
                         aria-invalid={Boolean(err)}
-                        onChange={(e) => onChangeField(field.key, e.target.value)}
+                        onChange={(e) => handleEntryFieldChange(field.key, e.target.value)}
                         onBlur={() => onBlurField(field.key)}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' || e.key === 'ArrowDown') {
