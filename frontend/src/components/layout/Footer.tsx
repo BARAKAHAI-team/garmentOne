@@ -1,3 +1,4 @@
+
 import Link from 'next/link';
 import { Container } from './Container';
 import { Logo } from './Logo';
@@ -18,32 +19,23 @@ export function Footer() {
             </p>
           </div>
 
-          {/* Link columns (max 3) */}
+          {/* Link columns */}
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7">
             <div>
               <h2 className="text-[14px] font-medium text-gold">Explore</h2>
               <ul className="mt-4 space-y-3 text-[15px] text-on-dark">
                 <li>
-                  <Link
-                    href="/patterns"
-                    className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4"
-                  >
+                  <Link href="/patterns" className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4">
                     Patterns and kits
                   </Link>
                 </li>
                 <li>
-                  <Link
-                    href="/calculator"
-                    className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4"
-                  >
+                  <Link href="/calculator" className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4">
                     Fabric calculator
                   </Link>
                 </li>
                 <li>
-                  <Link
-                    href="/jobs/new"
-                    className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4"
-                  >
+                  <Link href="/jobs/new" className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4">
                     Custom job orders
                   </Link>
                 </li>
@@ -54,26 +46,17 @@ export function Footer() {
               <h2 className="text-[14px] font-medium text-gold">Shop and read</h2>
               <ul className="mt-4 space-y-3 text-[15px] text-on-dark">
                 <li>
-                  <Link
-                    href="/shop"
-                    className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4"
-                  >
+                  <Link href="/shop" className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4">
                     Clothing store
                   </Link>
                 </li>
                 <li>
-                  <Link
-                    href="/patterns?type=paid"
-                    className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4"
-                  >
+                  <Link href="/patterns?type=paid" className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4">
                     Digital downloads
                   </Link>
                 </li>
                 <li>
-                  <Link
-                    href="/journal"
-                    className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4"
-                  >
+                  <Link href="/journal" className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4">
                     Industry journal
                   </Link>
                 </li>
@@ -84,18 +67,12 @@ export function Footer() {
               <h2 className="text-[14px] font-medium text-gold">Support</h2>
               <ul className="mt-4 space-y-3 text-[15px] text-on-dark">
                 <li>
-                  <Link
-                    href="/account"
-                    className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4"
-                  >
+                  <Link href="/account" className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4">
                     My account
                   </Link>
                 </li>
                 <li>
-                  <Link
-                    href="/jobs/new"
-                    className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4"
-                  >
+                  <Link href="/jobs/new" className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4">
                     Contact and enquiry
                   </Link>
                 </li>
@@ -110,6 +87,43 @@ export function Footer() {
                   </a>
                 </li>
               </ul>
+            </div>
+          </div>
+        </div>
+
+        {/* Contact details */}
+        <div className="mt-12 border-t border-on-dark-line pt-8">
+          <h2 className="text-[14px] font-medium text-gold">Contact Us</h2>
+
+          <div className="mt-4 grid grid-cols-1 gap-5 text-[14px] leading-[1.7] text-on-dark-muted md:grid-cols-3">
+            <div>
+              <p className="mb-1 font-medium text-on-dark">Address</p>
+              <p>
+                No. 10, Roopena Agrahara, 7th Main Road,
+                Near NGR Layout, Bommanahalli,
+                Bengaluru, Bengaluru Urban,
+                Karnataka - 560068.
+              </p>
+            </div>
+
+            <div>
+              <p className="mb-1 font-medium text-on-dark">Phone</p>
+              <a
+                href="tel:9902501801"
+                className="hover:text-gold hover:underline underline-offset-4"
+              >
+                9902501801
+              </a>
+            </div>
+
+            <div>
+              <p className="mb-1 font-medium text-on-dark">Email</p>
+              <a
+                href="mailto:mail@garmentsone.com"
+                className="hover:text-gold hover:underline underline-offset-4"
+              >
+                mail@garmentsone.com
+              </a>
             </div>
           </div>
         </div>
@@ -133,6 +147,7 @@ export function Footer() {
               </Link>
             </div>
           </div>
+
           <p className="mt-4 max-w-[85ch] text-[12px] leading-[1.6] text-on-dark-muted/85">
             Garment One Research and Development Private Limited is a proprietary brand identity. The name, logo, and pattern assets are protected intellectual property and may not be used, reproduced, or modified without prior written permission.
           </p>
