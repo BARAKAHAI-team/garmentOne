@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   serverExternalPackages: ["pdfkit", "exceljs"],
   images: {
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: "https",
