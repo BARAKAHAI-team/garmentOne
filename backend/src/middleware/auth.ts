@@ -41,8 +41,17 @@ export function isAdminEmailServer(email?: string): boolean {
   return getConfiguredAdminEmails().includes(email.trim().toLowerCase());
 }
 
+export function isAdminPhoneEnabled(): boolean {
+  return (
+    env.ENABLE_ADMIN_PHONE === 'true' ||
+    env.NEXT_PUBLIC_ENABLE_ADMIN_PHONE === 'true' ||
+    process.env.ENABLE_ADMIN_PHONE === 'true' ||
+    process.env.NEXT_PUBLIC_ENABLE_ADMIN_PHONE === 'true'
+  );
+}
+
 export function isAdminPhoneServer(phone?: string): boolean {
-  if (process.env.NEXT_PUBLIC_ENABLE_ADMIN_PHONE !== 'true' || !phone) return false;
+  if (!isAdminPhoneEnabled() || !phone) return false;
   const digits = phone.replace(/\D/g, '').slice(-10);
   if (digits.length !== 10) return false;
   const raw = env.ADMIN_PHONES || process.env.NEXT_PUBLIC_ADMIN_PHONES || DEFAULT_ADMIN_PHONES.join(',');

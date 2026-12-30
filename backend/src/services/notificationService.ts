@@ -22,6 +22,20 @@ export interface NewJobNotificationPayload {
   attachments: NewJobNotificationAttachment[];
 }
 
+export interface DownloadLinkEmailFile {
+  fileName: string;
+  sizeBytes?: number;
+  downloadUrl: string;
+}
+
+export interface DownloadLinkEmailPayload {
+  to: string;
+  itemTitle: string;
+  orderNumber?: string;
+  expiresMinutes?: number;
+  files: DownloadLinkEmailFile[];
+}
+
 const DEFAULT_EMAIL_LOGO_URL =
   'https://res.cloudinary.com/qht1dcyy/image/upload/v1798527224/garments-one/general/garments-one-rnd-logo-1798527223611.png';
 
@@ -413,6 +427,161 @@ async function sendWebhookJobAlert(payload: NewJobNotificationPayload): Promise<
   if (!res.ok) {
     console.error('[notifyAdminNewJob] Webhook failed:', res.status);
   }
+}
+
+export function buildDownloadLinkEmailHtml(payload: DownloadLinkEmailPayload): string {
+  const expiresMinutes = payload.expiresMinutes ?? 10;
+  const downloadsPageUrl = `${getPrimaryFrontendUrl()}/account/downloads`;
+  const sentAt = new Date().toLocaleString('en-IN', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'Asia/Kolkata',
+  });
+
+  const filesHtml = payload.files
+    .map((file) => {
+      const size = formatBytes(file.sizeBytes);
+      const safeName = escapeHtml(file.fileName);
+      const safeUrl = escapeHtml(file.downloadUrl);
+      return `
+        <tr>
+          <td style="padding:12px 14px;border-bottom:1px solid #e9e5d9;font-size:13px;color:#171717;vertical-align:middle;">
+            <strong>${safeName}</strong>${size ? `<br/><span style="font-size:12px;color:#686868;">${escapeHtml(size)}</span>` : ''}
+          </td>
+          <td align="right" style="padding:12px 14px;border-bottom:1px solid #e9e5d9;white-space:nowrap;vertical-align:middle;">
+            <a href="${safeUrl}" style="display:inline-block;background-color:#e9b92e;color:#171717;font-size:13px;font-weight:700;text-decoration:none;padding:9px 16px;border-radius:6px;">
+              Download
+            </a>
+          </td>
+        </tr>`;
+    })
+    .join('');
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Your Download Link — ${escapeHtml(payload.itemTitle)}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#faf5e6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#171717;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#faf5e6;padding:24px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;background-color:#ffffff;border:1px solid #e9e5d9;border-radius:10px;overflow:hidden;">
+          <!-- Header -->
+          <tr>
+            <td style="background-color:#171717;padding:18px 24px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td>
+                    <span style="display:inline-block;background-color:#ffffff;border-radius:6px;padding:6px 10px;line-height:0;">
+                      <img
+                        src="${escapeHtml(process.env.EMAIL_LOGO_URL || DEFAULT_EMAIL_LOGO_URL)}"
+                        alt="Garments One Research &amp; Development"
+                        width="165"
+                        style="display:block;width:165px;max-width:100%;height:auto;border:0;"
+                      />
+                    </span>
+                  </td>
+                  <td align="right" style="vertical-align:middle;">
+                    <span style="display:inline-block;background-color:#e9b92e;color:#171717;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;padding:5px 11px;border-radius:999px;">
+                      Valid ${expiresMinutes} mins
+                    </span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Hero -->
+          <tr>
+            <td style="padding:24px 24px 16px;border-bottom:1px solid #e9e5d9;">
+              <p style="margin:0;font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#7a5900;">
+                ${payload.orderNumber ? `Order ${escapeHtml(payload.orderNumber)}` : 'Digital Download'}
+              </p>
+              <h1 style="margin:6px 0 6px;font-size:22px;line-height:1.3;color:#171717;">
+                ${escapeHtml(payload.itemTitle)}
+              </h1>
+              <p style="margin:0;font-size:13px;color:#686868;">
+                Here is your requested download link, generated on ${escapeHtml(sentAt)} IST.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Files -->
+          <tr>
+            <td style="padding:20px 24px 12px;">
+              <h2 style="margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#686868;">
+                Your File${payload.files.length === 1 ? '' : 's'} (${payload.files.length})
+              </h2>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border:1px solid #e9e5d9;border-radius:8px;overflow:hidden;background-color:#ffffff;">
+                ${filesHtml}
+              </table>
+            </td>
+          </tr>
+
+          <!-- Security note -->
+          <tr>
+            <td style="padding:8px 24px 20px;">
+              <div style="background-color:#fffdf6;border:1px solid #e9e5d9;border-left:4px solid #e9b92e;border-radius:6px;padding:12px 14px;font-size:13px;line-height:1.55;color:#171717;">
+                <strong>Important:</strong> Each link is <strong>valid for ${expiresMinutes} minutes</strong> and is <strong>single-use</strong> for your account security. Please do not forward or share these links.
+              </div>
+            </td>
+          </tr>
+
+          <!-- Account CTA -->
+          <tr>
+            <td style="padding:0 24px 26px;">
+              <p style="margin:0 0 12px;font-size:13px;color:#686868;">
+                If the link expires before you finish downloading, you can generate a fresh link anytime from your account.
+              </p>
+              <a href="${escapeHtml(downloadsPageUrl)}" style="display:inline-block;background-color:#171717;color:#ffffff;font-size:13px;font-weight:700;text-decoration:none;padding:10px 18px;border-radius:6px;">
+                Open My Downloads
+              </a>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="background-color:#171717;padding:14px 24px;font-size:12px;color:#a8a49c;text-align:center;">
+              Garment One Research &amp; Development Pvt. Ltd. &bull; Support: mail@garmentsone.com
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
+export async function sendDownloadLinkEmail(payload: DownloadLinkEmailPayload) {
+  if (!isSmtpConfigured()) {
+    throw new Error('Email service is not configured right now. Please try again later.');
+  }
+  if (!payload.to || !payload.to.includes('@')) {
+    throw new Error('No valid email address found on your account.');
+  }
+  if (payload.files.length === 0) {
+    throw new Error('No downloadable files are attached to this item yet.');
+  }
+
+  const expiresMinutes = payload.expiresMinutes ?? 10;
+  const transporter = getSmtpTransporter();
+  const subjectPrefix = payload.orderNumber ? `[${payload.orderNumber}] ` : '';
+
+  const info = await transporter.sendMail({
+    from: env.SMTP_FROM || env.SMTP_USER,
+    to: payload.to,
+    subject: `${subjectPrefix}Your Garments One download link — ${payload.itemTitle}`,
+    html: buildDownloadLinkEmailHtml({ ...payload, expiresMinutes }),
+  });
+
+  log.mail(
+    `Sent ${expiresMinutes}m download link (${payload.files.length} file(s)) for "${payload.itemTitle}" -> ${payload.to}`
+  );
+  return info;
 }
 
 function escapeHtml(value: string): string {

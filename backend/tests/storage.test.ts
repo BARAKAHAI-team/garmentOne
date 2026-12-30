@@ -80,6 +80,13 @@ describe('R2 & Cloudinary Storage Integration', () => {
     const entRes = await fetch(`${baseUrl}/api/downloads/entitlement/ent-1`, { method: 'POST' });
     assert.equal(entRes.status, 401);
 
+    const emailLinkRes = await fetch(`${baseUrl}/api/downloads/email-link`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ entitlementId: 'ent-1' }),
+    });
+    assert.equal(emailLinkRes.status, 401);
+
     const jobRes = await fetch(`${baseUrl}/api/jobs`, { method: 'POST' });
     assert.equal(jobRes.status, 401);
   });

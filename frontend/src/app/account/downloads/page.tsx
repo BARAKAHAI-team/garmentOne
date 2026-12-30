@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Check, Download } from 'lucide-react';
+import { Check, Download, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/StateViews';
 import { useToast } from '@/context/ToastProvider';
 import {
   getMyEntitlements,
+  requestDownloadLinkEmail,
   triggerEntitlementDownload,
   type DownloadableFileLink,
 } from '@/lib/data';
@@ -38,6 +39,8 @@ export default function AccountDownloadsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [emailingId, setEmailingId] = useState<string | null>(null);
+  const [emailedIds, setEmailedIds] = useState<Set<string>>(new Set());
   const [retryToken, setRetryToken] = useState(0);
   const [readyFilesByEnt, setReadyFilesByEnt] = useState<Record<string, DownloadableFileLink[]>>({});
   const [downloadedFileIds, setDownloadedFileIds] = useState<Set<string>>(new Set());
@@ -105,6 +108,29 @@ export default function AccountDownloadsPage() {
     }
   };
 
+  const handleEmailLink = async (ent: Entitlement) => {
+    setEmailingId(ent.id);
+    try {
+      const result = await requestDownloadLinkEmail({ entitlementId: ent.id });
+      if (typeof result.downloadsUsed === 'number') {
+        setEntitlements((prev) =>
+          prev.map((e) => (e.id === ent.id ? { ...e, downloadsUsed: result.downloadsUsed! } : e))
+        );
+      }
+      setEmailedIds((prev) => {
+        const next = new Set(prev);
+        next.add(ent.id);
+        return next;
+      });
+      const mins = Math.round(result.expiresInSeconds / 60);
+      showToast(`Download link emailed to ${result.sentTo} (valid for ${mins} mins).`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Could not email download link.');
+    } finally {
+      setEmailingId(null);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div>
@@ -152,21 +178,41 @@ export default function AccountDownloadsPage() {
                     </p>
                   </div>
 
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    disabled={remaining === 0 || busyId === ent.id}
-                    onClick={() => handleDownload(ent)}
-                  >
-                    <Download className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-                    {busyId === ent.id
-                      ? 'Preparing...'
-                      : remaining === 0
-                        ? 'Limit reached'
-                        : readyFiles.length > 0
-                          ? 'Refresh links'
-                          : 'Download'}
-                  </Button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      disabled={remaining === 0 || busyId === ent.id || emailingId === ent.id}
+                      onClick={() => handleDownload(ent)}
+                    >
+                      <Download className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                      {busyId === ent.id
+                        ? 'Preparing...'
+                        : remaining === 0
+                          ? 'Limit reached'
+                          : readyFiles.length > 0
+                            ? 'Refresh links'
+                            : 'Download'}
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      disabled={remaining === 0 || emailingId === ent.id || busyId === ent.id}
+                      onClick={() => handleEmailLink(ent)}
+                      title="Having trouble downloading? We will email you a link valid for 10 minutes."
+                    >
+                      {emailedIds.has(ent.id) ? (
+                        <Check className="h-4 w-4 text-success" strokeWidth={2} aria-hidden="true" />
+                      ) : (
+                        <Mail className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                      )}
+                      {emailingId === ent.id
+                        ? 'Sending...'
+                        : emailedIds.has(ent.id)
+                          ? 'Link emailed'
+                          : 'Trouble downloading? Email link'}
+                    </Button>
+                  </div>
                 </div>
 
                 {readyFiles.length > 0 && (

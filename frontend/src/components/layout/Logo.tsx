@@ -33,8 +33,9 @@ export function LogoMark({
         <Image
           src="/RnD_logo-trimmed.png"
           alt="Garment One Private Limited – R&D"
-          width={3189}
-          height={598}
+          width={240}
+          height={45}
+          sizes={isSmall ? '180px' : '(max-width: 640px) 190px, 240px'}
           priority
           className="pointer-events-none h-full w-auto select-none object-contain"
         />

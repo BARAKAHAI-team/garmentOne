@@ -43,6 +43,8 @@ const schema = z.object({
   // ---- Admin overrides & notifications ----
   ADMIN_EMAILS: z.string().optional().default(''),
   ADMIN_PHONES: z.string().optional().default(''),
+  ENABLE_ADMIN_PHONE: z.string().optional().default(''),
+  NEXT_PUBLIC_ENABLE_ADMIN_PHONE: z.string().optional().default(''),
   ADMIN_NOTIFY_EMAIL: z.string().optional().default('mail@garmentsone.com'),
   SMTP_HOST: z.string().optional().default(''),
   SMTP_PORT: z.coerce.number().optional().default(465),

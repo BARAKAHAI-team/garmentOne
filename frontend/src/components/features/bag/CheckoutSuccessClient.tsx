@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Check, Download } from 'lucide-react';
+import { Check, Download, Mail } from 'lucide-react';
 import { Button, buttonClasses } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ErrorState } from '@/components/ui/StateViews';
@@ -13,6 +13,7 @@ import { createClient } from '@/lib/supabase/client';
 import {
   getMyEntitlements,
   getMyOrder,
+  requestDownloadLinkEmail,
   triggerEntitlementDownload,
   type DownloadableFileLink,
 } from '@/lib/data';
@@ -46,6 +47,8 @@ export function CheckoutSuccessClient() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyItemId, setBusyItemId] = useState<string | null>(null);
+  const [emailingItemId, setEmailingItemId] = useState<string | null>(null);
+  const [emailedItemIds, setEmailedItemIds] = useState<Set<string>>(new Set());
   const [readyFilesByItem, setReadyFilesByItem] = useState<Record<string, DownloadableFileLink[]>>({});
   const [downloadedFileIds, setDownloadedFileIds] = useState<Set<string>>(new Set());
 
@@ -152,6 +155,38 @@ export function CheckoutSuccessClient() {
     }
   };
 
+  const handleEmailLink = async (item: Order['items'][number]) => {
+    setEmailingItemId(item.id);
+    try {
+      const matchedEnt = entitlements.find(
+        (e) => e.patternSlug === item.slug || e.patternId === item.itemId
+      );
+      const result = await requestDownloadLinkEmail(
+        matchedEnt
+          ? { entitlementId: matchedEnt.id, orderNumber: order?.orderNumber ?? orderNumber }
+          : { orderNumber: order?.orderNumber ?? orderNumber, slug: item.slug }
+      );
+      if (matchedEnt && typeof result.downloadsUsed === 'number') {
+        setEntitlements((prev) =>
+          prev.map((e) =>
+            e.id === matchedEnt.id ? { ...e, downloadsUsed: result.downloadsUsed! } : e
+          )
+        );
+      }
+      setEmailedItemIds((prev) => {
+        const next = new Set(prev);
+        next.add(item.id);
+        return next;
+      });
+      const mins = Math.round(result.expiresInSeconds / 60);
+      showToast(`Download link emailed to ${result.sentTo} (valid for ${mins} mins).`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Could not email download link.');
+    } finally {
+      setEmailingItemId(null);
+    }
+  };
+
   if (loading) {
     return <Skeleton className="h-64 w-full" />;
   }
@@ -211,19 +246,39 @@ export function CheckoutSuccessClient() {
                 </div>
 
                 {item.type === 'digital' ? (
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    disabled={busyItemId === item.id}
-                    onClick={() => handleDigitalDownload(item)}
-                  >
-                    <Download className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-                    {busyItemId === item.id
-                      ? 'Preparing...'
-                      : readyFiles.length > 0
-                        ? 'Refresh links'
-                        : 'Download'}
-                  </Button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      disabled={busyItemId === item.id || emailingItemId === item.id}
+                      onClick={() => handleDigitalDownload(item)}
+                    >
+                      <Download className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                      {busyItemId === item.id
+                        ? 'Preparing...'
+                        : readyFiles.length > 0
+                          ? 'Refresh links'
+                          : 'Download'}
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      disabled={emailingItemId === item.id || busyItemId === item.id}
+                      onClick={() => handleEmailLink(item)}
+                      title="Having trouble downloading? We will email you a link valid for 10 minutes."
+                    >
+                      {emailedItemIds.has(item.id) ? (
+                        <Check className="h-4 w-4 text-success" strokeWidth={2} aria-hidden="true" />
+                      ) : (
+                        <Mail className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                      )}
+                      {emailingItemId === item.id
+                        ? 'Sending...'
+                        : emailedItemIds.has(item.id)
+                          ? 'Link emailed'
+                          : 'Trouble downloading? Email link'}
+                    </Button>
+                  </div>
                 ) : (
                   <span className="text-[13px] font-bold text-ink">Preparing for dispatch</span>
                 )}

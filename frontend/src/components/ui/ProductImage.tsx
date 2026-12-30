@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import { PatternBlockDrawing } from '@/components/graphics/PatternBlockDrawing';
+import { isCloudinaryUrl, optimizeCloudinaryUrl } from '@/lib/cloudinaryUrl';
 import { cn } from '@/lib/cn';
 import type { GarmentIllustrationType } from '@/types';
 
@@ -27,6 +28,10 @@ export function ProductImage({
   const ratioClass = aspectRatio === '4/5' ? 'aspect-[4/5]' : 'aspect-[4/3]';
 
   if (src) {
+    const cloudinary = isCloudinaryUrl(src);
+    const resolvedSrc = cloudinary
+      ? optimizeCloudinaryUrl(src, priority ? 1200 : 800)
+      : src;
     return (
       <div
         className={cn(
@@ -36,11 +41,12 @@ export function ProductImage({
         )}
       >
         <Image
-          src={src}
+          src={resolvedSrc}
           alt={alt}
           fill
           sizes={sizes}
           priority={priority}
+          unoptimized={cloudinary}
           className={cn(
             'transition-transform duration-300 ease-out group-hover:scale-[1.02]',
             fit === 'contain' ? 'object-contain p-2' : 'object-cover'

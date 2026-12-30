@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { isCloudinaryUrl, optimizeCloudinaryUrl } from '@/lib/cloudinaryUrl';
 import { cn } from '@/lib/cn';
 import type { Post } from '@/types';
 
@@ -21,13 +22,18 @@ export function JournalCover({
       : null;
 
   if (realPhoto) {
+    const cloudinary = isCloudinaryUrl(realPhoto);
+    const resolvedSrc = cloudinary
+      ? optimizeCloudinaryUrl(realPhoto, priority ? 1200 : 800)
+      : realPhoto;
     return (
       <div className={cn('relative aspect-[4/3] w-full overflow-hidden bg-placeholder', className)}>
         <Image
-          src={realPhoto}
+          src={resolvedSrc}
           alt={post.title}
           fill
           priority={priority}
+          unoptimized={cloudinary}
           sizes="(max-width: 768px) 100vw, 50vw"
           className="object-cover"
         />

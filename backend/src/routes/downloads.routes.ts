@@ -5,6 +5,11 @@ import { getSupabaseAdmin } from '../lib/supabase';
 import { requireAuth } from '../middleware/auth';
 import { mapEntitlementRow } from '../services/mappers';
 import {
+  isSmtpConfigured,
+  sendDownloadLinkEmail,
+  type DownloadLinkEmailFile,
+} from '../services/notificationService';
+import {
   consumeOneTimeDownloadToken,
   createOneTimeDownloadToken,
   createSignedDownloadUrl,
@@ -12,6 +17,10 @@ import {
   getR2ObjectStream,
   StorageHttpError,
 } from '../services/storageService';
+
+const EMAIL_LINK_TTL_SECONDS = 600; // 10 minutes
+const EMAIL_LINK_COOLDOWN_MS = 30_000; // 30s anti-spam cooldown per user+item
+const emailLinkCooldowns = new Map<string, number>();
 
 const wrap =
   (fn: (req: Request, res: Response) => Promise<unknown>): RequestHandler =>
@@ -438,5 +447,248 @@ downloadsRouter.get(
     }
 
     return res.json({ downloadUrl: rawUrl, fileName });
+  })
+);
+
+/**
+ * POST /api/downloads/email-link
+ * Sends an email via SMTP to the signed-in user containing single-use download link(s)
+ * active for 10 minutes (600s). Supports both pattern entitlements and paid product print files.
+ */
+downloadsRouter.post(
+  '/email-link',
+  requireAuth,
+  wrap(async (req, res) => {
+    if (!isSmtpConfigured()) {
+      return res.status(503).json({
+        error: 'Email service is temporarily unavailable. Please try downloading directly.',
+      });
+    }
+
+    const userId = req.user!.id;
+    const body = (req.body ?? {}) as {
+      entitlementId?: string;
+      orderNumber?: string;
+      slug?: string;
+    };
+    const entitlementId = String(body.entitlementId ?? '').trim();
+    const orderNumber = String(body.orderNumber ?? '').trim();
+    const slug = String(body.slug ?? '').trim();
+
+    if (!entitlementId && !(orderNumber && slug)) {
+      return res.status(400).json({ error: 'Missing download reference.' });
+    }
+
+    const cooldownKey = entitlementId
+      ? `${userId}:ent:${entitlementId}`
+      : `${userId}:print:${orderNumber}:${slug}`;
+    const lastSentAt = emailLinkCooldowns.get(cooldownKey) ?? 0;
+    const remainingMs = EMAIL_LINK_COOLDOWN_MS - (Date.now() - lastSentAt);
+    if (remainingMs > 0) {
+      const waitSec = Math.ceil(remainingMs / 1000);
+      return res.status(429).json({
+        error: `Please wait ${waitSec}s before requesting another email link.`,
+      });
+    }
+
+    const supabase = getSupabaseAdmin();
+
+    // Resolve recipient strictly from the authenticated user's account/order (never from req.body).
+    let recipientEmail = String(req.user?.email ?? '').trim();
+    if (!recipientEmail) {
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('email')
+        .eq('id', userId)
+        .maybeSingle();
+      recipientEmail = String(profile?.email ?? '').trim();
+    }
+
+    if (entitlementId) {
+      const { data: target, error: fetchErr } = await supabase
+        .from('entitlements')
+        .select('*, patterns(slug, category_slug, title, formats)')
+        .eq('id', entitlementId)
+        .eq('user_id', userId)
+        .maybeSingle();
+
+      if (fetchErr || !target) {
+        return res.status(404).json({ error: 'Download entitlement not found.' });
+      }
+
+      const used = Number(target.downloads_used ?? 0);
+      const max = Number(target.max_downloads ?? 5);
+      if (used >= max) {
+        return res.status(403).json({ error: 'Maximum download limit reached.' });
+      }
+
+      let verifiedOrderNumber: string | undefined;
+      if (target.order_id) {
+        const { data: linkedOrder } = await supabase
+          .from('orders')
+          .select('order_number, contact_email')
+          .eq('id', String(target.order_id))
+          .eq('user_id', userId)
+          .maybeSingle();
+        if (linkedOrder?.order_number) {
+          verifiedOrderNumber = String(linkedOrder.order_number);
+        }
+        if (!recipientEmail && linkedOrder?.contact_email) {
+          recipientEmail = String(linkedOrder.contact_email).trim();
+        }
+      }
+
+      if (!recipientEmail || !recipientEmail.includes('@')) {
+        return res.status(400).json({ error: 'No email address found on your account.' });
+      }
+
+      const mapped = mapEntitlementRow(target as Record<string, unknown>);
+      const { data: fileRows } = await supabase
+        .from('pattern_files')
+        .select('id, file_name, format, storage_bucket, storage_path, size_bytes')
+        .eq('pattern_id', mapped.patternId)
+        .order('created_at', { ascending: true });
+
+      const attachedFiles = (fileRows ?? []).filter((r) => Boolean(r.storage_path));
+      if (attachedFiles.length === 0) {
+        return res.status(404).json({ error: 'No downloadable files attached yet for this pattern.' });
+      }
+
+      const emailFiles: DownloadLinkEmailFile[] = [];
+      for (const row of attachedFiles) {
+        const issued = await createOneTimeDownloadToken({
+          userId,
+          entitlementId: mapped.id,
+          patternFileId: String(row.id),
+          storageBucket: String(row.storage_bucket ?? 'r2'),
+          storagePath: String(row.storage_path),
+          fileName: String(row.file_name ?? mapped.patternSlug),
+          ttlSeconds: EMAIL_LINK_TTL_SECONDS,
+        });
+        emailFiles.push({
+          fileName: String(row.file_name ?? mapped.patternSlug),
+          sizeBytes: Number(row.size_bytes ?? 0),
+          downloadUrl: `${getStreamBaseUrl(req)}/api/downloads/stream/${issued.token}`,
+        });
+      }
+
+      await sendDownloadLinkEmail({
+        to: recipientEmail,
+        itemTitle: mapped.title,
+        orderNumber: verifiedOrderNumber,
+        expiresMinutes: Math.round(EMAIL_LINK_TTL_SECONDS / 60),
+        files: emailFiles,
+      });
+
+      const nextUsed = used + 1;
+      await supabase
+        .from('entitlements')
+        .update({ downloads_used: nextUsed })
+        .eq('id', entitlementId)
+        .eq('user_id', userId);
+
+      const primaryFile = attachedFiles[0];
+      const logFormat = primaryFile?.format
+        ? String(primaryFile.format)
+        : deriveFileFormat(String(primaryFile?.file_name ?? mapped.patternSlug));
+      await supabase.from('download_logs').insert({
+        entitlement_id: mapped.id,
+        user_id: userId,
+        format: logFormat,
+      });
+
+      emailLinkCooldowns.set(cooldownKey, Date.now());
+      log.download(
+        `Emailed ${emailFiles.length} 10m one-time pattern link(s) for "${mapped.patternSlug}" -> ${recipientEmail}`
+      );
+
+      return res.json({
+        ok: true,
+        sentTo: recipientEmail,
+        expiresInSeconds: EMAIL_LINK_TTL_SECONDS,
+        fileCount: emailFiles.length,
+        downloadsUsed: nextUsed,
+        maxDownloads: max,
+      });
+    }
+
+    // Paid product printable artwork email link
+    const { data: prod } = await supabase
+      .from('products')
+      .select('id, slug, name, size_chart')
+      .eq('slug', slug)
+      .maybeSingle();
+
+    const chart = prod?.size_chart as {
+      printFile?: { fileName?: string; url?: string; priceInr?: number } | null;
+    } | null;
+
+    const rawUrl = chart?.printFile?.url;
+    if (!rawUrl || !prod) {
+      return res.status(404).json({ error: 'No print file found for this item.' });
+    }
+
+    const { data: order } = await supabase
+      .from('orders')
+      .select('id, order_number, payment_status, contact_email, order_items(slug, product_id)')
+      .eq('order_number', orderNumber)
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (!order || order.payment_status !== 'paid') {
+      return res.status(403).json({ error: 'A paid order belonging to your account is required.' });
+    }
+
+    const orderItems = (order.order_items ?? []) as Array<{
+      slug?: string | null;
+      product_id?: string | null;
+    }>;
+    const purchasedThisPrint = orderItems.some(
+      (item) => item.slug === prod.slug || item.product_id === prod.id
+    );
+    if (!purchasedThisPrint) {
+      return res.status(403).json({ error: 'This print file is not part of that order.' });
+    }
+
+    if (!recipientEmail && order.contact_email) {
+      recipientEmail = String(order.contact_email).trim();
+    }
+    if (!recipientEmail || !recipientEmail.includes('@')) {
+      return res.status(400).json({ error: 'No email address found on your account.' });
+    }
+
+    const fileName = chart?.printFile?.fileName || `${slug}-print-artwork`;
+    let downloadUrl = rawUrl;
+    if (rawUrl.startsWith('r2://')) {
+      const r2Key = rawUrl.slice('r2://'.length);
+      const issued = await createOneTimeDownloadToken({
+        userId,
+        storageBucket: 'r2',
+        storagePath: r2Key,
+        fileName,
+        ttlSeconds: EMAIL_LINK_TTL_SECONDS,
+      });
+      downloadUrl = `${getStreamBaseUrl(req)}/api/downloads/stream/${issued.token}`;
+    }
+
+    await sendDownloadLinkEmail({
+      to: recipientEmail,
+      itemTitle: `${prod.name} — Print File`,
+      orderNumber: String(order.order_number),
+      expiresMinutes: Math.round(EMAIL_LINK_TTL_SECONDS / 60),
+      files: [{ fileName, downloadUrl }],
+    });
+
+    emailLinkCooldowns.set(cooldownKey, Date.now());
+    log.download(
+      `Emailed 10m one-time print file link for "${slug}" (${order.order_number}) -> ${recipientEmail}`
+    );
+
+    return res.json({
+      ok: true,
+      sentTo: recipientEmail,
+      expiresInSeconds: EMAIL_LINK_TTL_SECONDS,
+      fileCount: 1,
+    });
   })
 );

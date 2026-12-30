@@ -568,6 +568,52 @@ export async function triggerEntitlementDownload(
   };
 }
 
+export interface EmailDownloadLinkResponse {
+  ok: boolean;
+  sentTo: string;
+  expiresInSeconds: number;
+  fileCount: number;
+  downloadsUsed?: number;
+  maxDownloads?: number;
+}
+
+export async function requestDownloadLinkEmail(params: {
+  entitlementId?: string;
+  orderNumber?: string;
+  slug?: string;
+}): Promise<EmailDownloadLinkResponse> {
+  const backendBase = getBackendApiBase();
+  if (!backendBase || !isSupabaseConfigured()) {
+    throw new Error('Email link service is not configured right now.');
+  }
+
+  const supabase = createClient();
+  const { data: sessionData } = await supabase.auth.getSession();
+  const accessToken = sessionData.session?.access_token;
+  if (!accessToken) {
+    throw new Error('Please sign in to email your download link.');
+  }
+
+  const res = await fetch(`${backendBase}/downloads/email-link`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${accessToken}`,
+    },
+    body: JSON.stringify(params),
+  });
+
+  const data = (await res.json().catch(() => null)) as
+    | (EmailDownloadLinkResponse & { error?: string })
+    | null;
+
+  if (!res.ok || !data?.ok) {
+    throw new Error(data?.error ?? 'Could not email download link. Please try again.');
+  }
+
+  return data;
+}
+
 export async function getMyAddresses(): Promise<Address[]> {
   if (typeof window === 'undefined' || !isSupabaseConfigured()) return [];
 

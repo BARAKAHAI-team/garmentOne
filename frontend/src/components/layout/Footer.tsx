@@ -232,7 +232,13 @@ export function Footer() {
               <span>Engineered with passion for fine garments</span>
               <span className="h-[1px] w-6 bg-gold/70" aria-hidden="true" />
             </div>
-            <div className="inline-flex items-center gap-3 rounded-full border border-gold/40 bg-ink-soft/90 px-5 py-1.5 shadow-[0_0_20px_-6px_rgba(233,185,46,0.28)] transition-colors duration-200 hover:border-gold/75">
+            <a
+              href="https://barakahai.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Designed and developed by BarakahAI"
+              className="inline-flex items-center gap-3 rounded-full border border-gold/40 bg-ink-soft/90 px-5 py-1.5 shadow-[0_0_20px_-6px_rgba(233,185,46,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:border-gold/75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+            >
               <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-on-dark-muted">
                 Designed &amp; Developed by
               </span>
@@ -240,7 +246,7 @@ export function Footer() {
               <span className="text-[13px] font-bold tracking-tight text-on-dark">
                 Barakah<span className="text-gold">AI</span>
               </span>
-            </div>
+            </a>
           </div>
         </div>
       </Container>

@@ -57,6 +57,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       data-scroll-behavior="smooth"
       className={`${archivo.variable} ${hanken.variable} ${sourceSerif.variable} ${cinzel.variable} h-full antialiased`}
     >
+      <head>
+        <link rel="preconnect" href="https://res.cloudinary.com" />
+      </head>
       <body className="flex min-h-full flex-col bg-cream text-ink">
         <a
           href="#main-content"
