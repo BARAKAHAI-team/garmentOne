@@ -26,26 +26,17 @@ export function Footer() {
               <h2 className="text-[13px] font-medium text-gold">Explore</h2>
               <ul className="mt-2.5 space-y-1.5 text-[14px] text-on-dark">
                 <li>
-                  <Link
-                    href="/patterns"
-                    className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4"
-                  >
+                  <Link href="/patterns" className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4">
                     Patterns and kits
                   </Link>
                 </li>
                 <li>
-                  <Link
-                    href="/calculator"
-                    className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4"
-                  >
+                  <Link href="/calculator" className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4">
                     Fabric calculator
                   </Link>
                 </li>
                 <li>
-                  <Link
-                    href="/jobs/new"
-                    className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4"
-                  >
+                  <Link href="/jobs/new" className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4">
                     Custom job orders
                   </Link>
                 </li>
@@ -56,26 +47,17 @@ export function Footer() {
               <h2 className="text-[13px] font-medium text-gold">Shop and read</h2>
               <ul className="mt-2.5 space-y-1.5 text-[14px] text-on-dark">
                 <li>
-                  <Link
-                    href="/shop"
-                    className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4"
-                  >
+                  <Link href="/shop" className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4">
                     Clothing store
                   </Link>
                 </li>
                 <li>
-                  <Link
-                    href="/patterns?type=paid"
-                    className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4"
-                  >
+                  <Link href="/patterns?type=paid" className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4">
                     Digital downloads
                   </Link>
                 </li>
                 <li>
-                  <Link
-                    href="/journal"
-                    className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4"
-                  >
+                  <Link href="/journal" className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4">
                     Industry journal
                   </Link>
                 </li>
@@ -86,18 +68,12 @@ export function Footer() {
               <h2 className="text-[13px] font-medium text-gold">Support</h2>
               <ul className="mt-2.5 space-y-1.5 text-[14px] text-on-dark">
                 <li>
-                  <Link
-                    href="/account"
-                    className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4"
-                  >
+                  <Link href="/account" className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4">
                     My account
                   </Link>
                 </li>
                 <li>
-                  <Link
-                    href="/jobs/new"
-                    className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4"
-                  >
+                  <Link href="/jobs/new" className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4">
                     Contact and enquiry
                   </Link>
                 </li>
@@ -187,6 +163,41 @@ export function Footer() {
                   </svg>
                 </a>
               </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Contact details */}
+        <div className="mt-6 border-t border-on-dark-line pt-5">
+          <h2 className="text-[13px] font-medium text-gold">Contact Us</h2>
+
+          <div className="mt-2.5 grid grid-cols-1 gap-4 text-[13px] leading-[1.55] text-on-dark-muted md:grid-cols-12">
+            <div className="md:col-span-6">
+              <p className="font-medium text-on-dark">Address</p>
+              <p>
+                No. 10, Roopena Agrahara, 7th Main Road, Near NGR Layout, Bommanahalli, Bengaluru,
+                Bengaluru Urban, Karnataka - 560068.
+              </p>
+            </div>
+
+            <div className="md:col-span-3">
+              <p className="font-medium text-on-dark">Phone</p>
+              <a
+                href="tel:9902501801"
+                className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4"
+              >
+                9902501801
+              </a>
+            </div>
+
+            <div className="md:col-span-3">
+              <p className="font-medium text-on-dark">Email</p>
+              <a
+                href="mailto:mail@garmentsone.com"
+                className="transition-colors duration-150 hover:text-gold hover:underline underline-offset-4"
+              >
+                mail@garmentsone.com
+              </a>
             </div>
           </div>
         </div>

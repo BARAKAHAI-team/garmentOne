@@ -2504,5 +2504,40 @@ export const garmentQA: GarmentQA[] = [
     "id": 500,
     "question": "Burnout among key merchandising and production leadership teams",
     "answer": "To reduce burnout among key merchandising and production leaders, review workload by role and order portfolio, cap simultaneous critical assignments, and appoint trained deputies for approvals and escalations. Introduce realistic milestone buffers, weekly capacity reviews and confidential wellbeing check-ins; track overtime, leave usage and turnover to verify that corrective actions are working."
-  }
+  },
+  {
+  id: 501,
+  question: "What is the address of Garments One?",
+  answer: "Garments One is located at No. 10, Roopena Agrahara, 7th Main Road, near NGR Layout, Bommanahalli, Bengaluru, Bengaluru Urban, Karnataka - 560068."
+},
+{
+  id: 502,
+  question: "How can I contact Garments One?",
+  answer: "You can contact Garments One by calling 9902501801 or emailing mail@garmentsone.com."
+},
+{
+  id: 503,
+  question: "What products does Garments One offer?",
+  answer: "For information about available products and their details, please contact Garments One at 9902501801 or mail@garmentsone.com."
+},
+{
+  id: 504,
+  question: "How can I check the status of my order?",
+  answer: "For assistance with your order status, please contact the Garments One team at 9902501801 or mail@garmentsone.com."
+},
+{
+  id: 505,
+  question: "Do you provide delivery services?",
+  answer: "For information about delivery availability and applicable arrangements, please contact Garments One at 9902501801."
+},
+{
+  id: 506,
+  question: "What is your return or exchange policy?",
+  answer: "For the latest return and exchange policy details, please contact the Garments One team at mail@garmentsone.com or call 9902501801."
+},
+{
+  id: 507,
+  question: "What payment methods do you accept?",
+  answer: "For information about accepted payment methods, please contact Garments One at 9902501801 or mail@garmentsone.com."
+},
 ];
