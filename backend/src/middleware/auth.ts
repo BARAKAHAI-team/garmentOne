@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from 'express';
 import { env } from '../config/env';
 import { getSupabaseAdmin } from '../lib/supabase';
+import { isSyntheticPhoneEmail } from '../services/phoneAuthService';
 
 declare module 'express-serve-static-core' {
   interface Request {
@@ -37,7 +38,7 @@ function getConfiguredAdminEmails(): string[] {
 }
 
 export function isAdminEmailServer(email?: string): boolean {
-  if (!email) return false;
+  if (!email || isSyntheticPhoneEmail(email)) return false;
   return getConfiguredAdminEmails().includes(email.trim().toLowerCase());
 }
 
@@ -62,18 +63,12 @@ export function isAdminPhoneServer(phone?: string): boolean {
   return configured.includes(digits);
 }
 
-/** Requires authenticated user with admin role in `profiles` or configured admin email/phone. */
+/** Requires a verified Supabase Bearer JWT with admin role in `profiles` or configured admin email/verified phone. */
 export async function requireAdmin(req: Request, res: Response, next: NextFunction) {
   const header = req.headers.authorization;
   const token = header?.startsWith('Bearer ') ? header.slice(7).trim() : null;
 
   if (!token) {
-    const adminPhoneHeader = req.headers['x-admin-phone'];
-    const phoneStr = Array.isArray(adminPhoneHeader) ? adminPhoneHeader[0] : adminPhoneHeader;
-    if (phoneStr && isAdminPhoneServer(phoneStr)) {
-      req.user = { id: 'admin-phone', phone: phoneStr };
-      return next();
-    }
     return res.status(401).json({ error: 'Admin authentication required' });
   }
 

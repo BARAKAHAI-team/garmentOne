@@ -23,6 +23,7 @@ export const log = {
   download: (msg: string) => line('DOWNLOAD', msg),
   jobs: (msg: string) => line('JOBS', msg),
   mail: (msg: string) => line('MAIL', msg),
+  auth: (msg: string) => line('AUTH', msg),
   error: (tag: string, msg: string, err?: unknown) => {
     const detail = err instanceof Error ? err.message : err ? String(err) : '';
     console.error(`[${timestamp()}] [${tag}:ERR] ${msg}${detail ? ` — ${detail}` : ''}`);

@@ -18,6 +18,7 @@ import { useAuth } from '@/context/AuthProvider';
 import { useBag } from '@/context/BagProvider';
 import { useToast } from '@/context/ToastProvider';
 import { publicEnv } from '@/lib/env';
+import { sendPhoneOtp, verifyPhoneOtp } from '@/lib/auth/phone';
 import {
   createCheckoutOrderSession,
   loadRazorpayCheckoutScript,
@@ -80,10 +81,12 @@ function CheckoutContent() {
 
   // Inline mobile OTP verification for users without a verified phone (e.g. Google sign-in)
   const [verifiedPhoneDigits, setVerifiedPhoneDigits] = useState<string>('');
+  const [otpChallengeToken, setOtpChallengeToken] = useState<string>('');
   const [otpPanelOpen, setOtpPanelOpen] = useState(false);
   const [otpCodeInput, setOtpCodeInput] = useState('');
   const [devOtpCode, setDevOtpCode] = useState('');
   const [otpError, setOtpError] = useState<string | null>(null);
+  const [sendingOtp, setSendingOtp] = useState(false);
   const [verifyingOtp, setVerifyingOtp] = useState(false);
 
   const loadingAddresses = hasPhysicalItems && !addressesLoaded;
@@ -91,7 +94,7 @@ function CheckoutContent() {
   const contactForm = useForm<z.infer<typeof contactSchema>>({
     resolver: zodResolver(contactSchema),
     defaultValues: {
-      name: user?.name ?? '',
+      name: user?.name && user.name !== 'Member' ? user.name : '',
       phone: user?.phone ?? '',
       email: user?.email ?? '',
     },
@@ -126,7 +129,7 @@ function CheckoutContent() {
   useEffect(() => {
     if (!user) return;
     contactForm.reset({
-      name: user.name,
+      name: user.name && user.name !== 'Member' ? user.name : '',
       phone: user.phone,
       email: user.email,
     });
@@ -180,18 +183,27 @@ function CheckoutContent() {
   const isPhoneVerified =
     currentPhoneDigits.length === 10 && currentPhoneDigits === effectiveVerifiedDigits;
 
-  const handleSendCheckoutOtp = () => {
+  const handleSendCheckoutOtp = async () => {
     if (currentPhoneDigits.length !== 10) {
       contactForm.setError('phone', { message: 'Enter a valid 10-digit mobile number.' });
       return;
     }
     contactForm.clearErrors('phone');
-    const code = String(Math.floor(100000 + Math.random() * 900000));
-    setDevOtpCode(publicEnv.devOtpMode ? code : '');
-    setOtpCodeInput('');
+    setSendingOtp(true);
     setOtpError(null);
-    setOtpPanelOpen(true);
-    showToast(`OTP sent to +91 ${currentPhoneDigits}.`);
+    try {
+      const res = await sendPhoneOtp(currentPhoneDigits);
+      setOtpChallengeToken(res.challengeToken);
+      setDevOtpCode(res.devOtp ?? '');
+      setOtpCodeInput('');
+      setOtpPanelOpen(true);
+      showToast(`OTP sent to +91 ${currentPhoneDigits}.`);
+    } catch (err) {
+      setOtpError(err instanceof Error ? err.message : 'Could not send OTP.');
+      showToast(err instanceof Error ? err.message : 'Could not send OTP.');
+    } finally {
+      setSendingOtp(false);
+    }
   };
 
   const handleVerifyCheckoutOtp = async () => {
@@ -200,13 +212,16 @@ function CheckoutContent() {
       setOtpError('Enter the 6-digit OTP code.');
       return;
     }
-    if (publicEnv.devOtpMode && devOtpCode && clean !== devOtpCode) {
-      setOtpError('Incorrect OTP. Enter the dev code displayed above.');
-      return;
-    }
     setVerifyingOtp(true);
+    setOtpError(null);
     try {
-      const formatted = `+91 ${currentPhoneDigits}`;
+      const res = await verifyPhoneOtp({
+        phone: currentPhoneDigits,
+        otp: clean,
+        challengeToken: otpChallengeToken,
+        linkOnly: true,
+      });
+      const formatted = res.mode === 'linked' ? res.phone : `+91 ${currentPhoneDigits}`;
       await updateProfile({ phone: formatted });
       setVerifiedPhoneDigits(currentPhoneDigits);
       contactForm.setValue('phone', formatted, { shouldValidate: true });
@@ -214,8 +229,12 @@ function CheckoutContent() {
         addressForm.setValue('phone', formatted);
       }
       setOtpPanelOpen(false);
+      setOtpChallengeToken('');
+      setDevOtpCode('');
       setOtpError(null);
       showToast('Mobile number verified.');
+    } catch (err) {
+      setOtpError(err instanceof Error ? err.message : 'Incorrect OTP. Please try again.');
     } finally {
       setVerifyingOtp(false);
     }
@@ -228,7 +247,7 @@ function CheckoutContent() {
     if (!isPhoneVerified) {
       setOtpError('Verify your mobile number via OTP to continue.');
       if (!otpPanelOpen && currentPhoneDigits.length === 10) {
-        handleSendCheckoutOtp();
+        void handleSendCheckoutOtp();
       }
       showToast('Please verify your mobile number via OTP before payment.');
       return;
@@ -433,10 +452,11 @@ function CheckoutContent() {
                     type="button"
                     variant="secondary"
                     size="sm"
-                    onClick={handleSendCheckoutOtp}
+                    disabled={sendingOtp}
+                    onClick={() => void handleSendCheckoutOtp()}
                     className="mb-0.5 h-11 shrink-0"
                   >
-                    {otpPanelOpen ? 'Resend OTP' : 'Verify'}
+                    {sendingOtp ? 'Sending...' : otpPanelOpen ? 'Resend OTP' : 'Verify'}
                   </Button>
                 )}
               </div>
@@ -448,10 +468,10 @@ function CheckoutContent() {
                   <p className="text-[13px] font-bold text-ink">
                     Verify +91 {currentPhoneDigits} with OTP
                   </p>
-                  {publicEnv.devOtpMode && devOtpCode && (
+                  {devOtpCode && (
                     <div className="flex items-center gap-2 rounded-[4px] border border-notice-border bg-notice-bg px-2.5 py-1 text-[12px] text-notice-text">
                       <span>
-                        Dev OTP: <strong className="tracking-wider text-ink">{devOtpCode}</strong>
+                        Testing OTP: <strong className="tracking-wider text-ink">{devOtpCode}</strong>
                       </span>
                       <button
                         type="button"

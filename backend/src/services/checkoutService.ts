@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { getSupabaseAdmin } from '../lib/supabase';
+import { enrichUserProfileIfMissing } from './phoneAuthService';
 import {
   captureRazorpayPayment,
   createRazorpayOrder,
@@ -267,6 +268,14 @@ export async function createCheckout(userId: string, input: CreateCheckoutInput)
   if (orderErr || !insertedOrder) {
     throw new HttpError(500, orderErr?.message ?? 'Could not create order.');
   }
+
+  // Progressively fill any missing name/email/phone on the user's unified profile
+  void enrichUserProfileIfMissing({
+    userId,
+    name: input.contact.name,
+    email: input.contact.email,
+    phone: input.contact.phone,
+  });
 
   const { error: itemsErr } = await db.from('order_items').insert(
     verifiedItems.map((item) => ({

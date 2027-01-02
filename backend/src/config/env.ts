@@ -9,6 +9,7 @@ const schema = z.object({
   // They are enforced when the Supabase client is first used (see lib/supabase.ts).
   SUPABASE_URL: z.string().url().optional().or(z.literal('')),
   SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
+  SUPABASE_ANON_KEY: z.string().optional().default(''),
   CALC_CONTRAST_ENABLED: z
     .enum(['true', 'false'])
     .optional()
@@ -39,6 +40,13 @@ const schema = z.object({
   CLOUDINARY_API_KEY: z.string().optional().default(''),
   CLOUDINARY_API_SECRET: z.string().optional().default(''),
   CLOUDINARY_FOLDER: z.string().optional().default('garments-one'),
+
+  // ---- Phone OTP (dev testing mode now; MSG91 ready) ----
+  OTP_PROVIDER: z.enum(['dev', 'msg91']).optional().default('dev'),
+  OTP_SECRET: z.string().optional().default(''),
+  MSG91_AUTH_KEY: z.string().optional().default(''),
+  MSG91_TEMPLATE_ID: z.string().optional().default(''),
+  MSG91_SENDER_ID: z.string().optional().default(''),
 
   // ---- Admin overrides & notifications ----
   ADMIN_EMAILS: z.string().optional().default(''),

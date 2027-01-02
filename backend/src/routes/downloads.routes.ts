@@ -9,6 +9,7 @@ import {
   sendDownloadLinkEmail,
   type DownloadLinkEmailFile,
 } from '../services/notificationService';
+import { isSyntheticPhoneEmail } from '../services/phoneAuthService';
 import {
   consumeOneTimeDownloadToken,
   createOneTimeDownloadToken,
@@ -494,14 +495,19 @@ downloadsRouter.post(
     const supabase = getSupabaseAdmin();
 
     // Resolve recipient strictly from the authenticated user's account/order (never from req.body).
-    let recipientEmail = String(req.user?.email ?? '').trim();
+    // Ignore synthetic phone-auth emails so phone OTP users receive mail at their real contact email.
+    let recipientEmail =
+      req.user?.email && !isSyntheticPhoneEmail(req.user.email)
+        ? String(req.user.email).trim()
+        : '';
     if (!recipientEmail) {
       const { data: profile } = await supabase
         .from('profiles')
         .select('email')
         .eq('id', userId)
         .maybeSingle();
-      recipientEmail = String(profile?.email ?? '').trim();
+      const profileEmail = String(profile?.email ?? '').trim();
+      recipientEmail = !isSyntheticPhoneEmail(profileEmail) ? profileEmail : '';
     }
 
     if (entitlementId) {
@@ -539,7 +545,9 @@ downloadsRouter.post(
       }
 
       if (!recipientEmail || !recipientEmail.includes('@')) {
-        return res.status(400).json({ error: 'No email address found on your account.' });
+        return res.status(400).json({
+          error: 'No email address saved on your account yet. Please add one in Account → Profile first.',
+        });
       }
 
       const mapped = mapEntitlementRow(target as Record<string, unknown>);

@@ -1,6 +1,4 @@
-import { isAdminPhone } from '@/lib/admin';
 import { getBackendApiBase } from '@/lib/checkout/client';
-import { publicEnv } from '@/lib/env';
 import { createClient, isSupabaseConfigured } from './client';
 import type {
   GarmentIllustrationType,
@@ -18,10 +16,7 @@ import type {
   ProductCategorySlug,
   ProductPrintFile,
   SizeChart,
-  User,
 } from '@/types';
-
-const AUTH_STORAGE_KEY = 'g1_mock_user_v1';
 
 export function slugify(text: string): string {
   return text
@@ -42,24 +37,9 @@ async function getAdminAuthHeaders(): Promise<Record<string, string>> {
       } = await supabase.auth.getSession();
       if (session?.access_token) {
         headers.Authorization = `Bearer ${session.access_token}`;
-        return headers;
       }
     } catch {
-      // Fall through to phone-admin mock session check
-    }
-  }
-
-  if (typeof window !== 'undefined' && publicEnv.enableAdminPhone) {
-    try {
-      const raw = window.localStorage.getItem(AUTH_STORAGE_KEY);
-      if (raw) {
-        const mockUser = JSON.parse(raw) as Partial<User>;
-        if (mockUser.phone && isAdminPhone(mockUser.phone)) {
-          headers['x-admin-phone'] = mockUser.phone;
-        }
-      }
-    } catch {
-      // Ignore storage parse error
+      // Return empty headers -> server responds 401 cleanly
     }
   }
 

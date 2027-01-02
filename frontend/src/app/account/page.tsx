@@ -15,7 +15,13 @@ import type { Address } from '@/types';
 
 const profileSchema = z.object({
   name: z.string().trim().min(2, 'Enter your full name.'),
-  email: z.string().trim().email('Enter a valid email address.'),
+  email: z
+    .string()
+    .trim()
+    .refine(
+      (v) => v === '' || /^\S+@\S+\.\S+$/.test(v),
+      'Enter a valid email address.'
+    ),
   phone: z
     .string()
     .trim()
@@ -165,8 +171,11 @@ export default function AccountProfilePage() {
             label="Email address"
             type="email"
             disabled={isGoogle}
+            placeholder={isGoogle ? undefined : 'Add email for receipts & download links'}
             helperText={
-              isGoogle ? 'Email is linked to your Google sign-in.' : undefined
+              isGoogle
+                ? 'Email is linked to your Google sign-in.'
+                : 'Optional — auto-filled when you submit a custom job or order.'
             }
             error={form.formState.errors.email?.message}
             {...form.register('email')}

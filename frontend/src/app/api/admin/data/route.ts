@@ -60,11 +60,6 @@ async function authorizeAdminRequest(
     }
   }
 
-  const adminPhone = req.headers.get('x-admin-phone');
-  if (process.env.NEXT_PUBLIC_ENABLE_ADMIN_PHONE === 'true' && adminPhone && isAdminPhone(adminPhone)) {
-    return { ok: true };
-  }
-
   return { ok: false, status: 401, error: 'Admin authentication required.' };
 }
 

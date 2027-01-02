@@ -1,5 +1,7 @@
 import { publicEnv } from './env';
 
+export const SYNTHETIC_PHONE_EMAIL_DOMAIN = '@phone.garmentsone.local';
+
 export const ADMIN_EMAILS = (
   process.env.NEXT_PUBLIC_ADMIN_EMAILS ?? 'iammusharraf11@gmail.com'
 )
@@ -14,6 +16,11 @@ export const ADMIN_PHONES = (
   .map((phone) => phone.replace(/\D/g, '').slice(-10))
   .filter((digits) => digits.length === 10);
 
+export function isSyntheticPhoneEmail(email?: string | null): boolean {
+  if (!email) return false;
+  return email.trim().toLowerCase().endsWith(SYNTHETIC_PHONE_EMAIL_DOMAIN);
+}
+
 export function normalizeIndianPhone(phone?: string | null): string {
   if (!phone) return '';
   const digits = phone.replace(/\D/g, '');
@@ -21,7 +28,7 @@ export function normalizeIndianPhone(phone?: string | null): string {
 }
 
 export function isAdminEmail(email?: string | null): boolean {
-  if (!email) return false;
+  if (!email || isSyntheticPhoneEmail(email)) return false;
   return ADMIN_EMAILS.includes(email.trim().toLowerCase());
 }
 

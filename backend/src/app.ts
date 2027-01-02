@@ -30,7 +30,7 @@ app.use(
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'x-admin-phone'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
   })
 );
 app.post(

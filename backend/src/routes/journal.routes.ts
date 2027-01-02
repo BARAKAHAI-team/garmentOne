@@ -2,6 +2,7 @@ import { NextFunction, Request, RequestHandler, Response, Router } from 'express
 import { log } from '../lib/logger';
 import { getSupabaseAdmin } from '../lib/supabase';
 import { isAdminEmailServer, isAdminPhoneServer, requireAuth } from '../middleware/auth';
+import { isSyntheticPhoneEmail } from '../services/phoneAuthService';
 
 const wrap =
   (fn: (req: Request, res: Response) => Promise<unknown>): RequestHandler =>
@@ -169,9 +170,15 @@ journalRouter.post(
       .eq('id', userId)
       .maybeSingle();
 
+    const safeEmail =
+      req.user?.email && !isSyntheticPhoneEmail(req.user.email)
+        ? req.user.email
+        : profile?.email && !isSyntheticPhoneEmail(String(profile.email))
+          ? String(profile.email)
+          : '';
     const authorName =
       String(profile?.full_name ?? '').trim() ||
-      String(req.user?.email ?? profile?.email ?? '').split('@')[0] ||
+      safeEmail.split('@')[0] ||
       'Reader';
 
     if (parentId) {

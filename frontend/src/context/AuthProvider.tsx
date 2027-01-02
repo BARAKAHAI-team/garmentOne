@@ -11,12 +11,12 @@ import {
 } from 'react';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
-import { isAdminEmail, isAdminPhone } from '@/lib/admin';
+import { isAdminEmail, isAdminPhone, isSyntheticPhoneEmail } from '@/lib/admin';
 import { useToast } from './ToastProvider';
 import type { User } from '@/types';
 
-// Mock localStorage key used for preview phone OTP flow until SMS OTP is wired.
-const AUTH_STORAGE_KEY = 'g1_mock_user_v1';
+// Legacy mock keys cleaned up automatically so old preview sessions never shadow real Supabase auth.
+const LEGACY_MOCK_KEYS = ['g1_mock_user_v1', 'g1_mock_known_phones_v1'];
 
 export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
 
@@ -27,50 +27,12 @@ interface AuthContextValue {
   loginOpen: boolean;
   openLogin: (onSuccess?: () => void) => void;
   closeLogin: () => void;
-  completeLogin: (user: User) => void;
+  completeLogin: (user?: User) => void;
   updateProfile: (patch: Partial<Pick<User, 'name' | 'email' | 'phone'>>) => Promise<void>;
   logout: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
-
-const listeners = new Set<() => void>();
-let cachedRaw: string | null | undefined;
-let cachedUser: User | null = null;
-
-function notifyAuthListeners() {
-  listeners.forEach((listener) => listener());
-}
-
-function subscribeAuth(listener: () => void): () => void {
-  listeners.add(listener);
-  const onStorage = (e: StorageEvent) => {
-    if (e.key === AUTH_STORAGE_KEY) listener();
-  };
-  window.addEventListener('storage', onStorage);
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener('storage', onStorage);
-  };
-}
-
-function getAuthSnapshot(): User | null {
-  try {
-    const raw = window.localStorage.getItem(AUTH_STORAGE_KEY);
-    if (raw !== cachedRaw) {
-      cachedRaw = raw;
-      cachedUser = raw ? (JSON.parse(raw) as User) : null;
-    }
-    return cachedUser;
-  } catch {
-    return null;
-  }
-}
-
-function getAuthServerSnapshot(): User | null {
-  return null;
-}
-
 const subscribeHydration = () => () => {};
 
 function mapSupabaseUser(
@@ -78,28 +40,46 @@ function mapSupabaseUser(
   profileRow?: Record<string, unknown> | null
 ): User {
   const meta = (sbUser.user_metadata ?? {}) as Record<string, unknown>;
-  const email =
-    (typeof profileRow?.email === 'string' && profileRow.email) ||
-    sbUser.email ||
-    '';
+  const provider =
+    profileRow?.auth_provider === 'phone' ||
+    meta.auth_provider === 'phone' ||
+    isSyntheticPhoneEmail(sbUser.email)
+      ? 'phone'
+      : 'google';
+
+  const authEmail =
+    sbUser.email && !isSyntheticPhoneEmail(sbUser.email) ? sbUser.email : '';
+  const profileEmail =
+    typeof profileRow?.email === 'string' && !isSyntheticPhoneEmail(profileRow.email)
+      ? profileRow.email
+      : '';
+  const metaEmail =
+    typeof meta.contact_email === 'string' && !isSyntheticPhoneEmail(meta.contact_email)
+      ? meta.contact_email
+      : '';
+  const email = profileEmail || authEmail || metaEmail;
+
   const rawName =
-    (typeof profileRow?.full_name === 'string' && profileRow.full_name) ||
-    (typeof meta.full_name === 'string' && meta.full_name) ||
-    (typeof meta.name === 'string' && meta.name) ||
-    (email ? email.split('@')[0] : 'Member');
+    (typeof profileRow?.full_name === 'string' && profileRow.full_name.trim()) ||
+    (typeof meta.full_name === 'string' && meta.full_name.trim()) ||
+    (typeof meta.name === 'string' && meta.name.trim()) ||
+    (email ? email.split('@')[0] : provider === 'phone' ? 'Member' : 'User');
+
   const rawPhone =
     (typeof profileRow?.phone === 'string' && profileRow.phone) ||
     sbUser.phone ||
     (typeof meta.phone === 'string' ? meta.phone : '');
-  const provider =
-    profileRow?.auth_provider === 'google' || sbUser.app_metadata?.provider === 'google'
-      ? 'google'
-      : 'phone';
+
   const dbRole =
     profileRow?.role === 'admin' || profileRow?.role === 'seller' || profileRow?.role === 'user'
       ? profileRow.role
       : 'user';
-  const role = isAdminEmail(email) || isAdminPhone(rawPhone) ? 'admin' : dbRole;
+
+  // SECURITY: Only grant admin from verified auth email, verified auth.users.phone, or DB role —
+  // never from user-editable `profiles.phone` (prevents privilege escalation via Edit Profile).
+  const role =
+    isAdminEmail(authEmail) || isAdminPhone(sbUser.phone) ? 'admin' : dbRole;
+
   const avatarUrl =
     (typeof profileRow?.avatar_url === 'string' && profileRow.avatar_url) ||
     (typeof meta.avatar_url === 'string' && meta.avatar_url) ||
@@ -133,7 +113,7 @@ async function loadOrEnsureProfileUser(sbUser: SupabaseUser): Promise<User> {
     }
 
     if (!error && !existing) {
-      await supabase.from('profiles').upsert(
+      const { error: upsertErr } = await supabase.from('profiles').upsert(
         {
           id: sbUser.id,
           full_name: baseUser.name,
@@ -144,20 +124,18 @@ async function loadOrEnsureProfileUser(sbUser: SupabaseUser): Promise<User> {
         },
         { onConflict: 'id', ignoreDuplicates: true }
       );
+      if (upsertErr) {
+        console.warn('[AuthProvider] Could not initialize profile row:', upsertErr.message);
+      }
     }
   } catch {
-    // fallback cleanly to auth metadata
+    // Fall back cleanly to Supabase Auth metadata
   }
 
   return baseUser;
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const mockUser = useSyncExternalStore(
-    subscribeAuth,
-    getAuthSnapshot,
-    getAuthServerSnapshot
-  );
   const hydrated = useSyncExternalStore(
     subscribeHydration,
     () => true,
@@ -165,14 +143,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
   const { showToast } = useToast();
 
-  const [supabaseUser, setSupabaseUser] = useState<User | null>(null);
+  const [user, setUser] = useState<User | null>(null);
   const [supabaseReady, setSupabaseReady] = useState(() => !isSupabaseConfigured());
+  const [loginOpen, setLoginOpen] = useState(false);
+  const pendingActionRef = useRef<(() => void) | null>(null);
 
+  // Clean up any legacy mock auth storage keys once on mount.
+  useEffect(() => {
+    try {
+      for (const key of LEGACY_MOCK_KEYS) {
+        window.localStorage.removeItem(key);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  // Show OAuth callback error feedback when redirected back from /auth/callback.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('authError') === 'google') {
-      showToast('Google sign-in could not be completed. Please try again.');
+      const msg = params.get('authErrorMsg');
+      showToast(msg ? `Google sign-in failed: ${msg}` : 'Google sign-in could not be completed. Please try again.');
       params.delete('authError');
+      params.delete('authErrorMsg');
       const nextQs = params.toString();
       const nextUrl = nextQs
         ? `${window.location.pathname}?${nextQs}`
@@ -195,7 +189,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           ? await loadOrEnsureProfileUser(data.session.user)
           : null;
         if (!active) return;
-        setSupabaseUser(next);
+        setUser(next);
         setSupabaseReady(true);
       })
       .catch(() => {
@@ -207,13 +201,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!active) return;
       if (!session?.user) {
-        setSupabaseUser(null);
+        setUser(null);
         setSupabaseReady(true);
         return;
       }
       void loadOrEnsureProfileUser(session.user).then((next) => {
         if (!active) return;
-        setSupabaseUser(next);
+        setUser(next);
         setSupabaseReady(true);
       });
     });
@@ -224,19 +218,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const user = supabaseUser ?? mockUser;
-  const isAdmin = Boolean(
-    user && (user.role === 'admin' || isAdminEmail(user.email) || isAdminPhone(user.phone))
-  );
+  const isAdmin = Boolean(user && user.role === 'admin');
   const status: AuthStatus =
     !hydrated || !supabaseReady
       ? 'loading'
       : user
         ? 'authenticated'
         : 'unauthenticated';
-
-  const [loginOpen, setLoginOpen] = useState(false);
-  const pendingActionRef = useRef<(() => void) | null>(null);
 
   const openLogin = useCallback((onSuccess?: () => void) => {
     pendingActionRef.current = onSuccess ?? null;
@@ -248,16 +236,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setLoginOpen(false);
   }, []);
 
-  const completeLogin = useCallback((nextUser: User) => {
-    try {
-      const serialized = JSON.stringify(nextUser);
-      window.localStorage.setItem(AUTH_STORAGE_KEY, serialized);
-      cachedRaw = serialized;
-      cachedUser = nextUser;
-    } catch {
-      // ignore storage failure
+  const completeLogin = useCallback((nextUser?: User) => {
+    if (nextUser) {
+      setUser(nextUser);
     }
-    notifyAuthListeners();
     setLoginOpen(false);
     const action = pendingActionRef.current;
     pendingActionRef.current = null;
@@ -268,48 +250,39 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const updateProfile = useCallback(
     async (patch: Partial<Pick<User, 'name' | 'email' | 'phone'>>) => {
-      if (supabaseUser && isSupabaseConfigured()) {
-        const updated = { ...supabaseUser, ...patch };
-        const supabase = createClient();
+      if (!user || !isSupabaseConfigured()) return;
 
-        const { error: profileErr } = await supabase
-          .from('profiles')
-          .update({
-            full_name: updated.name,
-            phone: updated.phone,
-            ...(updated.provider !== 'google' ? { email: updated.email } : {}),
-          })
-          .eq('id', supabaseUser.id);
+      const updated = { ...user, ...patch };
+      const supabase = createClient();
 
-        if (profileErr) {
-          throw new Error(profileErr.message || 'Could not update profile.');
-        }
+      const { error: profileErr } = await supabase
+        .from('profiles')
+        .update({
+          full_name: updated.name,
+          phone: updated.phone,
+          ...(updated.provider !== 'google' && !isSyntheticPhoneEmail(updated.email)
+            ? { email: updated.email }
+            : {}),
+        })
+        .eq('id', user.id);
 
-        await supabase.auth.updateUser({
-          data: {
-            full_name: updated.name,
-            phone: updated.phone,
-          },
-        });
-
-        setSupabaseUser(updated);
-        return;
+      if (profileErr) {
+        throw new Error(profileErr.message || 'Could not update profile.');
       }
 
-      const current = getAuthSnapshot();
-      if (!current) return;
-      const updated = { ...current, ...patch };
-      try {
-        const serialized = JSON.stringify(updated);
-        window.localStorage.setItem(AUTH_STORAGE_KEY, serialized);
-        cachedRaw = serialized;
-        cachedUser = updated;
-      } catch {
-        // ignore
-      }
-      notifyAuthListeners();
+      await supabase.auth.updateUser({
+        data: {
+          full_name: updated.name,
+          phone: updated.phone,
+          ...(updated.provider !== 'google' && !isSyntheticPhoneEmail(updated.email)
+            ? { contact_email: updated.email }
+            : {}),
+        },
+      });
+
+      setUser(updated);
     },
-    [supabaseUser]
+    [user]
   );
 
   const logout = useCallback(() => {
@@ -317,15 +290,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const supabase = createClient();
       void supabase.auth.signOut().catch(() => {});
     }
-    setSupabaseUser(null);
+    setUser(null);
     try {
-      window.localStorage.removeItem(AUTH_STORAGE_KEY);
-      cachedRaw = null;
-      cachedUser = null;
+      for (const key of LEGACY_MOCK_KEYS) {
+        window.localStorage.removeItem(key);
+      }
     } catch {
       // ignore
     }
-    notifyAuthListeners();
   }, []);
 
   return (

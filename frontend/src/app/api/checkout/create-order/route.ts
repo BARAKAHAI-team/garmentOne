@@ -253,6 +253,35 @@ export async function POST(request: Request) {
           throw new CheckoutHttpError(500, 'Could not initialize order.');
         }
 
+        // Progressively fill missing name/email/phone on the unified profile (never overwrites real values)
+        try {
+          const { data: prof } = await adminDb
+            .from('profiles')
+            .select('full_name, email, phone, auth_provider')
+            .eq('id', userId)
+            .maybeSingle();
+          if (prof) {
+            const patch: Record<string, string> = {};
+            const curName = String(prof.full_name ?? '').trim();
+            const curEmail = String(prof.email ?? '').trim();
+            const curPhone = String(prof.phone ?? '').trim();
+            if ((!curName || curName === 'Member' || curName === 'User') && body.contact!.name!.trim().length >= 2) {
+              patch.full_name = body.contact!.name!.trim();
+            }
+            if (prof.auth_provider !== 'google' && !curEmail && /^\S+@\S+\.\S+$/.test(body.contact!.email!.trim())) {
+              patch.email = body.contact!.email!.trim();
+            }
+            if (!curPhone && body.contact!.phone!.replace(/\D/g, '').length >= 10) {
+              patch.phone = body.contact!.phone!.trim();
+            }
+            if (Object.keys(patch).length > 0) {
+              await adminDb.from('profiles').update(patch).eq('id', userId);
+            }
+          }
+        } catch {
+          // Non-blocking profile enrichment
+        }
+
         const { error: itemsErr } = await adminDb.from('order_items').insert(
           verifiedItems.map((item) => ({
             order_id: insertedOrder.id,

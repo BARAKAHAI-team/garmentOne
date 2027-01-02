@@ -5,6 +5,7 @@ import { getSupabaseAdmin } from '../lib/supabase';
 import { requireAuth } from '../middleware/auth';
 import { mapJobOrderRow } from '../services/mappers';
 import { notifyAdminNewJob } from '../services/notificationService';
+import { enrichUserProfileIfMissing } from '../services/phoneAuthService';
 import { StorageHttpError, uploadJobAttachment } from '../services/storageService';
 
 const ALLOWED_SERVICES = [
@@ -155,6 +156,9 @@ jobsRouter.post(
         return res.status(400).json({ error: attErr.message });
       }
     }
+
+    // Progressively fill any missing name/email/phone on the user's unified profile
+    void enrichUserProfileIfMissing({ userId, name, email, phone });
 
     // Fire-and-forget admin notification (Supabase admin_notifications + optional SMTP/Resend/webhook)
     log.jobs(
