@@ -8,6 +8,7 @@ import { downloadsRouter } from './downloads.routes';
 import { healthRouter } from './health.routes';
 import { journalRouter } from './journal.routes';
 import { jobsRouter } from './jobs.routes';
+import { shippingRouter } from './shipping.routes';
 import { storageRouter } from './storage.routes';
 
 export const apiRouter = Router();
@@ -22,3 +23,4 @@ apiRouter.use('/downloads', downloadsRouter);
 apiRouter.use('/jobs', jobsRouter);
 apiRouter.use('/journal', journalRouter);
 apiRouter.use('/admin', adminRouter);
+apiRouter.use('/shipping', shippingRouter);
